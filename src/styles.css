@@ -896,3 +896,8 @@ tr.sel td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 .log-tag { align-self: flex-start; font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line-2); }
 .log-ver ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
 @media (max-width: 640px) { .swatches.sm { flex-wrap: wrap; } }
+/* Filtro de rareza (Expansiones) */
+.rarities { display: flex; flex-wrap: wrap; gap: 4px; }
+.rarities button { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line-2); background: var(--surface); border-radius: 99px; padding: 3px 10px 3px 6px; font-size: .78rem; cursor: pointer; color: var(--ink); }
+.rarities button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
+.rarities .rar { width: 14px; height: 14px; }

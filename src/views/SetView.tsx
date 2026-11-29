@@ -5,10 +5,14 @@ import type { Card, Domain } from "../core/types";
 import { DOMAINS } from "../core/types";
 import { ownedByCard, useStore } from "../core/store";
 import { CardRowCells, CardTile, domainColor } from "../ui/CardTile";
-import { DOMAIN_ES, TYPE_ES } from "../ui/icons";
+import { CHAMPION_UNIT, DOMAIN_ES, RARITY_ES, TYPE_ES } from "../ui/icons";
 
 type Show = "all" | "owned" | "missing";
 const COSTS = ["0", "1", "2", "3", "4", "5", "6+"];
+const RARITIES = ["common", "uncommon", "rare", "epic", "showcase"];
+/** Unidad campeón (las leyendas no cuentan). */
+const isChampionUnit = (c: Card) => c.champion && c.type !== "legend";
+const CHAMPION_UNITS = "__champion";
 
 export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId: string; openSet: (id: string) => void; openCard: (c: Card) => void }) {
   const entries = useStore((s) => s.entries);
@@ -21,6 +25,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
   const [runes, setRunes] = useState<Set<Domain>>(new Set());
   const [costs, setCosts] = useState<Set<string>>(new Set());
   const [type, setType] = useState("");
+  const [rarities, setRarities] = useState<Set<string>>(new Set());
   const [show, setShow] = useState<Show>("all");
   const [view, setView] = useState<"grid" | "list">("grid");
 
@@ -31,6 +36,8 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
   };
 
   const types = useMemo(() => [...new Set(all.map((c) => c.type))].filter(Boolean), [all]);
+  const rarityList = useMemo(() => RARITIES.filter((r) => all.some((c) => c.rarity === r)), [all]);
+  const hasChampions = useMemo(() => all.some(isChampionUnit), [all]);
   const list = useMemo(() => {
     const nq = norm(q);
     return all.filter((c) => {
@@ -39,14 +46,15 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
         const k = c.energy == null ? null : c.energy >= 6 ? "6+" : String(c.energy);
         if (!k || !costs.has(k)) return false;
       }
-      if (type && c.type !== type) return false;
+      if (type && (type === CHAMPION_UNITS ? !isChampionUnit(c) : c.type !== type)) return false;
+      if (rarities.size && !rarities.has(c.rarity ?? "")) return false;
       const n = owned.get(c.key) ?? 0;
       if (show === "owned" && !n) return false;
       if (show === "missing" && n) return false;
       if (nq && !c.search.includes(nq)) return false;
       return true;
     });
-  }, [all, q, runes, costs, type, show, owned]);
+  }, [all, q, runes, costs, type, rarities, show, owned]);
 
   const ownedCount = list.filter((c) => owned.get(c.key)).length;
   const art = custom ?? meta.art;
@@ -94,11 +102,28 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
               <div className="field"><label className="lbl" htmlFor="f-type">Tipo</label>
                 <select id="f-type" value={type} onChange={(e) => setType(e.target.value)}>
                   <option value="">Todos</option>
-                  {types.map((t) => <option key={t} value={t}>{TYPE_ES[t] ?? t}</option>)}
+                  {types.flatMap((t) => [
+                    <option key={t} value={t}>{TYPE_ES[t] ?? t}</option>,
+                    ...(t === "unit" && hasChampions ? [<option key={CHAMPION_UNITS} value={CHAMPION_UNITS}>{CHAMPION_UNIT}</option>] : []),
+                  ])}
                 </select>
               </div>
             </>
           )}
+          {rarityList.length > 1 && (
+            <div className="field"><span className="lbl">Rareza</span>
+              <div className="rarities">
+                {rarityList.map((r) => (
+                  <button key={r} aria-pressed={rarities.has(r)} onClick={() => toggle(rarities, r, setRarities)}>
+                    <img className="rar" src={`/assets/icons/rarity-${r}.png`} alt="" />{RARITY_ES[r]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {(runes.size || costs.size || type || rarities.size || q) ? (
+            <button className="btn btn-sm btn-quiet" style={{ alignSelf: "flex-start" }} onClick={() => { setQ(""); setRunes(new Set()); setCosts(new Set()); setType(""); setRarities(new Set()); }}>Quitar filtros</button>
+          ) : null}
           <div className="field"><label className="lbl" htmlFor="f-show">Mostrar</label>
             <select id="f-show" value={show} onChange={(e) => setShow(e.target.value as Show)}>
               <option value="all">Todas</option><option value="owned">Solo las que tengo</option><option value="missing">Solo las que me faltan</option>

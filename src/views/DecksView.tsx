@@ -209,10 +209,10 @@ function ImportDeck({ cat, onDone }: { cat: Catalog; onDone: (d: Deck) => void }
 /* ================================================================== */
 
 const MAIN_GROUPS: { id: string; label: string; test: (c: Card) => boolean }[] = [
-  { id: "champion", label: "Campeones", test: (c) => c.champion },
-  { id: "unit", label: "Unidades", test: (c) => c.type === "unit" && !c.champion },
-  { id: "spell", label: "Hechizos", test: (c) => c.type === "spell" },
-  { id: "gear", label: "Equipo", test: (c) => c.type === "gear" },
+  { id: "champion", label: "Champions", test: (c) => c.champion },
+  { id: "unit", label: "Units", test: (c) => c.type === "unit" && !c.champion },
+  { id: "spell", label: "Spells", test: (c) => c.type === "spell" },
+  { id: "gear", label: "Gear", test: (c) => c.type === "gear" },
   { id: "other", label: "Otras", test: () => true },
 ];
 
@@ -500,8 +500,8 @@ function DeckRow({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (
 /* ================================================================== */
 
 const TYPE_FILTERS = [
-  { id: "", label: "Todo" }, { id: "legend", label: "Leyendas" }, { id: "champion", label: "Campeones" }, { id: "unit", label: "Unidades" },
-  { id: "spell", label: "Hechizos" }, { id: "gear", label: "Equipo" }, { id: "battlefield", label: "Campos" }, { id: "rune", label: "Runas" },
+  { id: "", label: "Todo" }, { id: "legend", label: "Legend" }, { id: "champion", label: "Champion" }, { id: "unit", label: "Unit" },
+  { id: "spell", label: "Spell" }, { id: "gear", label: "Gear" }, { id: "battlefield", label: "Battlefield" }, { id: "rune", label: "Rune" },
 ];
 
 function CardBrowser({ cat, deck, legend, owned, onAdd, onDropRemove }: {
@@ -626,7 +626,7 @@ function Stats({ cat, deck }: { cat: Catalog; deck: Deck }) {
         <div className="zone">
           <div className="zone-title"><span className="lbl">Tipos</span></div>
           {Object.entries(s.byType).sort((a, b) => b[1] - a[1]).map(([t, n]) => (
-            <div key={t} className="hbar"><span>{({ champion: "Campeones", unit: "Unidades", spell: "Hechizos", gear: "Equipo" } as Record<string, string>)[t] ?? TYPE_ES[t] ?? t}</span><i style={{ width: `${(n / RULES.mainWithChampion) * 100}%` }} /><b>{n}</b></div>
+            <div key={t} className="hbar"><span>{({ champion: "Champions", unit: "Units", spell: "Spells", gear: "Gear" } as Record<string, string>)[t] ?? TYPE_ES[t] ?? t}</span><i style={{ width: `${(n / RULES.mainWithChampion) * 100}%` }} /><b>{n}</b></div>
           ))}
           <div className="hbar"><span>Fuerza media</span><span /><b><Might value={null} />{avgMight}</b></div>
         </div>

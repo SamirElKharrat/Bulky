@@ -66,7 +66,7 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
       if (fLang && r.lang !== fLang) return false;
       if (fFoil === "foil" && !r.foil) return false;
       if (fFoil === "normal" && r.foil) return false;
-      if (fType && (fType === "champion" ? !c?.champion : c?.type !== fType)) return false;
+      if (fType && (fType === "champion" ? !(c?.champion && c.type !== "legend") : c?.type !== fType)) return false;
       if (fRarity && c?.rarity !== fRarity) return false;
       if (fDoms.size && !c?.domains.some((d) => fDoms.has(d))) return false;
       return true;
@@ -194,8 +194,8 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
           <select id="f-set" value={fSet} onChange={(e) => setFSet(e.target.value)}><option value="">Todas</option>{setsInRows.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.name}</option>)}</select></div>
         <div className="field"><label className="lbl" htmlFor="f-type">Tipo</label>
           <select id="f-type" value={fType} onChange={(e) => setFType(e.target.value)}>
-            <option value="">Todos</option><option value="champion">Campeones</option><option value="unit">Unidades</option><option value="spell">Hechizos</option>
-            <option value="gear">Equipo</option><option value="legend">Leyendas</option><option value="battlefield">Campos de batalla</option><option value="rune">Runas</option>
+            <option value="">Todos</option><option value="unit">Unit</option><option value="champion">Champion Unit</option><option value="spell">Spell</option>
+            <option value="gear">Gear</option><option value="legend">Legend</option><option value="battlefield">Battlefield</option><option value="rune">Rune</option>
           </select></div>
         <div className="field"><label className="lbl" htmlFor="f-rar">Rareza</label>
           <select id="f-rar" value={fRarity} onChange={(e) => setFRarity(e.target.value)}>

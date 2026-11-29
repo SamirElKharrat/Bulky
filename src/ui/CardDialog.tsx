@@ -1,19 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import { resizeImage } from "../core/exporters";
+import { useEffect, useState } from "react";
 import type { Card, Lang } from "../core/types";
 import { LANGS } from "../core/types";
 import { cardImage } from "../core/catalog";
 import { entryKey, parseEntryKey, useStore } from "../core/store";
 import { PROFILES, eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
 import { CardFace, domainColor } from "./CardTile";
-import { CardText, DOMAIN_ES, Energy, Might, Power, Rarity, Runes, TYPE_ES, VARIANT_ES, RARITY_ES } from "./icons";
+import { CHAMPION_UNIT, CardText, DOMAIN_ES, Energy, Might, Power, Rarity, Runes, TYPE_ES, VARIANT_ES, RARITY_ES } from "./icons";
 
 export function CardDialog({ card, onClose }: { card: Card; onClose: () => void }) {
   const entries = useStore((s) => s.entries);
   const setQty = useStore((s) => s.setQty);
   const custom = useStore((s) => s.cardImages[card.key]);
-  const setCardImage = useStore((s) => s.setCardImage);
-  const file = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -39,20 +36,11 @@ export function CardDialog({ card, onClose }: { card: Card; onClose: () => void 
   const addOne = () => { const k = entryKey(card.key, addLang, addFoil, addColl); setQty(k, (entries[k] ?? 0) + 1); };
 
   const big = custom ?? cardImage(card, 600);
-  const pickImage = async (f?: File) => {
-    if (!f) return;
-    try { setCardImage(card.key, await resizeImage(f, 900)); } catch (e) { alert((e as Error).message); }
-  };
   return (
     <div className="overlay" onClick={onClose} role="presentation">
       <div className={`dialog${card.landscape ? " land" : ""}`} role="dialog" aria-modal="true" aria-label={card.name} style={{ ["--c" as string]: domainColor(card) }} onClick={(e) => e.stopPropagation()}>
         <div className="pic">
           {big ? <img src={big} alt={card.name} /> : <CardFace card={card} />}
-          <div className="row" style={{ justifyContent: "center" }}>
-            <button className="btn btn-sm" onClick={() => file.current?.click()}>{big ? "Cambiar imagen" : "Subir imagen"}</button>
-            {custom && <button className="btn btn-sm btn-quiet" onClick={() => setCardImage(card.key, null)}>Quitar la mía</button>}
-            <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { pickImage(e.target.files?.[0]); e.target.value = ""; }} />
-          </div>
         </div>
         <div className="body">
           <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -63,7 +51,7 @@ export function CardDialog({ card, onClose }: { card: Card; onClose: () => void 
             <button className="btn btn-quiet btn-sm" onClick={onClose} aria-label="Cerrar">✕</button>
           </div>
           <dl className="facts">
-            <div><dt>Tipo</dt><dd>{card.supertype === "champion" ? "Campeón · " : ""}{TYPE_ES[card.type] ?? card.type}</dd></div>
+            <div><dt>Tipo</dt><dd>{card.supertype === "champion" && card.type !== "legend" ? CHAMPION_UNIT : TYPE_ES[card.type] ?? card.type}</dd></div>
             {card.energy != null && <div><dt>Coste</dt><dd><Energy value={card.energy} />{card.power ? <Power value={card.power} d={card.domains[0]} /> : null}</dd></div>}
             {card.might != null && <div><dt>Fuerza</dt><dd><Might value={card.might} /></dd></div>}
             {card.domains.length > 0 && <div><dt>Dominio</dt><dd><Runes ds={card.domains} size="" /><span>{card.domains.map((d) => DOMAIN_ES[d]).join(" · ")}</span></dd></div>}

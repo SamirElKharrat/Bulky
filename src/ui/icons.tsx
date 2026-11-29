@@ -1,7 +1,9 @@
 import type { Domain } from "../core/types";
 
 export const DOMAIN_ES: Record<Domain, string> = { fury: "Furia", calm: "Calma", mind: "Mente", body: "Cuerpo", chaos: "Caos", order: "Orden" };
-export const TYPE_ES: Record<string, string> = { unit: "Unidad", spell: "Hechizo", gear: "Equipo", legend: "Leyenda", battlefield: "Campo de batalla", rune: "Runa", token: "Ficha" };
+/** Tipos de carta en inglés, como vienen impresos en las cartas (el juego no está en español). */
+export const TYPE_ES: Record<string, string> = { unit: "Unit", spell: "Spell", gear: "Gear", legend: "Legend", battlefield: "Battlefield", rune: "Rune", token: "Token" };
+export const CHAMPION_UNIT = "Champion Unit";
 export const RARITY_ES: Record<string, string> = { common: "Común", uncommon: "Infrecuente", rare: "Rara", epic: "Épica", showcase: "Showcase", promo: "Promo" };
 export const VARIANT_ES: Record<string, string> = { normal: "Normal", alt: "Alt art", overnumbered: "Overnumbered", signature: "Firmada", showcase: "Showcase", rune: "Runa", special: "Especial" };
 
