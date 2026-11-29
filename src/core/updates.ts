@@ -13,6 +13,12 @@ export const UPDATE_REPO = GITHUB_REPO;
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
   {
+    version: "0.2.1",
+    items: [
+      "Cambios mínimos en textos y filtros",
+    ],
+  },
+  {
     version: "0.2.0",
     items: [
       "Nuevo nombre e icono: Bulky",
