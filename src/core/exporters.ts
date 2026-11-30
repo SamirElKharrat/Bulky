@@ -1,5 +1,6 @@
 import type { Catalog } from "./catalog";
 import { parseEntryKey } from "./store";
+import { t } from "./i18n";
 
 export interface Row { key: string; name: string; set: string; number: number; lang: string; foil: boolean; qty: number; coll: string; entry: string }
 
@@ -9,7 +10,7 @@ export function collectionRows(cat: Catalog, entries: Record<string, number>): R
     .map(([k, qty]) => {
       const { cardKey, lang, foil, coll } = parseEntryKey(k);
       const c = cat.byKey.get(cardKey);
-      return { key: cardKey, name: c?.name ?? "¿Carta desconocida?", set: c?.set ?? "", number: c?.number ?? 0, lang, foil, qty, coll, entry: k };
+      return { key: cardKey, name: c?.name ?? t("¿Carta desconocida?"), set: c?.set ?? "", number: c?.number ?? 0, lang, foil, qty, coll, entry: k };
     })
     .sort((a, b) => (setOrder.get(a.set) ?? 99) - (setOrder.get(b.set) ?? 99) || a.number - b.number || a.key.localeCompare(b.key) || a.lang.localeCompare(b.lang));
 }
@@ -47,7 +48,7 @@ export function resizeImage(file: File, maxWidth = 1200): Promise<string> {
       URL.revokeObjectURL(img.src);
       resolve(canvas.toDataURL("image/jpeg", 0.85));
     };
-    img.onerror = () => reject(new Error("No se pudo leer la imagen. Prueba con un JPG o PNG."));
+    img.onerror = () => reject(new Error(t("No se pudo leer la imagen. Prueba con un JPG o PNG.")));
     img.src = URL.createObjectURL(file);
   });
 }

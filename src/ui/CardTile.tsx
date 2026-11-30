@@ -6,6 +6,8 @@ import { entryKey, parseEntryKey, useStore } from "../core/store";
 import { Energy, Rarity, Rune, Runes } from "./icons";
 import { eur, usePrice } from "../core/prices";
 import { DestinationDialog } from "./CollectionDialog";
+import { isBanned } from "../core/bans";
+import { t } from "../core/i18n";
 
 export const domainColor = (c: Card) => (c.domains[0] ? `var(--${c.domains[0]})` : undefined);
 
@@ -25,7 +27,7 @@ export function CardFace({ card, w = 300 }: { card: Card; w?: number }) {
       {card.domains[0] ? <Rune d={card.domains[0]} size="lg" /> : <span className="tag">{card.set}</span>}
       <span>{card.name}</span>
       {card.player && <span className="mono">{card.player}</span>}
-      <span className="hint">Sin imagen</span>
+      <span className="hint">{t("Sin imagen")}</span>
     </div>
   );
 }
@@ -83,7 +85,7 @@ export function AskCollection() {
     close();
   }, [close]);
   if (!card) return null;
-  return <DestinationDialog copies={1} title={`¿Dónde guardas ${card.name}?`} hint="A partir de ahora, el + guardará esta carta siempre aquí." onPick={pick} onClose={close} />;
+  return <DestinationDialog copies={1} title={t("¿Dónde guardas {name}?", { name: card.name })} hint={t("A partir de ahora, el + guardará esta carta siempre aquí.")} onPick={pick} onClose={close} />;
 }
 
 export const CardTile = memo(function CardTile({ card, qty, onOpen, quick = true, coll }: {
@@ -98,14 +100,15 @@ export const CardTile = memo(function CardTile({ card, qty, onOpen, quick = true
     <div className={`tile${card.landscape ? " land" : ""}`}>
     {quick && (
       <span className="quick-qty" style={{ ["--c" as string]: domainColor(card) }}>
-        <button onClick={() => quickAdd(card, -1, coll)} disabled={!qty} aria-label={`Quitar una copia de ${card.name}`} title="Quitar una">−</button>
-        <button onClick={() => quickAdd(card, 1, coll)} aria-label={`Añadir una copia de ${card.name}`} title="Añadir una">+</button>
+        <button onClick={() => quickAdd(card, -1, coll)} disabled={!qty} aria-label={t("Quitar una copia de {name}", { name: card.name })} title={t("Quitar una")}>−</button>
+        <button onClick={() => quickAdd(card, 1, coll)} aria-label={t("Añadir una copia de {name}", { name: card.name })} title={t("Añadir una")}>+</button>
       </span>
     )}
     <button className={`card${qty ? "" : " missing"}${card.landscape ? " land" : ""}`} style={{ ["--c" as string]: domainColor(card) }} onClick={() => onOpen(card)} title={`${card.key} · ${card.name}`}>
       <div className="img">
         <CardFace card={card} w={card.landscape ? 420 : 300} />
         {qty > 0 && <span className="qty">×{qty}</span>}
+        {isBanned(card) && <span className="ban-tag" title={t("Prohibida en Construido")}>{t("Prohibida")}</span>}
       </div>
       <div className="info">
         <span className="nm">{card.name}</span>

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { GITHUB_REPO } from "./web";
+import { N, t } from "./i18n";
 
 /** Versión instalada. */
 export const APP_VERSION = __APP_VERSION__;
@@ -13,28 +14,41 @@ export const UPDATE_REPO = GITHUB_REPO;
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
   {
+    version: "0.2.2",
+    items: [
+      N("Bulky en inglés, francés y chino (Ajustes → Idioma)"),
+      N("Fotos de las cartas guardadas en la app, sin depender de internet"),
+      N("Promos, runas y fichas dentro de cada expansión"),
+      N("Cartas prohibidas marcadas y avisadas en los mazos"),
+      N("Botones − + en las cartas que recuerdan su colección"),
+      N("Filtros de varias opciones y colecciones que se pueden reordenar"),
+      N("Corregidos los dominios de algunas cartas de Radiance"),
+      N("Aviso al abrir si hay una versión nueva"),
+    ],
+  },
+  {
     version: "0.2.1",
     items: [
-      "Cambios mínimos en textos y filtros",
+      N("Cambios mínimos en textos y filtros"),
     ],
   },
   {
     version: "0.2.0",
     items: [
-      "Nuevo nombre e icono: Bulky",
-      "Buscador de cartas y listas (Ctrl F)",
-      "Quitar, mover o vender cartas en bloque",
-      "Eliminar cartas desde Colecciones",
-      "Copia de seguridad completa",
-      "Ficha de carta más clara",
-      "Aviso al salir de Añadir cartas",
-      "El chino sale como CN",
+      N("Nuevo nombre e icono: Bulky"),
+      N("Buscador de cartas y listas (Ctrl F)"),
+      N("Quitar, mover o vender cartas en bloque"),
+      N("Eliminar cartas desde Colecciones"),
+      N("Copia de seguridad completa"),
+      N("Ficha de carta más clara"),
+      N("Aviso al salir de Añadir cartas"),
+      N("El chino sale como CN"),
     ],
   },
   {
     version: "0.1.0",
     items: [
-      "Primera versión",
+      N("Primera versión"),
     ],
   },
 ];
@@ -60,7 +74,8 @@ interface UpdateState {
   info: UpdateInfo | null;
   error: string | null;
   checkedAt: number | null;
-  check: () => Promise<void>;
+  /** quiet: al abrir la app, sin mostrar errores. */
+  check: (quiet?: boolean) => Promise<void>;
 }
 
 /** Consulta la última versión publicada en GitHub (Releases). */
@@ -69,21 +84,28 @@ export const useUpdates = create<UpdateState>()((set, get) => ({
   info: null,
   error: null,
   checkedAt: null,
-  check: async () => {
+  check: async (quiet = false) => {
     if (get().status === "checking") return;
-    if (!UPDATE_REPO) { set({ status: "error", error: "Todavía no hay un sitio de actualizaciones configurado." }); return; }
-    if (!isTauri()) { set({ status: "error", error: "Solo se puede buscar desde la app de escritorio." }); return; }
+    if (quiet && (!UPDATE_REPO || !isTauri())) return;
+    if (!UPDATE_REPO) { set({ status: "error", error: t("Todavía no hay un sitio de actualizaciones configurado.") }); return; }
+    if (!isTauri()) { set({ status: "error", error: t("Solo se puede buscar desde la app de escritorio.") }); return; }
     set({ status: "checking", error: null });
     try {
       const { invoke } = await import("@tauri-apps/api/core");
-      const raw = await invoke<string>("fetch_url", { url: `https://api.github.com/repos/${UPDATE_REPO}/releases/latest` });
-      const r = JSON.parse(raw) as { tag_name?: string; body?: string; html_url?: string; published_at?: string };
-      if (!r.tag_name) throw new Error("No hay ninguna versión publicada todavía.");
+      // Se mira la lista completa y no /releases/latest: esa no cuenta las versiones marcadas como "pre-release"
+      const raw = await invoke<string>("fetch_url", { url: `https://api.github.com/repos/${UPDATE_REPO}/releases?per_page=20` });
+      type Rel = { tag_name?: string; body?: string; html_url?: string; published_at?: string; draft?: boolean };
+      const list = (JSON.parse(raw) as Rel[]).filter((x) => !x.draft && /^v?\d+\.\d+/.test(x.tag_name ?? ""));
+      const r = list.sort((a, b) => compareVersions(b.tag_name!, a.tag_name!))[0];
+      if (!r?.tag_name) throw new Error(t("No hay ninguna versión publicada todavía."));
       const info: UpdateInfo = { version: r.tag_name.replace(/^v/i, ""), notes: r.body ?? "", url: r.html_url ?? `https://github.com/${UPDATE_REPO}/releases/latest`, date: r.published_at ?? "" };
-      set({ status: compareVersions(info.version, APP_VERSION) > 0 ? "available" : "latest", info, checkedAt: Date.now() });
+      const newer = compareVersions(info.version, APP_VERSION) > 0;
+      // Al abrir la app solo importa si hay una nueva; "tienes la última" se dice al pulsar el botón
+      set({ status: newer ? "available" : quiet ? "idle" : "latest", info, checkedAt: Date.now() });
     } catch (e) {
       const m = String((e as Error)?.message ?? e);
-      set({ status: "error", error: /404/.test(m) ? "No hay ninguna versión publicada todavía." : `No se pudo comprobar: ${m}` });
+      if (quiet) { set({ status: "idle" }); return; }
+      set({ status: "error", error: /404/.test(m) ? t("No hay ninguna versión publicada todavía.") : t("No se pudo comprobar: {err}", { err: m }) });
     }
   },
 }));

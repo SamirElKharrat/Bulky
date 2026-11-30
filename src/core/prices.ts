@@ -3,6 +3,7 @@ import { get as idbGet, set as idbSet } from "idb-keyval";
 import type { Card } from "./types";
 import type { Catalog } from "./catalog";
 import { norm } from "./catalog";
+import { N, locale, t } from "./i18n";
 
 /**
  * Precios del price guide público de Cardmarket (gratuito, se regenera a diario).
@@ -11,9 +12,9 @@ import { norm } from "./catalog";
 
 export type PriceProfile = "low" | "trend" | "avg30";
 export const PROFILES: { id: PriceProfile; label: string; hint: string }[] = [
-  { id: "low", label: "Mínimo", hint: "La oferta más barata en Cardmarket (cualquier país, idioma y estado)" },
-  { id: "trend", label: "Tendencia", hint: "Precio de tendencia de Cardmarket, más estable que el mínimo" },
-  { id: "avg30", label: "Media 30 días", hint: "Media de ventas de los últimos 30 días" },
+  { id: "low", label: N("Mínimo"), hint: N("La oferta más barata en Cardmarket (cualquier país, idioma y estado)") },
+  { id: "trend", label: N("Tendencia"), hint: N("Precio de tendencia de Cardmarket, más estable que el mínimo") },
+  { id: "avg30", label: N("Media 30 días"), hint: N("Media de ventas de los últimos 30 días") },
 ];
 
 export interface Price {
@@ -92,7 +93,7 @@ export function usePrice(cardKey: string, foil = false): number | null {
   return priceOf(p, profile, foil);
 }
 
-export const eur = (v: number | null | undefined) => (v == null ? "—" : `${v.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`);
+export const eur = (v: number | null | undefined) => (v == null ? "—" : `${v.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`);
 
 /* ------------------------------------------------------------------ */
 
@@ -133,7 +134,7 @@ export const usePrices = create<PriceState>()((set) => ({
       let raw = (await idbGet(IDB_KEY)) as Raw | undefined;
       if (!raw) {
         const [p, g] = await Promise.all([fetch("/data/cm-products.json"), fetch("/data/cm-prices.json")]);
-        if (!p.ok || !g.ok) throw new Error("No hay precios descargados todavía.");
+        if (!p.ok || !g.ok) throw new Error(t("No hay precios descargados todavía."));
         const pj = await p.json(), gj = await g.json();
         raw = { products: pj.products, guides: gj.priceGuides, createdAt: gj.createdAt };
       }
@@ -154,7 +155,7 @@ export const usePrices = create<PriceState>()((set) => ({
       const r = matchPrices(cat, raw);
       set({ map: r.map, createdAt: r.createdAt, ambiguous: r.ambiguous, status: "idle" });
     } catch (e) {
-      set({ status: "error", error: `No se pudieron descargar los precios: ${(e as Error).message ?? e}` });
+      set({ status: "error", error: t("No se pudieron descargar los precios: {err}", { err: String((e as Error).message ?? e) }) });
     }
   },
 }));

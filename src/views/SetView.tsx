@@ -7,6 +7,7 @@ import { ownedByCard, useStore } from "../core/store";
 import { CardRowCells, CardTile, domainColor } from "../ui/CardTile";
 import { CHAMPION_UNIT, DOMAIN_ES, RARITY_ES, TYPE_ES } from "../ui/icons";
 import { MultiSelect } from "../ui/MultiSelect";
+import { t } from "../core/i18n";
 
 type Show = "all" | "owned" | "missing";
 const COSTS = ["0", "1", "2", "3", "4", "5", "6+"];
@@ -69,7 +70,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
 
   return (
     <div className="page" style={{ ["--acc" as string]: meta.color }}>
-      <div className="dividers" role="tablist" aria-label="Expansiones">
+      <div className="dividers" role="tablist" aria-label={t("Expansiones")}>
         {dividers.map((s, i) => (
           <span key={s.id} style={{ display: "contents" }}>
             {i === cat.sets.length && <span className="sep" />}
@@ -82,75 +83,75 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
 
       <div className="banner" style={{ ["--art" as string]: art ? `url("${art}")` : "none" }}>
         <div className="meta">
-          <span className="lbl">{meta.kind === "special" ? "Edición especial" : `Expansión ${meta.number ?? ""}`}</span>
+          <span className="lbl">{meta.kind === "special" ? t("Edición especial") : t("Expansión {n}", { n: meta.number ?? "" })}</span>
           <h1>{meta.name}</h1>
-          <span className="muted mono">{all.filter((c) => owned.get(c.key)).length} de {all.length} impresiones en tu colección</span>
+          <span className="muted mono">{t("{n} de {total} impresiones en tu colección", { n: all.filter((c) => owned.get(c.key)).length, total: all.length })}</span>
         </div>
       </div>
 
       <div className="set-layout">
         <aside className="filters">
-          <div className="field"><label className="lbl" htmlFor="f-q">Buscar</label><input id="f-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nombre o código" /></div>
+          <div className="field"><label className="lbl" htmlFor="f-q">{t("Buscar")}</label><input id="f-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Nombre o código")} /></div>
           {meta.kind === "expansion" && (
             <>
-              <div className="field"><span className="lbl">Runa</span>
+              <div className="field"><span className="lbl">{t("Runa")}</span>
                 <div className="runes">
                   {DOMAINS.map((d) => (
-                    <button key={d} className="rune-btn" style={{ ["--c" as string]: `var(--${d})` }} aria-pressed={runes.has(d)} aria-label={DOMAIN_ES[d]} title={DOMAIN_ES[d]} onClick={() => toggle(runes, d, setRunes)}>
+                    <button key={d} className="rune-btn" style={{ ["--c" as string]: `var(--${d})` }} aria-pressed={runes.has(d)} aria-label={t(DOMAIN_ES[d])} title={t(DOMAIN_ES[d])} onClick={() => toggle(runes, d, setRunes)}>
                       <img className="rune" src={`/assets/icons/glyph-rune_${d}.svg`} alt="" />
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="field"><span className="lbl">Energía</span>
+              <div className="field"><span className="lbl">{t("Energía")}</span>
                 <div className="costs">{COSTS.map((c) => <button key={c} aria-pressed={costs.has(c)} onClick={() => toggle(costs, c, setCosts)}>{c}</button>)}</div>
               </div>
-              <div className="field"><label className="lbl" htmlFor="f-type">Tipo</label>
+              <div className="field"><label className="lbl" htmlFor="f-type">{t("Tipo")}</label>
                 <MultiSelect id="f-type" value={types_} onChange={setTypes}
-                  options={types.flatMap((t) => [
-                    { value: t, label: t === TOKENS ? "Token" : TYPE_ES[t] ?? t },
-                    ...(t === "unit" && hasChampions ? [{ value: CHAMPION_UNITS, label: CHAMPION_UNIT }] : []),
+                  options={types.flatMap((ty) => [
+                    { value: ty, label: ty === TOKENS ? t("Token") : TYPE_ES[ty] ? t(TYPE_ES[ty]) : ty },
+                    ...(ty === "unit" && hasChampions ? [{ value: CHAMPION_UNITS, label: t(CHAMPION_UNIT) }] : []),
                   ])} />
               </div>
             </>
           )}
           {rarityList.length > 1 && (
-            <div className="field"><span className="lbl">Rareza</span>
+            <div className="field"><span className="lbl">{t("Rareza")}</span>
               <div className="rarities">
                 {rarityList.map((r) => (
                   <button key={r} aria-pressed={rarities.has(r)} onClick={() => toggle(rarities, r, setRarities)}>
-                    {r !== "promo" && <img className="rar" src={`/assets/icons/rarity-${r}.png`} alt="" />}{RARITY_ES[r]}
+                    {r !== "promo" && <img className="rar" src={`/assets/icons/rarity-${r}.png`} alt="" />}{t(RARITY_ES[r])}
                   </button>
                 ))}
               </div>
             </div>
           )}
           {(runes.size || costs.size || types_.size || rarities.size || q) ? (
-            <button className="btn btn-sm btn-quiet" style={{ alignSelf: "flex-start" }} onClick={() => { setQ(""); setRunes(new Set()); setCosts(new Set()); setTypes(new Set()); setRarities(new Set()); }}>Quitar filtros</button>
+            <button className="btn btn-sm btn-quiet" style={{ alignSelf: "flex-start" }} onClick={() => { setQ(""); setRunes(new Set()); setCosts(new Set()); setTypes(new Set()); setRarities(new Set()); }}>{t("Quitar filtros")}</button>
           ) : null}
-          <div className="field"><label className="lbl" htmlFor="f-show">Mostrar</label>
+          <div className="field"><label className="lbl" htmlFor="f-show">{t("Mostrar")}</label>
             <select id="f-show" value={show} onChange={(e) => setShow(e.target.value as Show)}>
-              <option value="all">Todas</option><option value="owned">Solo las que tengo</option><option value="missing">Solo las que me faltan</option>
+              <option value="all">{t("Todas")}</option><option value="owned">{t("Solo las que tengo")}</option><option value="missing">{t("Solo las que me faltan")}</option>
             </select>
           </div>
         </aside>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
           <div className="toolbar">
-            <span className="muted mono" style={{ fontSize: ".8rem" }}>{list.length} cartas · {ownedCount} en tu colección</span>
-            <div className="toggle" role="group" aria-label="Vista">
-              <button aria-pressed={view === "grid"} onClick={() => setView("grid")}>Cuadrícula</button>
-              <button aria-pressed={view === "list"} onClick={() => setView("list")}>Lista</button>
+            <span className="muted mono" style={{ fontSize: ".8rem" }}>{t("{n} cartas · {owned} en tu colección", { n: list.length, owned: ownedCount })}</span>
+            <div className="toggle" role="group" aria-label={t("Vista")}>
+              <button aria-pressed={view === "grid"} onClick={() => setView("grid")}>{t("Cuadrícula")}</button>
+              <button aria-pressed={view === "list"} onClick={() => setView("list")}>{t("Lista")}</button>
             </div>
           </div>
           {!list.length ? (
-            <div className="empty">{all.length ? "Ninguna carta coincide con los filtros." : meta.note ?? "Todavía no hay cartas registradas en esta edición."}</div>
+            <div className="empty">{all.length ? t("Ninguna carta coincide con los filtros.") : meta.note ?? t("Todavía no hay cartas registradas en esta edición.")}</div>
           ) : view === "grid" ? (
             <div className="grid">{list.map((c) => <CardTile key={c.key} card={c} qty={owned.get(c.key) ?? 0} onOpen={onOpen} />)}</div>
           ) : (
             <div className="tbl">
               <table>
-                <thead><tr><th>Código</th><th>Nombre</th><th>Runa</th><th>Energía</th><th>Poder</th><th>Fuerza</th><th>Rareza</th><th style={{ textAlign: "right" }}>Copias</th></tr></thead>
+                <thead><tr><th>{t("Código")}</th><th>{t("Nombre")}</th><th>{t("Runa")}</th><th>{t("Energía")}</th><th>{t("Poder")}</th><th>{t("Fuerza")}</th><th>{t("Rareza")}</th><th style={{ textAlign: "right" }}>{t("Copias")}</th></tr></thead>
                 <tbody>
                   {list.map((c) => {
                     const n = owned.get(c.key) ?? 0;

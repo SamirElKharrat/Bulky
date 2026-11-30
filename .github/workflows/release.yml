@@ -75,7 +75,7 @@ jobs:
             **Mac:** descarga `Bulky_…_universal.dmg`, ábrelo y arrastra Bulky a Aplicaciones. La primera vez, haz clic derecho en Bulky → *Abrir*. Si dice que "está dañado", abre Terminal y ejecuta:
             `xattr -cr /Applications/Bulky.app`
 
-            Versión preliminar: haz copias de seguridad desde Ajustes → Tus datos.
+            Haz copias de seguridad desde Ajustes → Tus datos antes de actualizar.
           releaseDraft: true
-          prerelease: true
+          prerelease: false
           args: ${{ matrix.args }}

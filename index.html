@@ -52,6 +52,14 @@
       <div class="sp-name">Bulky</div>
       <div class="sp-sub">Cargando tu colección…</div>
     </div>
+    <script>
+      // Texto de la pantalla de carga en el idioma elegido
+      try {
+        var l = localStorage.getItem("bs-lang");
+        var txt = { en: "Loading your collection…", fr: "Chargement de votre collection…", zh: "正在加载你的收藏…" }[l];
+        if (txt) { document.documentElement.lang = l; document.querySelector("#splash .sp-sub").textContent = txt; document.getElementById("splash").setAttribute("aria-label", txt); }
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

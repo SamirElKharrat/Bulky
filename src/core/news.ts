@@ -1,12 +1,13 @@
 import { create } from "zustand";
 import { get as idbGet, set as idbSet } from "idb-keyval";
+import { t, N } from "./i18n";
 
 /** Noticias de Riftbound: web oficial de Riot. */
 
 export type SourceId = "riot";
 
 export const SOURCES: { id: SourceId; label: string; color: string; site: string }[] = [
-  { id: "riot", label: "Riot oficial", color: "#D13639", site: "riftbound.leagueoflegends.com" },
+  { id: "riot", label: N("Riot oficial"), color: "#D13639", site: "riftbound.leagueoflegends.com" },
 ];
 
 export interface NewsItem {
@@ -46,7 +47,7 @@ const strip = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi
 async function riot(): Promise<NewsItem[]> {
   const html = await getText("https://riftbound.leagueoflegends.com/en-us/news/");
   const m = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-  if (!m) throw new Error("la web de Riot ha cambiado");
+  if (!m) throw new Error(t("la web de Riot ha cambiado"));
   const out: NewsItem[] = [];
   const seen = new Set<string>();
   const walk = (o: unknown) => {
@@ -114,7 +115,7 @@ export const useNews = create<NewsState>()((set, get) => ({
     const errors: NewsState["errors"] = {};
     const results = await Promise.all(SOURCES.map(async (s) => {
       try { return await FETCHERS[s.id](); }
-      catch (e) { errors[s.id] = isTauri() ? String((e as Error).message ?? e) : "solo en la app de escritorio"; return get().items.filter((i) => i.source === s.id); }
+      catch (e) { errors[s.id] = isTauri() ? String((e as Error).message ?? e) : t("solo en la app de escritorio"); return get().items.filter((i) => i.source === s.id); }
     }));
     const items = results.flat().filter((i) => i.title && i.date).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 300);
     const fetchedAt = Date.now();

@@ -4,6 +4,7 @@ import type { SaleList } from "./sales";
 import type { Lang } from "./types";
 import { useProfileStore, type PriceProfile } from "./prices";
 import { APP_VERSION } from "./updates";
+import { t } from "./i18n";
 
 /**
  * Copia de seguridad completa de Bulky: cartas, colecciones, mazos, listas de venta,
@@ -58,8 +59,8 @@ export const backupFileName = () => `bulky-copia-${new Date().toISOString().slic
 /** Lee un archivo de copia (completa o antigua) y lo deja en formato completo. */
 export function parseBackup(text: string): { backup: FullBackup; summary: BackupSummary } {
   let j: Partial<FullBackup> & { entries?: Record<string, number> };
-  try { j = JSON.parse(text); } catch { throw new Error("Ese archivo no es una copia de Bulky."); }
-  if (!j || typeof j !== "object" || !j.entries || typeof j.entries !== "object") throw new Error("Ese archivo no es una copia de Bulky.");
+  try { j = JSON.parse(text); } catch { throw new Error(t("Ese archivo no es una copia de Bulky.")); }
+  if (!j || typeof j !== "object" || !j.entries || typeof j.entries !== "object") throw new Error(t("Ese archivo no es una copia de Bulky."));
   const full = j.version === 3;
   const s = useStore.getState();
   const backup: FullBackup = {

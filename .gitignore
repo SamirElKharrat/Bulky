@@ -13,3 +13,6 @@ src-tauri/gen
 
 # Claves de firma de actualizaciones: nunca al repositorio
 *.key
+
+# Caché de los scripts de importación
+scripts/.cache

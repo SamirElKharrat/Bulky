@@ -3,6 +3,7 @@ import type { Catalog } from "../core/catalog";
 import { ownedByCard, parseEntryKey, useStore } from "../core/store";
 import { priceOf, usePriceProfile, usePrices } from "../core/prices";
 import { Cover } from "../ui/Cover";
+import { t } from "../core/i18n";
 
 export function Home({ cat, openSet }: { cat: Catalog; openSet: (id: string) => void }) {
   const entries = useStore((s) => s.entries);
@@ -42,11 +43,11 @@ export function Home({ cat, openSet }: { cat: Catalog; openSet: (id: string) => 
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>Expansiones</h1>
+          <h1>{t("Expansiones")}</h1>
         </div>
       </div>
       <div className="covers">{cat.sets.map(cover)}</div>
-      <h2>Ediciones especiales</h2>
+      <h2>{t("Ediciones especiales")}</h2>
       <div className="covers">{cat.specials.map(cover)}</div>
     </div>
   );

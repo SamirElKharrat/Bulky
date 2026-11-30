@@ -11,12 +11,15 @@ import { CollectionDialog, binderStyle } from "../ui/CollectionDialog";
 import { BackupControls } from "../ui/BackupControls";
 import { MultiSelect } from "../ui/MultiSelect";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
+import { t, N, q as quote } from "../core/i18n";
 
 const ALL = "__all";
 const TYPE_OPTS = [
-  { value: "unit", label: "Unit" }, { value: "champion", label: "Champion Unit" }, { value: "spell", label: "Spell" },
-  { value: "gear", label: "Gear" }, { value: "legend", label: "Legend" }, { value: "battlefield", label: "Battlefield" }, { value: "rune", label: "Rune" }, { value: "token", label: "Token" },
+  { value: "unit", label: N("Unit") }, { value: "champion", label: N("Champion Unit") }, { value: "spell", label: N("Spell") },
+  { value: "gear", label: N("Gear") }, { value: "legend", label: N("Legend") }, { value: "battlefield", label: N("Battlefield") }, { value: "rune", label: N("Rune") }, { value: "token", label: N("Token") },
 ];
+const copiesWord = (n: number) => (n === 1 ? t("{n} copia", { n }) : t("{n} copias", { n }));
+const cardsWord = (n: number) => (n === 1 ? t("{n} carta", { n }) : t("{n} cartas", { n }));
 
 export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: Card) => void }) {
   const entries = useStore((s) => s.entries);
@@ -124,12 +127,12 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   const distinct = new Set(rows.map((r) => r.key)).size;
   const stamp = new Date().toISOString().slice(0, 10);
   const current = collections.find((c) => c.id === active);
-  const title = current?.name ?? "Todas las colecciones";
+  const title = current?.name ?? t("Todas las colecciones");
   const fileName = (current?.name ?? "bulksort").replace(/[^\w-]+/g, "_");
 
   const copy = async () => {
-    try { await navigator.clipboard.writeText(toText(rows)); setMsg({ text: `Copiadas ${rows.length} líneas de ${title}.` }); }
-    catch { setMsg({ text: "No se pudo copiar. Usa TXT.", bad: true }); }
+    try { await navigator.clipboard.writeText(toText(rows)); setMsg({ text: t("Copiadas {n} líneas de {title}.", { n: rows.length, title }) }); }
+    catch { setMsg({ text: t("No se pudo copiar. Usa TXT."), bad: true }); }
   };
 
   const toggle = (key: string) => setSel((s) => { const n = new Set(s); n.has(key) ? n.delete(key) : n.add(key); return n; });
@@ -140,13 +143,15 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   const doMove = (to: string) => {
     if (!to || !sel.size) return;
     moveEntries(selRows.map((r) => ({ key: r.entry })), to);
-    setMsg({ text: `${selCopies} ${selCopies === 1 ? "copia movida" : "copias movidas"} a ${collections.find((c) => c.id === to)?.name}.` });
+    const name = collections.find((c) => c.id === to)?.name ?? "";
+    setMsg({ text: selCopies === 1 ? t("{n} copia movida a {name}.", { n: selCopies, name }) : t("{n} copias movidas a {name}.", { n: selCopies, name }) });
     setSel(new Set()); setMenu(null);
   };
   const targets = collections.filter((c) => c.id !== active);
   const doDelete = () => {
     deleteEntries(selRows.map((r) => r.entry));
-    setMsg({ text: `Eliminadas ${selCopies} ${selCopies === 1 ? "copia" : "copias"} de ${sel.size} ${sel.size === 1 ? "carta" : "cartas"}${active === ALL ? "" : ` de ${title}`}.`, undo: true });
+    const vars = { copies: copiesWord(selCopies), cards: cardsWord(sel.size), coll: title };
+    setMsg({ text: active === ALL ? t("Eliminadas {copies} de {cards}.", vars) : t("Eliminadas {copies} de {cards} de {coll}.", vars), undo: true });
     setSel(new Set()); setConfirmDelete(false);
   };
   /** Pone a la venta todas las copias de las cartas seleccionadas (de la colección que estás viendo). */
@@ -156,96 +161,97 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
     let id = saleTo;
     if (saleTo === "__new") {
       id = crypto.randomUUID();
-      saveSaleList({ id, name: `Lista de venta ${saleLists.length + 1}`, round: 0, items: [], createdAt: Date.now(), updatedAt: Date.now() });
+      saveSaleList({ id, name: t("Lista de venta {n}", { n: saleLists.length + 1 }), round: 0, items: [], createdAt: Date.now(), updatedAt: Date.now() });
     }
     const moves = rows.filter((r) => sel.has(r.key)).map((r) => ({ entry: r.entry, qty: r.qty }));
     addToSale(id, moves);
-    const name = saleTo === "__new" ? `Lista de venta ${saleLists.length + 1}` : saleLists.find((l) => l.id === id)?.name;
-    setMsg({ text: `${moves.reduce((a, m) => a + m.qty, 0)} copias puestas a la venta en "${name}". Las tienes en Ventas.` });
+    const name = saleTo === "__new" ? t("Lista de venta {n}", { n: saleLists.length + 1 }) : saleLists.find((l) => l.id === id)?.name;
+    const n = moves.reduce((a, m) => a + m.qty, 0);
+    setMsg({ text: n === 1 ? t("{n} copia puesta a la venta en {name}. Las tienes en Ventas.", { n, name: quote(name) }) : t("{n} copias puestas a la venta en {name}. Las tienes en Ventas.", { n, name: quote(name) }) });
     setSel(new Set());
   };
 
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>Colecciones</h1></div>
-        <button className="btn btn-primary" onClick={() => setDialog({})}>Nueva colección</button>
+        <div><h1>{t("Colecciones")}</h1></div>
+        <button className="btn btn-primary" onClick={() => setDialog({})}>{t("Nueva colección")}</button>
       </div>
 
       <div className="binders">
         <button className={`binder all${active === ALL ? " on" : ""}`} onClick={() => setActive(ALL)}>
-          <div className="b"><span className="n">Todas</span><span className="s"><span>{allRows.reduce((a, r) => a + r.qty, 0)} copias</span><span>{new Set(allRows.map((r) => r.key)).size} cartas</span></span></div>
+          <div className="b"><span className="n">{t("Todas")}</span><span className="s"><span>{copiesWord(allRows.reduce((a, r) => a + r.qty, 0))}</span><span>{cardsWord(new Set(allRows.map((r) => r.key)).size)}</span></span></div>
         </button>
         {collections.map((c, i) => (
           <Binder key={c.id} c={c} on={active === c.id} stats={perColl.get(c.id)} onOpen={() => setActive(c.id)}
             index={i} count={collections.length} onMove={(to) => reorderCollection(c.id, to)}
             dragOver={dragOver === i} onDragOverIdx={setDragOver}
             onEdit={() => setDialog({ edit: c })} canDelete={collections.length > 1}
-            onDelete={(to) => { deleteCollection(c.id, to); setMsg({ text: `Colección "${c.name}" eliminada; sus cartas están ahora en ${collections.find((x) => x.id === to)?.name}.` }); }}
+            onDelete={(to) => { deleteCollection(c.id, to); setMsg({ text: t("Colección {name} eliminada; sus cartas están ahora en {to}.", { name: quote(c.name), to: collections.find((x) => x.id === to)?.name ?? "" }) }); }}
             others={collections.filter((x) => x.id !== c.id)} />
         ))}
-        <button className="binder add" onClick={() => setDialog({})}><div className="b"><b style={{ fontSize: "1.6rem" }}>+</b><span>Nueva colección</span></div></button>
+        <button className="binder add" onClick={() => setDialog({})}><div className="b"><b style={{ fontSize: "1.6rem" }}>+</b><span>{t("Nueva colección")}</span></div></button>
       </div>
 
-      {msg && <div className={`notice${msg.bad ? " bad" : ""}`}>{msg.text}{msg.undo && <button className="btn btn-sm" onClick={() => { undoLastBatch(); setMsg({ text: "Cartas recuperadas." }); }}>Deshacer</button>}</div>}
+      {msg && <div className={`notice${msg.bad ? " bad" : ""}`}>{msg.text}{msg.undo && <button className="btn btn-sm" onClick={() => { undoLastBatch(); setMsg({ text: t("Cartas recuperadas.") }); }}>{t("Deshacer")}</button>}</div>}
 
       <div className="page-head" style={{ alignItems: "center" }}>
         <h2 style={{ ["--acc" as string]: current?.color }}>{title}</h2>
         <div className="row">
-          <button className="btn btn-sm" onClick={copy} disabled={!rows.length}>Copiar</button>
+          <button className="btn btn-sm" onClick={copy} disabled={!rows.length}>{t("Copiar")}</button>
           <button className="btn btn-sm" onClick={() => download(`${fileName}-${stamp}.txt`, toText(rows), "text/plain")} disabled={!rows.length}>TXT</button>
           <button className="btn btn-sm" onClick={() => download(`${fileName}-${stamp}.csv`, toCsv(rows), "text/csv")} disabled={!rows.length}>CSV</button>
           <BackupControls small onDone={(text, bad) => setMsg({ text, bad })} />
         </div>
       </div>
       <div className="coll-filters">
-        <div className="cf-count"><span className="lbl">Copias</span><b>{copies}</b><span className="lbl">Cartas</span><b>{distinct}</b><span className="lbl">Valor</span><b className="cf-value">{eur(value)}</b></div>
-        <div className="field"><label className="lbl" htmlFor="f-set">Expansión</label>
-          <MultiSelect id="f-set" all="Todas" value={fSet} onChange={setFSet} options={setsInRows.map((s) => ({ value: s.id, label: `${s.id} · ${s.name}` }))} /></div>
-        <div className="field"><label className="lbl" htmlFor="f-type">Tipo</label>
-          <MultiSelect id="f-type" value={fType} onChange={setFType} options={TYPE_OPTS} /></div>
-        <div className="field"><label className="lbl" htmlFor="f-rar">Rareza</label>
-          <MultiSelect id="f-rar" all="Todas" value={fRarity} onChange={setFRarity}
-            options={Object.entries(RARITY_ES).map(([k, v]) => ({ value: k, label: v }))} /></div>
-        <div className="field"><span className="lbl">Runa</span>
+        <div className="cf-count"><span className="lbl">{t("Copias")}</span><b>{copies}</b><span className="lbl">{t("Cartas")}</span><b>{distinct}</b><span className="lbl">{t("Valor")}</span><b className="cf-value">{eur(value)}</b></div>
+        <div className="field"><label className="lbl" htmlFor="f-set">{t("Expansión")}</label>
+          <MultiSelect id="f-set" all={t("Todas")} value={fSet} onChange={setFSet} options={setsInRows.map((s) => ({ value: s.id, label: `${s.id} · ${s.name}` }))} /></div>
+        <div className="field"><label className="lbl" htmlFor="f-type">{t("Tipo")}</label>
+          <MultiSelect id="f-type" value={fType} onChange={setFType} options={TYPE_OPTS.map((o) => ({ ...o, label: t(o.label) }))} /></div>
+        <div className="field"><label className="lbl" htmlFor="f-rar">{t("Rareza")}</label>
+          <MultiSelect id="f-rar" all={t("Todas")} value={fRarity} onChange={setFRarity}
+            options={Object.entries(RARITY_ES).map(([k, v]) => ({ value: k, label: t(v) }))} /></div>
+        <div className="field"><span className="lbl">{t("Runa")}</span>
           <div className="runes">
             {DOMAINS.map((d) => (
-              <button key={d} className="rune-btn" style={{ ["--c" as string]: `var(--${d})` }} aria-pressed={fDoms.has(d)} title={DOMAIN_ES[d]}
+              <button key={d} className="rune-btn" style={{ ["--c" as string]: `var(--${d})` }} aria-pressed={fDoms.has(d)} title={t(DOMAIN_ES[d])}
                 onClick={() => setFDoms((s) => { const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n; })}>
-                <img className="rune sm" src={`/assets/icons/glyph-rune_${d}.svg`} alt={DOMAIN_ES[d]} />
+                <img className="rune sm" src={`/assets/icons/glyph-rune_${d}.svg`} alt={t(DOMAIN_ES[d])} />
               </button>
             ))}
           </div></div>
-        <div className="field"><span className="lbl">Idioma</span>
+        <div className="field"><span className="lbl">{t("Idioma")}</span>
           <div className="chips">
-            <button aria-pressed={!fLang.size} onClick={() => setFLang(new Set())}>Todos</button>
+            <button aria-pressed={!fLang.size} onClick={() => setFLang(new Set())}>{t("Todos|idiomas")}</button>
             {langsInRows.map((l) => <button key={l} aria-pressed={fLang.has(l)} onClick={() => setFLang(flip(fLang, l))}>{l}</button>)}
           </div></div>
-        <div className="field"><span className="lbl">Acabado</span>
+        <div className="field"><span className="lbl">{t("Acabado")}</span>
           <div className="chips">
-            <button aria-pressed={!fFoil} onClick={() => setFFoil("")}>Todo</button>
-            <button aria-pressed={fFoil === "normal"} onClick={() => setFFoil("normal")}>Normal</button>
-            <button aria-pressed={fFoil === "foil"} onClick={() => setFFoil("foil")}>Foil</button>
+            <button aria-pressed={!fFoil} onClick={() => setFFoil("")}>{t("Todo")}</button>
+            <button aria-pressed={fFoil === "normal"} onClick={() => setFFoil("normal")}>{t("Normal")}</button>
+            <button aria-pressed={fFoil === "foil"} onClick={() => setFFoil("foil")}>{t("Foil")}</button>
           </div></div>
-        <div className="field"><label className="lbl" htmlFor="f-sort">Ordenar</label>
+        <div className="field"><label className="lbl" htmlFor="f-sort">{t("Ordenar")}</label>
           <select id="f-sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
-            <option value="code">Por código</option><option value="name">Por nombre</option><option value="qty">Más copias primero</option><option value="value">Más valiosas primero</option>
+            <option value="code">{t("Por código")}</option><option value="name">{t("Por nombre")}</option><option value="qty">{t("Más copias primero")}</option><option value="value">{t("Más valiosas primero")}</option>
           </select></div>
-        {nFilters > 0 && <button className="btn btn-sm btn-quiet" onClick={clearFilters}>Quitar filtros ({nFilters})</button>}
+        {nFilters > 0 && <button className="btn btn-sm btn-quiet" onClick={clearFilters}>{t("Quitar filtros ({n})", { n: nFilters })}</button>}
       </div>
       <div className="toolbar">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre o código" aria-label="Buscar" style={{ maxWidth: 360 }} />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Buscar por nombre o código")} aria-label={t("Buscar")} style={{ maxWidth: 360 }} />
         <div className="row">
-          <button className={`btn btn-sm${selecting ? " btn-primary" : ""}`} onClick={() => { setSelecting(!selecting); setSel(new Set()); }}>{selecting ? "Terminar selección" : "Seleccionar"}</button>
-          <div className="toggle" role="group" aria-label="Vista">
-            <button aria-pressed={view === "grid"} onClick={() => setView("grid")}>Cuadrícula</button>
-            <button aria-pressed={view === "list"} onClick={() => setView("list")}>Lista</button>
+          <button className={`btn btn-sm${selecting ? " btn-primary" : ""}`} onClick={() => { setSelecting(!selecting); setSel(new Set()); }}>{selecting ? t("Terminar selección") : t("Seleccionar")}</button>
+          <div className="toggle" role="group" aria-label={t("Vista")}>
+            <button aria-pressed={view === "grid"} onClick={() => setView("grid")}>{t("Cuadrícula")}</button>
+            <button aria-pressed={view === "list"} onClick={() => setView("list")}>{t("Lista")}</button>
           </div>
         </div>
       </div>
 
       {!rows.length ? (
-        <div className="empty">{active === ALL ? 'Aún no tienes cartas. Ve a "Añadir cartas" y escribe tu primer código, por ejemplo 0704.' : "Esta colección está vacía. Añade cartas eligiéndola al guardar, o mueve aquí cartas de otra colección."}</div>
+        <div className="empty">{active === ALL ? t("Aún no tienes cartas. Ve a {page} y escribe tu primer código, por ejemplo 0704.", { page: quote(t("Añadir cartas")) }) : t("Esta colección está vacía. Añade cartas eligiéndola al guardar, o mueve aquí cartas de otra colección.")}</div>
       ) : view === "grid" ? (
         <div className="grid">
           {grid.map(({ card, qty, langs }) => (
@@ -259,16 +265,16 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
       ) : (
         <div className="tbl">
           <table>
-            <thead><tr>{selecting && <th />}<th>Código</th><th>Nombre</th><th>Idioma</th><th>Foil</th>{active === ALL && <th>Colección</th>}<th style={{ textAlign: "right" }}>Copias</th><th style={{ textAlign: "right" }}>Precio</th><th style={{ textAlign: "right" }}>Total</th></tr></thead>
+            <thead><tr>{selecting && <th />}<th>{t("Código")}</th><th>{t("Nombre")}</th><th>{t("Idioma")}</th><th>{t("Foil")}</th>{active === ALL && <th>{t("Colección")}</th>}<th style={{ textAlign: "right" }}>{t("Copias")}</th><th style={{ textAlign: "right" }}>{t("Precio")}</th><th style={{ textAlign: "right" }}>{t("Total")}</th></tr></thead>
             <tbody>
               {shown.map((r) => {
                 const coll = collections.find((c) => c.id === r.coll);
                 return (
                   <tr key={r.entry} className={selecting && sel.has(r.key) ? "sel" : ""} onClick={() => { if (selecting) toggle(r.key); else { const c = cat.byKey.get(r.key); if (c) openCard(c); } }}>
-                    {selecting && <td><input type="checkbox" readOnly checked={sel.has(r.key)} aria-label={`Seleccionar ${r.name}`} /></td>}
+                    {selecting && <td><input type="checkbox" readOnly checked={sel.has(r.key)} aria-label={t("Seleccionar {name}", { name: r.name })} /></td>}
                     <td className="n">{r.key}</td>
                     <td>{cat.byKey.get(r.key) ? <HoverName card={cat.byKey.get(r.key)!} /> : r.name}</td>
-                    <td><span className="lang">{r.lang}</span></td><td>{r.foil ? "Sí" : ""}</td>
+                    <td><span className="lang">{r.lang}</span></td><td>{r.foil ? t("Sí") : ""}</td>
                     {active === ALL && <td><span className="coll-pill" style={{ ["--c" as string]: coll?.color }}>{coll?.name ?? "—"}</span></td>}
                     <td className="n r">{r.qty}</td>
                     <td className="n r">{eur(unit(r))}</td>
@@ -282,26 +288,26 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
       )}
       {selecting && (
         <div className="selbar" onKeyDown={(e) => { if (e.key === "Escape") { setMenu(null); setConfirmDelete(false); } }}>
-          <button className="selbar-x" onClick={() => { setSelecting(false); setSel(new Set()); setConfirmDelete(false); setMenu(null); }} aria-label="Terminar selección" title="Terminar selección">✕</button>
+          <button className="selbar-x" onClick={() => { setSelecting(false); setSel(new Set()); setConfirmDelete(false); setMenu(null); }} aria-label={t("Terminar selección")} title={t("Terminar selección")}>✕</button>
           <div className="selbar-info">
             {sel.size ? (
-              <><b>{sel.size} {sel.size === 1 ? "carta" : "cartas"}</b><span className="muted">{selCopies} {selCopies === 1 ? "copia" : "copias"}{selValue > 0 ? ` · ${eur(selValue)}` : ""}</span></>
-            ) : <span className="muted">Pulsa las cartas para seleccionarlas</span>}
+              <><b>{cardsWord(sel.size)}</b><span className="muted">{copiesWord(selCopies)}{selValue > 0 ? ` · ${eur(selValue)}` : ""}</span></>
+            ) : <span className="muted">{t("Pulsa las cartas para seleccionarlas")}</span>}
           </div>
           <button className="selbar-link" onClick={() => { allSelected ? setSel(new Set()) : setSel(new Set(grid.map((g) => g.card.key))); setConfirmDelete(false); }}>
-            {allSelected ? "Quitar selección" : `Seleccionar todas (${grid.length})`}
+            {allSelected ? t("Quitar selección") : t("Seleccionar todas ({n})", { n: grid.length })}
           </button>
           <div className="selbar-actions">
             {confirmDelete ? (
               <>
-                <span>¿Eliminar {selCopies} {selCopies === 1 ? "copia" : "copias"}{active === ALL ? "" : ` de ${title}`}?</span>
-                <button className="btn btn-sm" onClick={() => setConfirmDelete(false)}>Cancelar</button>
-                <button className="btn btn-sm btn-danger-solid" onClick={doDelete}>Eliminar</button>
+                <span>{active === ALL ? t("¿Eliminar {copies}?", { copies: copiesWord(selCopies) }) : t("¿Eliminar {copies} de {coll}?", { copies: copiesWord(selCopies), coll: title })}</span>
+                <button className="btn btn-sm" onClick={() => setConfirmDelete(false)}>{t("Cancelar")}</button>
+                <button className="btn btn-sm btn-danger-solid" onClick={doDelete}>{t("Eliminar")}</button>
               </>
             ) : (
               <>
                 <div className="selbar-menu">
-                  <button className="btn btn-sm" disabled={!sel.size || !targets.length} aria-expanded={menu === "move"} onClick={() => setMenu(menu === "move" ? null : "move")}>Mover a <span className="caret">▾</span></button>
+                  <button className="btn btn-sm" disabled={!sel.size || !targets.length} aria-expanded={menu === "move"} onClick={() => setMenu(menu === "move" ? null : "move")}>{t("Mover a")} <span className="caret">▾</span></button>
                   {menu === "move" && (
                     <div className="menu up">
                       {targets.map((c) => (
@@ -311,17 +317,17 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
                   )}
                 </div>
                 <div className="selbar-menu">
-                  <button className="btn btn-sm" disabled={!sel.size} aria-expanded={menu === "sell"} onClick={() => setMenu(menu === "sell" ? null : "sell")}>Vender en <span className="caret">▾</span></button>
+                  <button className="btn btn-sm" disabled={!sel.size} aria-expanded={menu === "sell"} onClick={() => setMenu(menu === "sell" ? null : "sell")}>{t("Vender en")} <span className="caret">▾</span></button>
                   {menu === "sell" && (
                     <div className="menu up">
                       {saleLists.map((l) => (
-                        <button key={l.id} onClick={() => doSell(l.id)}><span>{l.name}</span><small>{l.items.reduce((a, i) => a + i.qty, 0)} copias</small></button>
+                        <button key={l.id} onClick={() => doSell(l.id)}><span>{l.name}</span><small>{copiesWord(l.items.reduce((a, i) => a + i.qty, 0))}</small></button>
                       ))}
-                      <button onClick={() => doSell("__new")}><span>+ Nueva lista</span></button>
+                      <button onClick={() => doSell("__new")}><span>{t("+ Nueva lista")}</span></button>
                     </div>
                   )}
                 </div>
-                <button className="btn btn-sm btn-danger" disabled={!sel.size} onClick={() => { setMenu(null); setConfirmDelete(true); }}>Eliminar</button>
+                <button className="btn btn-sm btn-danger" disabled={!sel.size} onClick={() => { setMenu(null); setConfirmDelete(true); }}>{t("Eliminar")}</button>
               </>
             )}
           </div>
@@ -353,34 +359,34 @@ function Binder({ c, on, stats, onOpen, onEdit, onDelete, canDelete, others, ind
   return (
     <div className={`binder${on ? " on" : ""}${c.image ? "" : " plain"}${dragging ? " dragging" : ""}${dragOver ? " drop" : ""}`} style={binderStyle(c)} role="button" tabIndex={0}
       onClick={onOpen} onKeyDown={(e) => e.key === "Enter" && onOpen()}
-      title="Arrastra para cambiarla de sitio"
+      title={t("Arrastra para cambiarla de sitio")}
       draggable
       onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, c.id); e.dataTransfer.effectAllowed = "move"; setDragging(true); }}
       onDragEnd={() => { setDragging(false); onDragOverIdx(null); }}
       onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; onDragOverIdx(index); } }}
       onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData(DRAG_TYPE); if (id && id !== c.id) reorder(id, index); onDragOverIdx(null); }}>
       <span className="menu-wrap bmenu" onClick={(e) => e.stopPropagation()}>
-        <button className="dots light" aria-label={`Opciones de ${c.name}`} onClick={() => { setMenu(!menu); setConfirm(false); }}>⋮</button>
+        <button className="dots light" aria-label={t("Opciones de {name}", { name: c.name })} onClick={() => { setMenu(!menu); setConfirm(false); }}>⋮</button>
         {menu && (
           <div className="menu" role="menu">
-            <button role="menuitem" onClick={() => { setMenu(false); onEdit(); }}><span>Editar</span><small>Nombre, color e imagen</small></button>
-            {index > 0 && <button role="menuitem" onClick={() => { setMenu(false); onMove(index - 1); }}><span>Mover a la izquierda</span></button>}
-            {index < count - 1 && <button role="menuitem" onClick={() => { setMenu(false); onMove(index + 1); }}><span>Mover a la derecha</span></button>}
+            <button role="menuitem" onClick={() => { setMenu(false); onEdit(); }}><span>{t("Editar")}</span><small>{t("Nombre, color e imagen")}</small></button>
+            {index > 0 && <button role="menuitem" onClick={() => { setMenu(false); onMove(index - 1); }}><span>{t("Mover a la izquierda")}</span></button>}
+            {index < count - 1 && <button role="menuitem" onClick={() => { setMenu(false); onMove(index + 1); }}><span>{t("Mover a la derecha")}</span></button>}
             {canDelete && (confirm ? (
               <div className="menu-confirm">
-                <span className="lbl">Sus cartas pasan a</span>
-                <select value={to} onChange={(e) => setTo(e.target.value)} aria-label="Colección donde pasar las cartas">
+                <span className="lbl">{t("Sus cartas pasan a")}</span>
+                <select value={to} onChange={(e) => setTo(e.target.value)} aria-label={t("Colección donde pasar las cartas")}>
                   {others.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
                 </select>
-                <button className="btn btn-sm btn-danger" onClick={() => { setMenu(false); onDelete(to); }}>Eliminar colección</button>
+                <button className="btn btn-sm btn-danger" onClick={() => { setMenu(false); onDelete(to); }}>{t("Eliminar colección")}</button>
               </div>
             ) : (
-              <button role="menuitem" className="danger" onClick={() => setConfirm(true)}><span>Eliminar</span><small>Tus cartas no se pierden</small></button>
+              <button role="menuitem" className="danger" onClick={() => setConfirm(true)}><span>{t("Eliminar")}</span><small>{t("Tus cartas no se pierden")}</small></button>
             ))}
           </div>
         )}
       </span>
-      <div className="b"><span className="n">{c.name}</span><span className="s"><span>{stats?.copies ?? 0} copias</span><span>{stats?.cards.size ?? 0} cartas</span></span></div>
+      <div className="b"><span className="n">{c.name}</span><span className="s"><span>{copiesWord(stats?.copies ?? 0)}</span><span>{cardsWord(stats?.cards.size ?? 0)}</span></span></div>
     </div>
   );
 }

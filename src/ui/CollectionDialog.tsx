@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { resizeImage } from "../core/exporters";
 import { useStore, type Collection } from "../core/store";
+import { t } from "../core/i18n";
 
 export const COLL_COLORS = ["#C8324A", "#E8761C", "#C99A00", "#2D7A4B", "#127F78", "#2C72D6", "#4558C9", "#8445D6", "#B83C74", "#5F636B"];
 
@@ -21,7 +22,7 @@ export function CollectionDialog({ initial, onClose, onSaved }: { initial?: Coll
   }, [onClose]);
 
   const save = () => {
-    if (!name.trim()) { setError("Ponle un nombre a la colección."); return; }
+    if (!name.trim()) { setError(t("Ponle un nombre a la colección.")); return; }
     const c: Collection = { id: initial?.id ?? crypto.randomUUID(), name: name.trim(), color, image, createdAt: initial?.createdAt ?? Date.now() };
     saveCollection(c);
     onSaved?.(c);
@@ -35,37 +36,37 @@ export function CollectionDialog({ initial, onClose, onSaved }: { initial?: Coll
   return (
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="coll-dlg-t" onClick={(e) => e.stopPropagation()} style={{ ["--acc" as string]: color }}>
-        <h2 id="coll-dlg-t">{initial ? "Editar colección" : "Nueva colección"}</h2>
+        <h2 id="coll-dlg-t">{initial ? t("Editar colección") : t("Nueva colección")}</h2>
         <div className="field">
-          <label className="lbl" htmlFor="coll-name">Nombre</label>
-          <input ref={input} id="coll-name" type="text" value={name} placeholder="Caja bulk 1, Carpeta Rares…" onChange={(e) => { setName(e.target.value); setError(null); }}
+          <label className="lbl" htmlFor="coll-name">{t("Nombre")}</label>
+          <input ref={input} id="coll-name" type="text" value={name} placeholder={t("Caja bulk 1, Carpeta Rares…")} onChange={(e) => { setName(e.target.value); setError(null); }}
             onKeyDown={(e) => e.key === "Enter" && save()} />
         </div>
         <div className="field">
-          <span className="lbl">Color</span>
+          <span className="lbl">{t("Color")}</span>
           <div className="swatches">
-            {COLL_COLORS.map((c) => <button key={c} className={`sw${c === color ? " on" : ""}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={`Color ${c}`} aria-pressed={c === color} />)}
+            {COLL_COLORS.map((c) => <button key={c} className={`sw${c === color ? " on" : ""}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={t("Color {c}", { c })} aria-pressed={c === color} />)}
           </div>
         </div>
         <div className="field">
-          <span className="lbl">Imagen (opcional)</span>
+          <span className="lbl">{t("Imagen (opcional)")}</span>
           <div className="row">
-            <button className="btn btn-sm" onClick={() => file.current?.click()}>{image ? "Cambiar imagen" : "Subir imagen"}</button>
-            {image && <button className="btn btn-sm btn-quiet" onClick={() => setImage(null)}>Quitar imagen</button>}
-            <span className="hint">{image ? "" : "Sin imagen se usa solo el color."}</span>
+            <button className="btn btn-sm" onClick={() => file.current?.click()}>{image ? t("Cambiar imagen") : t("Subir imagen")}</button>
+            {image && <button className="btn btn-sm btn-quiet" onClick={() => setImage(null)}>{t("Quitar imagen")}</button>}
+            <span className="hint">{image ? "" : t("Sin imagen se usa solo el color.")}</span>
             <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
           </div>
         </div>
         <div className="field">
-          <span className="lbl">Vista previa</span>
+          <span className="lbl">{t("Vista previa")}</span>
           <div className="binder static" style={binderStyle({ color, image })}>
-            <div className="b"><span className="n">{name || "Sin nombre"}</span><span className="s">0 copias</span></div>
+            <div className="b"><span className="n">{name || t("Sin nombre")}</span><span className="s">{t("{n} copias", { n: 0 })}</span></div>
           </div>
         </div>
         {error && <div className="notice bad">{error}</div>}
         <div className="row" style={{ justifyContent: "flex-end" }}>
-          <button className="btn" onClick={onClose}>Cancelar</button>
-          <button className="btn btn-primary" onClick={save}>{initial ? "Guardar" : "Crear colección"}</button>
+          <button className="btn" onClick={onClose}>{t("Cancelar")}</button>
+          <button className="btn btn-primary" onClick={save}>{initial ? t("Guardar") : t("Crear colección")}</button>
         </div>
       </div>
     </div>
@@ -95,21 +96,21 @@ export function DestinationDialog({ copies, onPick, onClose, title, hint }: { co
   return (
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="dest-t" onClick={(e) => e.stopPropagation()} style={{ ["--acc" as string]: chosen?.color }}>
-        <h2 id="dest-t">{title ?? `¿Dónde guardas ${copies === 1 ? "esta copia" : `estas ${copies} copias`}?`}</h2>
+        <h2 id="dest-t">{title ?? (copies === 1 ? t("¿Dónde guardas esta copia?") : t("¿Dónde guardas estas {n} copias?", { n: copies }))}</h2>
         {hint && <p className="muted" style={{ margin: 0 }}>{hint}</p>}
         <div className="dest-list" role="radiogroup">
           {collections.map((c) => (
             <button key={c.id} role="radio" aria-checked={c.id === sel} className={`dest-opt${c.id === sel ? " on" : ""}`} style={{ ["--c" as string]: c.color }}
               onClick={() => setSel(c.id)} onDoubleClick={() => onPick(c.id)}>
               <span className="dot" />
-              <span><b>{c.name}</b><small>{counts.get(c.id) ?? 0} copias{c.id === last ? " · usada la última vez" : ""}</small></span>
+              <span><b>{c.name}</b><small>{(counts.get(c.id) ?? 0) === 1 ? t("1 copia") : t("{n} copias", { n: counts.get(c.id) ?? 0 })}{c.id === last ? ` · ${t("usada la última vez")}` : ""}</small></span>
             </button>
           ))}
         </div>
-        <button className="btn btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => setCreating(true)}>+ Nueva colección</button>
+        <button className="btn btn-sm" style={{ alignSelf: "flex-start" }} onClick={() => setCreating(true)}>+ {t("Nueva colección")}</button>
         <div className="row" style={{ justifyContent: "flex-end" }}>
-          <button className="btn" onClick={onClose}>Cancelar</button>
-          <button className="btn btn-primary" disabled={!sel} onClick={() => sel && onPick(sel)}>Guardar en {chosen?.name ?? "…"}</button>
+          <button className="btn" onClick={onClose}>{t("Cancelar")}</button>
+          <button className="btn btn-primary" disabled={!sel} onClick={() => sel && onPick(sel)}>{t("Guardar en {name}", { name: chosen?.name ?? "…" })}</button>
         </div>
       </div>
     </div>

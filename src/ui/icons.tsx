@@ -1,14 +1,15 @@
 import type { Domain } from "../core/types";
+import { N, t } from "../core/i18n";
 
-export const DOMAIN_ES: Record<Domain, string> = { fury: "Furia", calm: "Calma", mind: "Mente", body: "Cuerpo", chaos: "Caos", order: "Orden" };
+export const DOMAIN_ES: Record<Domain, string> = { fury: N("Furia"), calm: N("Calma"), mind: N("Mente"), body: N("Cuerpo"), chaos: N("Caos"), order: N("Orden") };
 /** Tipos de carta en inglés, como vienen impresos en las cartas (el juego no está en español). */
-export const TYPE_ES: Record<string, string> = { unit: "Unit", spell: "Spell", gear: "Gear", legend: "Legend", battlefield: "Battlefield", rune: "Rune", token: "Token" };
-export const CHAMPION_UNIT = "Champion Unit";
-export const RARITY_ES: Record<string, string> = { common: "Común", uncommon: "Infrecuente", rare: "Rara", epic: "Épica", showcase: "Showcase", promo: "Promo" };
-export const VARIANT_ES: Record<string, string> = { normal: "Normal", alt: "Alt art", overnumbered: "Overnumbered", signature: "Firmada", showcase: "Showcase", rune: "Runa", special: "Especial", promo: "Promo" };
+export const TYPE_ES: Record<string, string> = { unit: N("Unit"), spell: N("Spell"), gear: N("Gear"), legend: N("Legend"), battlefield: N("Battlefield"), rune: N("Rune"), token: N("Token") };
+export const CHAMPION_UNIT = N("Champion Unit");
+export const RARITY_ES: Record<string, string> = { common: N("Común"), uncommon: N("Infrecuente"), rare: N("Rara"), epic: N("Épica"), showcase: N("Showcase"), promo: N("Promo") };
+export const VARIANT_ES: Record<string, string> = { normal: N("Normal"), alt: N("Alt art"), overnumbered: N("Overnumbered"), signature: N("Firmada"), showcase: N("Showcase"), rune: N("Runa"), special: N("Especial"), promo: N("Promo") };
 
 export function Rune({ d, size = "" }: { d: Domain; size?: "" | "sm" | "lg" }) {
-  return <img className={`rune ${size}`} src={`/assets/icons/glyph-rune_${d}.svg`} alt={DOMAIN_ES[d]} title={DOMAIN_ES[d]} />;
+  return <img className={`rune ${size}`} src={`/assets/icons/glyph-rune_${d}.svg`} alt={t(DOMAIN_ES[d])} title={t(DOMAIN_ES[d])} />;
 }
 
 export function Runes({ ds, size = "sm" }: { ds: Domain[]; size?: "" | "sm" | "lg" }) {
@@ -18,24 +19,24 @@ export function Runes({ ds, size = "sm" }: { ds: Domain[]; size?: "" | "sm" | "l
 export function Might({ value }: { value: number | null }) {
   if (value == null) return null;
   return (
-    <span className="row" style={{ gap: 3, flexWrap: "nowrap" }} title="Fuerza">
+    <span className="row" style={{ gap: 3, flexWrap: "nowrap" }} title={t("Fuerza")}>
       <span className="mi" style={{ ["--m" as string]: "url(/assets/icons/glyph-might.svg)" }} />{value}
     </span>
   );
 }
 
 export function Energy({ value }: { value: number | null }) {
-  return value == null ? null : <span className="energy" title="Energía">{value}</span>;
+  return value == null ? null : <span className="energy" title={t("Energía")}>{value}</span>;
 }
 
 export function Power({ value, d }: { value: number | null; d?: Domain }) {
   if (!value || !d) return null;
-  return <span className="row" style={{ gap: 1, flexWrap: "nowrap" }} title="Poder">{Array.from({ length: value }, (_, i) => <Rune key={i} d={d} size="sm" />)}</span>;
+  return <span className="row" style={{ gap: 1, flexWrap: "nowrap" }} title={t("Poder")}>{Array.from({ length: value }, (_, i) => <Rune key={i} d={d} size="sm" />)}</span>;
 }
 
 export function Rarity({ r }: { r: string | null }) {
   if (!r || !RARITY_ES[r] || r === "promo") return null;
-  return <img className="rar" src={`/assets/icons/rarity-${r}.png`} alt={RARITY_ES[r]} title={RARITY_ES[r]} />;
+  return <img className="rar" src={`/assets/icons/rarity-${r}.png`} alt={t(RARITY_ES[r])} title={t(RARITY_ES[r])} />;
 }
 
 const decode = (s: string) => s.replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
@@ -48,10 +49,10 @@ function inline(s: string, k: string): React.ReactNode[] {
   while ((m = re.exec(s))) {
     if (m.index > last) out.push(s.slice(last, m.index));
     const key = `${k}-${i++}`;
-    if (m[1] != null) out.push(<span key={key} className="ct-energy" title="Energía">{m[1]}</span>);
-    else if (m[2] != null) out.push(<img key={key} className="ct-rune" src={`/assets/icons/glyph-rune_${m[2]}.svg`} alt={m[2] === "rainbow" ? "Runa cualquiera" : DOMAIN_ES[m[2] as Domain] ?? m[2]} title={m[2] === "rainbow" ? "Runa de cualquier dominio" : DOMAIN_ES[m[2] as Domain] ?? m[2]} />);
-    else if (m[0] === ":rb_might:") out.push(<span key={key} className="mi ct-ico" style={{ ["--m" as string]: "url(/assets/icons/glyph-might.svg)" }} title="Fuerza" />);
-    else if (m[0] === ":rb_exhaust:") out.push(<span key={key} className="mi ct-ico" style={{ ["--m" as string]: "url(/assets/icons/glyph-exhaust.svg)" }} title="Agotar" />);
+    if (m[1] != null) out.push(<span key={key} className="ct-energy" title={t("Energía")}>{m[1]}</span>);
+    else if (m[2] != null) out.push(<img key={key} className="ct-rune" src={`/assets/icons/glyph-rune_${m[2]}.svg`} alt={m[2] === "rainbow" ? t("Runa cualquiera") : DOMAIN_ES[m[2] as Domain] ? t(DOMAIN_ES[m[2] as Domain]) : m[2]} title={m[2] === "rainbow" ? t("Runa de cualquier dominio") : DOMAIN_ES[m[2] as Domain] ? t(DOMAIN_ES[m[2] as Domain]) : m[2]} />);
+    else if (m[0] === ":rb_might:") out.push(<span key={key} className="mi ct-ico" style={{ ["--m" as string]: "url(/assets/icons/glyph-might.svg)" }} title={t("Fuerza")} />);
+    else if (m[0] === ":rb_exhaust:") out.push(<span key={key} className="mi ct-ico" style={{ ["--m" as string]: "url(/assets/icons/glyph-exhaust.svg)" }} title={t("Agotar")} />);
     else if (m[3]) out.push(<span key={key} className="ct-arrow">{m[3] === ">" ? "→" : "⇒"}</span>);
     else if (m[4] && m[4] !== "NO TEXT") out.push(<span key={key} className="ct-kw">{m[4]}</span>);
     last = re.lastIndex;

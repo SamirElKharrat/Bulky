@@ -1,5 +1,6 @@
 import type { Card, Domain, SetMeta, Variant } from "./types";
 import { EXPANSIONS, SPECIAL_LOOK } from "./sets";
+import { t } from "./i18n";
 
 export const norm = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -30,10 +31,12 @@ export interface Catalog {
 const SUPER = new Set(["champion", "signature", "token"]);
 
 export async function loadCatalog(): Promise<Catalog> {
-  const [catRes, spRes] = await Promise.all([fetch("/data/catalog.json"), fetch("/data/specials.json")]);
-  if (!catRes.ok) throw new Error("No se encontró public/data/catalog.json. Ejecuta: npm run import:cards");
+  const [catRes, spRes, locRes] = await Promise.all([fetch("/data/catalog.json"), fetch("/data/specials.json"), fetch("/data/local-images.json")]);
+  if (!catRes.ok) throw new Error(t("No se encontró public/data/catalog.json. Ejecuta: npm run import:cards"));
   const raw: { fetchedAt: string; cards: RawCard[] } = await catRes.json();
   const sp: { products: RawSpecial[] } = spRes.ok ? await spRes.json() : { products: [] };
+  // Fotos guardadas dentro de la app (public/cards). Si falta alguna, se usa la de internet.
+  const local: Record<string, string> = locRes.ok ? await locRes.json().catch(() => ({})) : {};
 
   const cards: Card[] = [];
   const byKey = new Map<string, Card>();
@@ -56,7 +59,7 @@ export async function loadCatalog(): Promise<Catalog> {
       supertype: sup.includes("champion") ? "champion" : null,
       tags, champion: sup.includes("champion"), signature: sup.includes("signature"), token: sup.includes("token"),
       rarity: r.rarity, domains: (r.domains ?? []).filter((d) => d !== "colorless") as Domain[],
-      energy: r.energy, might: r.might, power: r.power, artist: r.artist, image: r.image,
+      energy: r.energy, might: r.might, power: r.power, artist: r.artist, image: local[key] ?? r.image,
       landscape: r.orientation === "landscape",
       name, nameZh: r.name?.zh && r.name.zh !== base ? r.name.zh : null, text: r.text?.en ?? "",
       search: norm(`${name} ${key} ${r.tags?.join(" ") ?? ""} ${r.name?.zh ?? ""}`),

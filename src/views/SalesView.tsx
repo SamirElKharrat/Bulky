@@ -8,8 +8,9 @@ import { encodeShare, imageId, roundUp, toShort, type SaleItem, type SaleList, t
 import { shareUrl } from "../core/web";
 import { HoverName, useCardSrc } from "../ui/CardTile";
 import { SharePage } from "../ui/SharePage";
+import { t, locale } from "../core/i18n";
 
-const newList = (n: number): SaleList => ({ id: crypto.randomUUID(), name: `Lista de venta ${n}`, round: 0, items: [], createdAt: Date.now(), updatedAt: Date.now() });
+const newList = (n: number): SaleList => ({ id: crypto.randomUUID(), name: t("Lista de venta {n}", { n }), round: 0, items: [], createdAt: Date.now(), updatedAt: Date.now() });
 
 /** Precio final de una copia: el tuyo o el de Cardmarket, redondeado según la lista. */
 export function useSalePricing() {
@@ -33,10 +34,10 @@ export function SalesView({ cat, openCard }: { cat: Catalog; openCard: (c: Card)
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>Ventas</h1></div>
-        <button className="btn btn-primary" onClick={create}>Nueva lista</button>
+        <div><h1>{t("Ventas")}</h1></div>
+        <button className="btn btn-primary" onClick={create}>{t("Nueva lista")}</button>
       </div>
-      {!lists.length && <div className="empty">Aún no tienes listas. Crea una, o selecciona cartas en Colecciones y pulsa "Añadir a una lista de venta".</div>}
+      {!lists.length && <div className="empty">{t("Aún no tienes listas. Crea una, o selecciona cartas en Colecciones y pulsa \"Añadir a una lista de venta\".")}</div>}
       <div className="sale-lists">
         {lists.map((l) => {
           const total = l.items.reduce((a, it) => a + final(it, l.round) * it.qty, 0);
@@ -44,10 +45,10 @@ export function SalesView({ cat, openCard }: { cat: Catalog; openCard: (c: Card)
           const first = l.items.map((it) => cat.byKey.get(it.cardKey)).find(Boolean);
           return (
             <button key={l.id} className="sale-tile" onClick={() => setOpenId(l.id)}>
-              <span className="st-thumbs">{l.items.slice(0, 4).map((it) => <Thumb key={it.id} card={cat.byKey.get(it.cardKey)} />)}{!first && <span className="muted">Vacía</span>}</span>
+              <span className="st-thumbs">{l.items.slice(0, 4).map((it) => <Thumb key={it.id} card={cat.byKey.get(it.cardKey)} />)}{!first && <span className="muted">{t("Vacía")}</span>}</span>
               <span className="st-body">
                 <b>{l.name}</b>
-                <span className="muted mono">{copies} {copies === 1 ? "carta" : "cartas"} · {new Date(l.updatedAt).toLocaleDateString("es-ES")}</span>
+                <span className="muted mono">{copies === 1 ? t("{n} carta", { n: copies }) : t("{n} cartas", { n: copies })} · {new Date(l.updatedAt).toLocaleDateString(locale())}</span>
               </span>
               <span className="st-total">{eur(total)}</span>
             </button>
@@ -82,7 +83,7 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
   const total = list.items.reduce((a, it) => a + final(it, list.round) * it.qty, 0);
   const copies = list.items.reduce((a, it) => a + it.qty, 0);
   const setItem = (id: string, patch: Partial<SaleItem>) => saveSaleList({ ...list, items: list.items.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
-  const flash = (t: string) => { setMsg(t); setTimeout(() => setMsg(null), 3000); };
+  const flash = (text: string) => { setMsg(text); setTimeout(() => setMsg(null), 3000); };
 
   const payload = async (): Promise<SharePayload> => ({
     v: 1, n: list.name, d: new Date().toISOString(),
@@ -101,20 +102,20 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
 
   const copyLink = async () => {
     if (!link) return;
-    try { await navigator.clipboard.writeText(link); flash("Enlace copiado. Quien lo abra verá la lista tal y como está ahora."); }
-    catch { flash("No se pudo copiar el enlace."); }
+    try { await navigator.clipboard.writeText(link); flash(t("Enlace copiado. Quien lo abra verá la lista tal y como está ahora.")); }
+    catch { flash(t("No se pudo copiar el enlace.")); }
   };
 
   return (
     <div className="page">
       <div className="sale-head">
-        <button className="btn btn-sm btn-quiet" onClick={onBack}>← Mis listas</button>
-        <input className="deck-name" value={list.name} onChange={(e) => saveSaleList({ ...list, name: e.target.value })} aria-label="Nombre de la lista" />
-        <span className="muted mono">{copies} {copies === 1 ? "carta" : "cartas"}</span>
+        <button className="btn btn-sm btn-quiet" onClick={onBack}>← {t("Mis listas")}</button>
+        <input className="deck-name" value={list.name} onChange={(e) => saveSaleList({ ...list, name: e.target.value })} aria-label={t("Nombre de la lista")} />
+        <span className="muted mono">{copies === 1 ? t("{n} carta", { n: copies }) : t("{n} cartas", { n: copies })}</span>
         <span style={{ marginLeft: "auto" }} className="row">
           {confirmDel
-            ? <><span className="muted">Las cartas vuelven a su colección.</span><button className="btn btn-sm btn-danger" onClick={() => { deleteSaleList(list.id); onBack(); }}>Eliminar lista</button><button className="btn btn-sm" onClick={() => setConfirmDel(false)}>No</button></>
-            : <button className="btn btn-sm btn-quiet" onClick={() => setConfirmDel(true)}>Eliminar lista</button>}
+            ? <><span className="muted">{t("Las cartas vuelven a su colección.")}</span><button className="btn btn-sm btn-danger" onClick={() => { deleteSaleList(list.id); onBack(); }}>{t("Eliminar lista")}</button><button className="btn btn-sm" onClick={() => setConfirmDel(false)}>{t("No")}</button></>
+            : <button className="btn btn-sm btn-quiet" onClick={() => setConfirmDel(true)}>{t("Eliminar lista")}</button>}
         </span>
       </div>
       {msg && <div className="notice">{msg}</div>}
@@ -122,9 +123,9 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
       <div className="sale-layout">
         <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
           <div className="row">
-            <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>+ Añadir cartas de mis colecciones</button>
+            <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>+ {t("Añadir cartas de mis colecciones")}</button>
           </div>
-          {!list.items.length ? <div className="empty">La lista está vacía. Añade cartas de tus colecciones.</div> : (
+          {!list.items.length ? <div className="empty">{t("La lista está vacía. Añade cartas de tus colecciones.")}</div> : (
             <div className="sale-rows">
               {list.items.map((it) => {
                 const c = cat.byKey.get(it.cardKey);
@@ -137,18 +138,18 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
                       <span className="sr-name" onClick={() => c && openCard(c)}>{c ? <HoverName card={c} /> : it.cardKey}</span>
                       <span className="sr-sub">{it.cardKey} · {it.lang}{it.foil ? " · foil" : ""} · <span style={{ color: coll?.color }}>●</span> {coll?.name ?? "—"}</span>
                     </div>
-                    <div className="sr-qty" aria-label="Copias">
-                      <button onClick={() => setSaleQty(list.id, it.id, it.qty - 1)} disabled={it.qty <= 1} aria-label="Una copia menos">−</button>
+                    <div className="sr-qty" aria-label={t("Copias")}>
+                      <button onClick={() => setSaleQty(list.id, it.id, it.qty - 1)} disabled={it.qty <= 1} aria-label={t("Una copia menos")}>−</button>
                       <span>{it.qty}</span>
-                      <button onClick={() => setSaleQty(list.id, it.id, it.qty + 1)} aria-label="Una copia más">+</button>
+                      <button onClick={() => setSaleQty(list.id, it.id, it.qty + 1)} aria-label={t("Una copia más")}>+</button>
                     </div>
                     <div className="sr-price">
                       <PriceInput value={it.price} auto={m ?? 0} round={list.round} onChange={(v) => setItem(it.id, { price: v })} />
                       <span className="sr-hint">{it.price != null ? `Cardmarket ${eur(m)}` : "Cardmarket"}</span>
                     </div>
                     <div className="sr-actions">
-                      <button className="sr-sold" title="Quita la carta de la lista y de tu colección" onClick={() => { removeFromSale(list.id, it.id, "sold"); flash(`${c?.name ?? it.cardKey} marcada como vendida.`); }}>Vendida</button>
-                      <button className="sr-x" title="Quitar de la lista y devolver a su colección" aria-label="Quitar de la lista" onClick={() => removeFromSale(list.id, it.id, "return")}>✕</button>
+                      <button className="sr-sold" title={t("Quita la carta de la lista y de tu colección")} onClick={() => { removeFromSale(list.id, it.id, "sold"); flash(t("{name} marcada como vendida.", { name: c?.name ?? it.cardKey })); }}>{t("Vendida")}</button>
+                      <button className="sr-x" title={t("Quitar de la lista y devolver a su colección")} aria-label={t("Quitar de la lista")} onClick={() => removeFromSale(list.id, it.id, "return")}>✕</button>
                     </div>
                   </div>
                 );
@@ -159,23 +160,23 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
 
         <aside className="panel-box sale-panel">
           <div className="field">
-            <span className="lbl">Precios</span>
-            <button className="btn btn-sm" onClick={() => saveSaleList({ ...list, items: list.items.map((x) => ({ ...x, price: null })) })}>Volver a precios de Cardmarket</button>
-            <span className="hint">Escribe tu precio en cualquier carta; si lo borras vuelve al de Cardmarket.</span>
+            <span className="lbl">{t("Precios")}</span>
+            <button className="btn btn-sm" onClick={() => saveSaleList({ ...list, items: list.items.map((x) => ({ ...x, price: null })) })}>{t("Volver a precios de Cardmarket")}</button>
+            <span className="hint">{t("Escribe tu precio en cualquier carta; si lo borras vuelve al de Cardmarket.")}</span>
           </div>
           <div className="field">
-            <span className="lbl">Redondear precios</span>
-            <div className="toggle" role="group" aria-label="Redondear precios">
-              <button aria-pressed={!list.round} onClick={() => saveSaleList({ ...list, round: 0 })}>No</button>
-              <button aria-pressed={!!list.round} onClick={() => saveSaleList({ ...list, round: 1 })}>Sí</button>
+            <span className="lbl">{t("Redondear precios")}</span>
+            <div className="toggle" role="group" aria-label={t("Redondear precios")}>
+              <button aria-pressed={!list.round} onClick={() => saveSaleList({ ...list, round: 0 })}>{t("No")}</button>
+              <button aria-pressed={!!list.round} onClick={() => saveSaleList({ ...list, round: 1 })}>{t("Sí")}</button>
             </div>
           </div>
-          <div className="field"><span className="lbl">Total</span><span className="sale-total">{eur(total)}</span></div>
+          <div className="field"><span className="lbl">{t("Total")}</span><span className="sale-total">{eur(total)}</span></div>
           <div className="field">
-            <span className="lbl">Enlace para compartir</span>
-            {link ? <><div className="link-box">{link.length > 90 ? `${link.slice(0, 60)}…${link.slice(-20)}` : link}</div><button className="btn btn-sm btn-primary" onClick={copyLink}>Copiar enlace</button></>
-              : <span className="hint">Añade cartas para crear el enlace.</span>}
-            <button className="btn btn-sm" disabled={!list.items.length} onClick={async () => setPreview(await payload())}>Ver como el comprador</button>
+            <span className="lbl">{t("Enlace para compartir")}</span>
+            {link ? <><div className="link-box">{link.length > 90 ? `${link.slice(0, 60)}…${link.slice(-20)}` : link}</div><button className="btn btn-sm btn-primary" onClick={copyLink}>{t("Copiar enlace")}</button></>
+              : <span className="hint">{t("Añade cartas para crear el enlace.")}</span>}
+            <button className="btn btn-sm" disabled={!list.items.length} onClick={async () => setPreview(await payload())}>{t("Ver como el comprador")}</button>
           </div>
         </aside>
       </div>
@@ -184,7 +185,7 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
       {preview && (
         <div className="overlay" onClick={() => setPreview(null)} role="presentation">
           <div className="preview-wrap" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-head" style={{ marginBottom: 8 }}><span className="lbl" style={{ color: "#fff" }}>Vista previa del enlace</span><button className="btn btn-sm" onClick={() => setPreview(null)} aria-label="Cerrar vista previa">✕</button></div>
+            <div className="modal-head" style={{ marginBottom: 8 }}><span className="lbl" style={{ color: "#fff" }}>{t("Vista previa del enlace")}</span><button className="btn btn-sm" onClick={() => setPreview(null)} aria-label={t("Cerrar vista previa")}>✕</button></div>
             <SharePage data={preview} />
           </div>
         </div>
@@ -207,15 +208,15 @@ function PriceInput({ value, auto, round, onChange }: { value: number | null; au
   const shown = value != null ? fmt(roundUp(value, round)) : "";
   const commit = () => {
     setEditing(false);
-    const t = text.trim().replace(",", ".");
-    if (!t) { onChange(null); return; }
-    const v = Number(t);
+    const raw = text.trim().replace(",", ".");
+    if (!raw) { onChange(null); return; }
+    const v = Number(raw);
     if (Number.isFinite(v) && v >= 0) onChange(Math.round(v * 100) / 100);
   };
   return (
     <input className={`price-in${value != null ? " custom" : ""}`} value={editing ? text : shown} placeholder={fmt(roundUp(auto, round))} inputMode="decimal"
       onFocus={() => { setEditing(true); setText(value != null ? fmt(value) : ""); }}
-      onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} aria-label="Tu precio" />
+      onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} aria-label={t("Tu precio")} />
   );
 }
 
@@ -242,10 +243,10 @@ export function AddFromCollection({ cat, listId, onClose, preselect }: { cat: Ca
   return (
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="modal" style={{ width: "min(720px, 100%)" }} role="dialog" aria-modal="true" aria-labelledby="afc-t" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-head"><h2 id="afc-t">Añadir a la lista</h2><button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label="Cerrar">✕</button></div>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en tus colecciones" aria-label="Buscar en tus colecciones" autoFocus />
+        <div className="modal-head"><h2 id="afc-t">{t("Añadir a la lista")}</h2><button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label={t("Cerrar")}>✕</button></div>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Buscar en tus colecciones")} aria-label={t("Buscar en tus colecciones")} autoFocus />
         <div className="afc-list">
-          {!rows.length && <div className="empty" style={{ padding: 12 }}>No hay cartas que coincidan.</div>}
+          {!rows.length && <div className="empty" style={{ padding: 12 }}>{t("No hay cartas que coincidan.")}</div>}
           {rows.map((r) => {
             const coll = collections.find((c) => c.id === r.coll);
             const v = picked[r.entry] ?? 0;
@@ -260,18 +261,18 @@ export function AddFromCollection({ cat, listId, onClose, preselect }: { cat: Ca
                 </span>
                 {v ? (
                   <span className="afc-qty" onClick={(e) => e.stopPropagation()}>
-                    <button onClick={() => setPicked((p) => ({ ...p, [r.entry]: Math.max(0, v - 1) }))} aria-label="Una menos">−</button>
-                    <span>{v} de {r.qty}</span>
-                    <button onClick={() => setPicked((p) => ({ ...p, [r.entry]: Math.min(r.qty, v + 1) }))} disabled={v >= r.qty} aria-label="Una más">+</button>
+                    <button onClick={() => setPicked((p) => ({ ...p, [r.entry]: Math.max(0, v - 1) }))} aria-label={t("Una menos")}>−</button>
+                    <span>{t("{n} de {total}", { n: v, total: r.qty })}</span>
+                    <button onClick={() => setPicked((p) => ({ ...p, [r.entry]: Math.min(r.qty, v + 1) }))} disabled={v >= r.qty} aria-label={t("Una más")}>+</button>
                   </span>
-                ) : <span className="afc-have">{r.qty} {r.qty === 1 ? "copia" : "copias"}</span>}
+                ) : <span className="afc-have">{r.qty === 1 ? t("{n} copia", { n: r.qty }) : t("{n} copias", { n: r.qty })}</span>}
               </div>
             );
           })}
         </div>
         <div className="row" style={{ justifyContent: "flex-end" }}>
-          <button className="btn" onClick={onClose}>Cancelar</button>
-          <button className="btn btn-primary" disabled={!n} onClick={confirm}>Añadir {n} {n === 1 ? "copia" : "copias"}</button>
+          <button className="btn" onClick={onClose}>{t("Cancelar")}</button>
+          <button className="btn btn-primary" disabled={!n} onClick={confirm}>{n === 1 ? t("Añadir {n} copia", { n }) : t("Añadir {n} copias", { n })}</button>
         </div>
       </div>
     </div>

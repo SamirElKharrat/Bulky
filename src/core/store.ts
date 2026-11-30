@@ -4,6 +4,7 @@ import { get, set, del } from "idb-keyval";
 import type { Lang } from "./types";
 import type { Deck } from "./decks";
 import type { SaleItem, SaleList } from "./sales";
+import { t } from "./i18n";
 
 // La colección se guarda en IndexedDB del propio equipo. En la versión Tauri se pasará a SQLite.
 const idbStorage: StateStorage = {
@@ -153,7 +154,7 @@ export const useStore = create<State>()(
         setState((s) => {
           const d = s.decks.find((x) => x.id === id);
           if (!d) return s;
-          return { decks: [{ ...structuredClone(d), id: crypto.randomUUID(), name: `${d.name} (copia)`, updatedAt: Date.now() }, ...s.decks] };
+          return { decks: [{ ...structuredClone(d), id: crypto.randomUUID(), name: t("{name} (copia)", { name: d.name }), updatedAt: Date.now() }, ...s.decks] };
         }),
       setTheme: (theme) => setState({ theme }),
       setTextSize: (textSize) => setState({ textSize }),

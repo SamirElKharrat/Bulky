@@ -5,6 +5,8 @@ import type { Catalog } from "./catalog";
 import { norm } from "./catalog";
 import { exactByName, keyFromCode, searchCards } from "./codes";
 import { parseEntryKey } from "./store";
+import { isBanned } from "./bans";
+import { t, N } from "./i18n";
 
 /* ------------------------------------------------------------------ */
 /* Modelo                                                             */
@@ -14,19 +16,16 @@ export type Zone = "legend" | "champion" | "main" | "battlefields" | "runes" | "
 
 /** Zonas y cabeceras del formato de texto de Piltover Archive / RiftAtlas. */
 export const ZONES: { id: Zone; label: string; header: string }[] = [
-  { id: "legend", label: "Leyenda", header: "Legend" },
-  { id: "champion", label: "Campeón elegido", header: "Champion" },
-  { id: "main", label: "Mazo principal", header: "MainDeck" },
-  { id: "battlefields", label: "Campos de batalla", header: "Battlefields" },
-  { id: "runes", label: "Runas", header: "Runes" },
-  { id: "side", label: "Banquillo", header: "Sideboard" },
+  { id: "legend", label: N("Leyenda"), header: "Legend" },
+  { id: "champion", label: N("Campeón elegido"), header: "Champion" },
+  { id: "main", label: N("Mazo principal"), header: "MainDeck" },
+  { id: "battlefields", label: N("Campos de batalla"), header: "Battlefields" },
+  { id: "runes", label: N("Runas"), header: "Runes" },
+  { id: "side", label: N("Banquillo"), header: "Sideboard" },
 ];
 
 /** Reglas de construcción (Core Rules 103 y reglas de torneo, julio 2026). */
 export const RULES = { mainWithChampion: 40, runes: 12, battlefields: 3, sideMax: 10, copies: 3, signatures: 3 };
-
-/** Campos de batalla prohibidos en Construido (Rules Hub de Riot). */
-export const BANNED_BATTLEFIELDS = ["The Arena's Greatest", "Aspirant's Climb", "The Dreaming Tree", "Dreaming Tree", "Obelisk of Power", "Reaver's Row", "Star Spring", "Emperor's Dais"].map(norm);
 
 export interface Deck {
   id: string;
@@ -40,7 +39,7 @@ export interface Deck {
 export const emptyZones = (): Record<Zone, Record<string, number>> =>
   ({ legend: {}, champion: {}, main: {}, battlefields: {}, runes: {}, side: {} });
 
-export const newDeck = (name = "Mazo nuevo"): Deck => ({ id: crypto.randomUUID(), name, zones: emptyZones(), updatedAt: Date.now() });
+export const newDeck = (name = t("Mazo nuevo")): Deck => ({ id: crypto.randomUUID(), name, zones: emptyZones(), updatedAt: Date.now() });
 
 export const zoneCount = (d: Deck, z: Zone) => Object.values(d.zones[z] ?? {}).reduce((a, b) => a + b, 0);
 
@@ -51,7 +50,7 @@ export function defaultZone(c: Card, deck?: Deck, cat?: Catalog): Zone {
   if (c.type === "rune") return "runes";
   if (deck && cat && c.champion && !c.signature && zoneCount(deck, "champion") === 0) {
     const legend = deckLegend(cat, deck);
-    if (legend && c.tags.some((t) => legend.tags.includes(t))) return "champion";
+    if (legend && c.tags.some((tag) => legend.tags.includes(tag))) return "champion";
   }
   return "main";
 }
@@ -117,43 +116,41 @@ export interface Issue { level: "error" | "warn"; text: string }
 export function validateDeck(cat: Catalog, deck: Deck): Issue[] {
   const out: Issue[] = [];
   const err = (text: string) => out.push({ level: "error", text });
-  const warn = (text: string) => out.push({ level: "warn", text });
   const get = (z: Zone) => Object.entries(deck.zones[z]).map(([k, q]) => ({ c: cat.byKey.get(k), q })).filter((x) => x.c) as { c: Card; q: number }[];
 
   const legend = deckLegend(cat, deck);
   const nLegend = zoneCount(deck, "legend");
-  if (nLegend !== 1) err(`La leyenda debe tener exactamente 1 carta (tienes ${nLegend}).`);
+  if (nLegend !== 1) err(t("La leyenda debe tener exactamente 1 carta (tienes {n}).", { n: nLegend }));
   const identity = new Set<Domain>(legend?.domains ?? []);
 
   const champs = get("champion");
   const nChamp = zoneCount(deck, "champion");
-  if (nChamp !== 1) err(`El campeón elegido debe ser exactamente 1 carta (tienes ${nChamp}).`);
+  if (nChamp !== 1) err(t("El campeón elegido debe ser exactamente 1 carta (tienes {n}).", { n: nChamp }));
   for (const { c } of champs) {
-    if (!c.champion) err(`${c.name} no es una unidad de campeón.`);
-    else if (c.signature) err(`${c.name} es una carta firmada y no puede ser el campeón elegido.`);
-    else if (legend && !c.tags.some((t) => legend.tags.includes(t))) err(`${c.name} no es un campeón válido para ${legend.tags[0] ?? legend.name}.`);
+    if (!c.champion) err(t("{name} no es una unidad de campeón.", { name: c.name }));
+    else if (c.signature) err(t("{name} es una carta firmada y no puede ser el campeón elegido.", { name: c.name }));
+    else if (legend && !c.tags.some((tag) => legend.tags.includes(tag))) err(t("{name} no es un campeón válido para {legend}.", { name: c.name, legend: legend.tags[0] ?? legend.name }));
   }
 
   const main = zoneCount(deck, "main") + nChamp;
-  if (main !== RULES.mainWithChampion) err(`Mazo principal + campeón debe sumar exactamente ${RULES.mainWithChampion} cartas (tienes ${main}).`);
+  if (main !== RULES.mainWithChampion) err(t("Mazo principal + campeón debe sumar exactamente {max} cartas (tienes {n}).", { max: RULES.mainWithChampion, n: main }));
 
   const nRunes = zoneCount(deck, "runes");
-  if (nRunes !== RULES.runes) err(`Las runas deben ser exactamente ${RULES.runes} (tienes ${nRunes}).`);
+  if (nRunes !== RULES.runes) err(t("Las runas deben ser exactamente {max} (tienes {n}).", { max: RULES.runes, n: nRunes }));
   for (const { c } of get("runes")) {
-    if (c.type !== "rune") err(`${c.name} no es una runa: va en el mazo principal.`);
-    else if (legend && c.domains.some((d) => !identity.has(d))) err(`${c.name} está fuera de la identidad de dominios ${[...identity].join("/")}.`);
+    if (c.type !== "rune") err(t("{name} no es una runa: va en el mazo principal.", { name: c.name }));
+    else if (legend && c.domains.some((d) => !identity.has(d))) err(t("{name} está fuera de la identidad de dominios {domains}.", { name: c.name, domains: [...identity].join("/") }));
   }
 
   const bfs = get("battlefields");
   const nBf = zoneCount(deck, "battlefields");
-  if (nBf !== RULES.battlefields) err(`Los campos de batalla deben ser exactamente ${RULES.battlefields} (tienes ${nBf}).`);
+  if (nBf !== RULES.battlefields) err(t("Los campos de batalla deben ser exactamente {max} (tienes {n}).", { max: RULES.battlefields, n: nBf }));
   for (const { c, q } of bfs) {
-    if (q > 1) err(`${c.name}: solo se permite 1 copia de cada campo de batalla.`);
-    if (BANNED_BATTLEFIELDS.includes(norm(c.name)) || BANNED_BATTLEFIELDS.includes(norm(c.name.replace(/^the /i, "")))) warn(`${c.name} está prohibido en Construido estándar.`);
+    if (q > 1) err(t("{name}: solo se permite 1 copia de cada campo de batalla.", { name: c.name }));
   }
 
   const nSide = zoneCount(deck, "side");
-  if (nSide > RULES.sideMax) err(`El banquillo puede tener como máximo ${RULES.sideMax} cartas (tienes ${nSide}).`);
+  if (nSide > RULES.sideMax) err(t("El banquillo puede tener como máximo {max} cartas (tienes {n}).", { max: RULES.sideMax, n: nSide }));
 
   const playable = [...champs, ...get("main"), ...get("side")];
   const byName = new Map<string, { c: Card; q: number }>();
@@ -162,18 +159,24 @@ export function validateDeck(cat: Catalog, deck: Deck): Issue[] {
     const n = norm(c.name);
     const cur = byName.get(n);
     byName.set(n, { c, q: (cur?.q ?? 0) + q });
-    if (c.token) err(`${c.name} es una ficha y no puede ir en el mazo.`);
-    if (c.type === "rune") err(`${c.name} va en Runas, no en el mazo principal.`);
-    if (c.type === "legend") err(`${c.name} es una leyenda: va en Leyenda.`);
-    if (c.type === "battlefield") err(`${c.name} va en Campos de batalla.`);
+    if (c.token) err(t("{name} es una ficha y no puede ir en el mazo.", { name: c.name }));
+    if (c.type === "rune") err(t("{name} va en Runas, no en el mazo principal.", { name: c.name }));
+    if (c.type === "legend") err(t("{name} es una leyenda: va en Leyenda.", { name: c.name }));
+    if (c.type === "battlefield") err(t("{name} va en Campos de batalla.", { name: c.name }));
     if (c.signature) {
       sigs += q;
-      if (legend && !c.tags.some((t) => legend.tags.includes(t))) err(`${c.name} es firmada de otro campeón (${c.tags[0] ?? "?"}).`);
+      if (legend && !c.tags.some((tag) => legend.tags.includes(tag))) err(t("{name} es firmada de otro campeón ({champion}).", { name: c.name, champion: c.tags[0] ?? "?" }));
     }
-    if (legend && c.domains.some((d) => !identity.has(d))) err(`${c.name} está fuera de la identidad de dominios ${[...identity].join("/")}.`);
+    if (legend && c.domains.some((d) => !identity.has(d))) err(t("{name} está fuera de la identidad de dominios {domains}.", { name: c.name, domains: [...identity].join("/") }));
   }
-  for (const { c, q } of byName.values()) if (q > RULES.copies) err(`${c.name}: ${q} copias, el máximo es ${RULES.copies}.`);
-  if (sigs > RULES.signatures) err(`El mazo tiene ${sigs} cartas firmadas; el máximo es ${RULES.signatures}.`);
+  for (const { c, q } of byName.values()) if (q > RULES.copies) err(t("{name}: {n} copias, el máximo es {max}.", { name: c.name, n: q, max: RULES.copies }));
+  if (sigs > RULES.signatures) err(t("El mazo tiene {n} cartas firmadas; el máximo es {max}.", { n: sigs, max: RULES.signatures }));
+
+  // Prohibidas en Construido estándar (cualquier zona)
+  for (const z of ZONES) for (const k of Object.keys(deck.zones[z.id] ?? {})) {
+    const c = cat.byKey.get(k);
+    if (c && isBanned(c)) err(t("{name} está prohibida en Construido estándar.", { name: c.name }));
+  }
 
   // quita repetidos
   return out.filter((x, i) => out.findIndex((y) => y.text === x.text) === i);
@@ -303,7 +306,7 @@ const HEADER_TO_ZONE: Record<string, Zone> = {
 
 export interface ImportResult { deck: Deck; notFound: string[]; source: string }
 
-function fromCardList(cat: Catalog, name: string, main: { code: string; count: number }[], side: { code: string; count: number }[], chosen?: string, source = "código"): ImportResult {
+function fromCardList(cat: Catalog, name: string, main: { code: string; count: number }[], side: { code: string; count: number }[], chosen?: string, source = t("código")): ImportResult {
   const deck = newDeck(name);
   const notFound: string[] = [];
   const put = (code: string, count: number, zone?: Zone) => {
@@ -402,17 +405,17 @@ export async function importDeck(cat: Catalog, input: string, name: string): Pro
       const res = await fetch("https://piltoverarchive.com/api/external/v1/decks/export/text", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deckId: pa[1] }),
       }).catch(() => null);
-      if (!res?.ok) throw new Error("No se pudo descargar el mazo de Piltover Archive. Copia su texto con Export → Text y pégalo aquí.");
+      if (!res?.ok) throw new Error(t("No se pudo descargar el mazo de Piltover Archive. Copia su texto con Export → Text y pégalo aquí."));
       const j = await res.json();
       return parseText(cat, typeof j === "string" ? j : j.text ?? j.decklist ?? "", name, "Piltover Archive");
     }
-    throw new Error("No reconozco ese enlace. Pega el texto del mazo o su código.");
+    throw new Error(t("No reconozco ese enlace. Pega el texto del mazo o su código."));
   }
 
   // Código de mazo (base32, PA / RiftAtlas)
   if (/^[A-Z2-7]{16,}$/.test(text)) {
     const d = getDeckFromCode(text);
-    return fromCardList(cat, name, d.mainDeck.map((c) => ({ code: c.cardCode, count: c.count })), d.sideboard.map((c) => ({ code: c.cardCode, count: c.count })), d.chosenChampion, "código de mazo");
+    return fromCardList(cat, name, d.mainDeck.map((c) => ({ code: c.cardCode, count: c.count })), d.sideboard.map((c) => ({ code: c.cardCode, count: c.count })), d.chosenChampion, t("código de mazo"));
   }
 
   // Exportación TTS: "OGN-017-1 OGN-027-1 ..."
@@ -436,7 +439,7 @@ export async function importDeck(cat: Catalog, input: string, name: string): Pro
   }
 
   const fromTcgArena = !/^\s*(legend|maindeck|champion)\s*:/im.test(text) && /^\s*sideboard\s*:/im.test(text);
-  return parseText(cat, text, name, fromTcgArena ? "TCG Arena" : /\[[A-Z]{3}-/.test(text) ? "RiftAtlas" : "texto (Piltover Archive / RiftAtlas)");
+  return parseText(cat, text, name, fromTcgArena ? "TCG Arena" : /\[[A-Z]{3}-/.test(text) ? "RiftAtlas" : t("texto (Piltover Archive / RiftAtlas)"));
 }
 
 export { DOMAINS };

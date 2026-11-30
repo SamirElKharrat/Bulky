@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { t } from "../core/i18n";
 
 export interface MOption { value: string; label: string }
 
 /** Desplegable en el que se pueden marcar varias opciones. Vacío = todas. */
-export function MultiSelect({ id, options, value, onChange, all = "Todos" }: {
+export function MultiSelect({ id, options, value, onChange, all = t("Todos") }: {
   id?: string;
   options: MOption[];
   value: Set<string>;
@@ -22,7 +23,7 @@ export function MultiSelect({ id, options, value, onChange, all = "Todos" }: {
   }, [open]);
 
   const picked = options.filter((o) => value.has(o.value));
-  const text = !picked.length ? all : `${picked.length} ${picked.length === 1 ? "elegido" : "elegidos"}`;
+  const text = !picked.length ? all : (picked.length === 1 ? t("1 elegido") : t("{n} elegidos", { n: picked.length }));
   const flip = (v: string) => { const n = new Set(value); n.has(v) ? n.delete(v) : n.add(v); onChange(n); };
 
   return (
@@ -45,7 +46,7 @@ export function MultiSelect({ id, options, value, onChange, all = "Todos" }: {
           {picked.map((o) => (
             <span key={o.value} className="msel-chip">
               {o.label}
-              <button type="button" onClick={() => flip(o.value)} aria-label={`Quitar ${o.label}`}>×</button>
+              <button type="button" onClick={() => flip(o.value)} aria-label={t("Quitar {label}", { label: o.label })}>×</button>
             </span>
           ))}
         </div>

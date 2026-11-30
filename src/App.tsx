@@ -19,6 +19,8 @@ import { saveAddList, useAddList } from "./core/addList";
 import { DestinationDialog } from "./ui/CollectionDialog";
 import { BulkyLogo } from "./ui/icons";
 import { SEARCH_SHORTCUT } from "./core/web";
+import { t, useUiLang } from "./core/i18n";
+import { useUpdates } from "./core/updates";
 
 type View = { name: "home" } | { name: "set"; id: string } | { name: "add" } | { name: "search" } | { name: "collection" } | { name: "decks" } | { name: "sales" } | { name: "news" } | { name: "soon"; title: string; text: string };
 
@@ -38,6 +40,8 @@ export default function App() {
   const [leaving, setLeaving] = useState<View | null>(null);
   const [leaveSave, setLeaveSave] = useState(false);
   const [searchFocus, setSearchFocus] = useState(0);
+  // Al cambiar de idioma se vuelve a pintar toda la interfaz
+  const uiLang = useUiLang((s) => s.lang);
   const go = (v: View) => {
     if (view.name === "add" && v.name !== "add" && pending > 0) { setLeaving(v); return; }
     setView(v);
@@ -61,6 +65,9 @@ export default function App() {
   }, [cat, hydrated, error]);
   useEffect(() => { if (cat) usePrices.getState().load(cat); }, [cat]);
   useEffect(() => { useNews.getState().load(); }, []);
+  // Al abrir, mira en GitHub si hay una versión nueva (sin molestar si no hay conexión)
+  useEffect(() => { const id = setTimeout(() => useUpdates.getState().check(true), 3000); return () => clearTimeout(id); }, []);
+  const newVersion = useUpdates((s) => (s.status === "available" ? s.info?.version : undefined));
   useEffect(() => {
     if (theme === "system") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", theme);
@@ -107,24 +114,25 @@ export default function App() {
   );
 
   return (
-    <div className="shell">
+    <div className="shell" key={uiLang}>
       <aside className="side">
         <div className="brand"><BulkyLogo />Bulky</div>
-        <nav className="nav" aria-label="Secciones">
-          {nav("Expansiones", { name: "home" }, view.name === "home" || view.name === "set")}
-          {nav("Añadir cartas", { name: "add" }, view.name === "add")}
-          {nav("Buscar", { name: "search" }, view.name === "search", <span className="kbd">{SEARCH_SHORTCUT}</span>)}
-          {nav("Colecciones", { name: "collection" }, view.name === "collection", <span className="count">{copies}</span>)}
-          {nav("Mazos", { name: "decks" }, view.name === "decks", <span className="count">{decks}</span>)}
-          {nav("Ventas", { name: "sales" }, view.name === "sales", <span className="count">{sales}</span>)}
-          {nav("Noticias", { name: "news" }, view.name === "news", unreadNews > 0 ? <span className="news-badge">{unreadNews > 99 ? "99+" : unreadNews}</span> : undefined)}
-          {Object.entries(SOON).map(([t, text]) => nav(t, { name: "soon", title: t, text }, view.name === "soon" && view.title === t, <span className="soon">pronto</span>))}
+        <nav className="nav" aria-label={t("Secciones")}>
+          {nav(t("Expansiones"), { name: "home" }, view.name === "home" || view.name === "set")}
+          {nav(t("Añadir cartas"), { name: "add" }, view.name === "add")}
+          {nav(t("Buscar"), { name: "search" }, view.name === "search", <span className="kbd">{SEARCH_SHORTCUT}</span>)}
+          {nav(t("Colecciones"), { name: "collection" }, view.name === "collection", <span className="count">{copies}</span>)}
+          {nav(t("Mazos"), { name: "decks" }, view.name === "decks", <span className="count">{decks}</span>)}
+          {nav(t("Ventas"), { name: "sales" }, view.name === "sales", <span className="count">{sales}</span>)}
+          {nav(t("Noticias"), { name: "news" }, view.name === "news", unreadNews > 0 ? <span className="news-badge">{unreadNews > 99 ? "99+" : unreadNews}</span> : undefined)}
+          {Object.entries(SOON).map(([title, text]) => nav(title, { name: "soon", title, text }, view.name === "soon" && view.title === title, <span className="soon">{t("pronto")}</span>))}
         </nav>
         <div className="side-foot">
           {settings && <SettingsPanel cat={cat} onClose={() => setSettings(false)} />}
           <button className={`settings-btn${settings ? " on" : ""}`} onClick={() => setSettings(!settings)} aria-expanded={settings}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.3 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.3 2.6h4l.3-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
-            Ajustes
+            {t("Ajustes")}
+            {newVersion && <span className="upd-dot" title={t("Hay una versión nueva: {v}", { v: newVersion })} />}
           </button>
         </div>
       </aside>
@@ -132,7 +140,7 @@ export default function App() {
         {error ? (
           <div className="page"><div className="notice bad">{error}</div></div>
         ) : !cat ? (
-          <div className="page"><span className="muted">Cargando catálogo…</span></div>
+          <div className="page"><span className="muted">{t("Cargando catálogo…")}</span></div>
         ) : view.name === "home" ? (
           <Home cat={cat} openSet={openSet} />
         ) : view.name === "set" ? (
@@ -150,7 +158,7 @@ export default function App() {
         ) : view.name === "news" ? (
           <NewsView />
         ) : (
-          <div className="page"><h1>{view.title}</h1><div className="soon-page">{view.text}<br /><br />Esta sección llegará en las siguientes fases.</div></div>
+          <div className="page"><h1>{view.title}</h1><div className="soon-page">{view.text}<br /><br />{t("Esta sección llegará en las siguientes fases.")}</div></div>
         )}
       </main>
       {card && <CardDialog card={card} onClose={() => setCard(null)} />}
@@ -158,13 +166,13 @@ export default function App() {
       {leaving && !leaveSave && (
         <div className="overlay" onClick={() => setLeaving(null)} role="presentation">
           <div className="confirm" role="alertdialog" aria-modal="true" aria-labelledby="leave-t" onClick={(e) => e.stopPropagation()}>
-            <h2 id="leave-t">¿Seguro que quieres salir?</h2>
-            <p>Tienes {pending} {pending === 1 ? "copia" : "copias"} en la lista sin añadir a ninguna colección. Si sales, se perderá el progreso.</p>
+            <h2 id="leave-t">{t("¿Seguro que quieres salir?")}</h2>
+            <p>{pending === 1 ? t("Tienes {n} copia en la lista sin añadir a ninguna colección. Si sales, se perderá el progreso.", { n: pending }) : t("Tienes {n} copias en la lista sin añadir a ninguna colección. Si sales, se perderá el progreso.", { n: pending })}</p>
             <div className="confirm-actions">
-              <button className="btn btn-danger" onClick={() => { useAddList.setState({ list: [] }); setView(leaving); setLeaving(null); }}>No importa, salir</button>
+              <button className="btn btn-danger" onClick={() => { useAddList.setState({ list: [] }); setView(leaving); setLeaving(null); }}>{t("No importa, salir")}</button>
               <span style={{ flex: 1 }} />
-              <button className="btn" autoFocus onClick={() => setLeaving(null)}>Seguir</button>
-              <button className="btn btn-primary" onClick={() => setLeaveSave(true)}>Agregar a colección…</button>
+              <button className="btn" autoFocus onClick={() => setLeaving(null)}>{t("Seguir")}</button>
+              <button className="btn btn-primary" onClick={() => setLeaveSave(true)}>{t("Agregar a colección…")}</button>
             </div>
           </div>
         </div>

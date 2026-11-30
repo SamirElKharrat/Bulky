@@ -143,6 +143,9 @@ input[type="text"], input[type="search"], select { padding: 7px 10px; border-rad
 .card.missing .img img { filter: grayscale(1); opacity: .35; }
 .card.missing .nm { color: var(--muted); }
 .card .qty { position: absolute; top: 6px; right: 6px; font: 700 .72rem var(--f-mono); background: var(--c, var(--ink)); color: var(--on-acc); padding: 1px 7px; border-radius: 99px; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.ban-tag { position: absolute; bottom: 6px; left: 6px; font: 700 .66rem var(--f-mono); text-transform: uppercase; letter-spacing: .04em; background: #B13A36; color: #fff; padding: 2px 7px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.ban-tag.inline { position: static; display: inline-block; margin-top: 6px; box-shadow: none; }
+.s-nm .ban-tag.inline { margin: 0 0 0 8px; vertical-align: 1px; }
 .card .info { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 3px; }
 .card .nm { font-weight: 600; font-size: .84rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .meta { display: flex; justify-content: space-between; align-items: center; gap: 4px; font: .66rem var(--f-mono); color: var(--muted); }
@@ -593,6 +596,7 @@ tr.sel td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 .settings-btn { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; padding: 8px 10px; border-radius: var(--r); cursor: pointer; color: var(--muted); font-weight: 600; width: 100%; text-align: left; }
 .settings-btn:hover { background: var(--surface-2); color: var(--ink); }
 .settings-btn.on { color: var(--ink); background: var(--surface-2); box-shadow: inset 0 2px 4px rgba(0,0,0,.14); }
+.upd-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); margin-left: auto; box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 25%, transparent); }
 .settings-btn svg { transition: transform .3s ease; }
 .settings-btn.on svg { transform: rotate(60deg); }
 .settings { position: absolute; left: 0; bottom: calc(100% + 8px); width: 330px; z-index: 30; background: var(--surface); border-radius: 10px; border: 1px solid var(--line-2); box-shadow: 0 16px 40px rgba(0,0,0,.25); padding: 14px; display: flex; flex-direction: column; gap: 14px; }

@@ -6,12 +6,13 @@ import { COLL_COLORS } from "./CollectionDialog";
 import { APP_VERSION, CHANGELOG, useUpdates } from "../core/updates";
 import { openExternal } from "../core/news";
 import { BackupControls } from "./BackupControls";
+import { N, UI_LANGS, locale, setUiLang, t, useUiLang } from "../core/i18n";
 
 export type TextSize = "normal" | "large" | "xlarge";
 export const TEXT_SIZES: { id: TextSize; label: string; zoom: number }[] = [
-  { id: "normal", label: "Normal", zoom: 1 },
-  { id: "large", label: "Grande", zoom: 1.12 },
-  { id: "xlarge", label: "Muy grande", zoom: 1.25 },
+  { id: "normal", label: N("Normal"), zoom: 1 },
+  { id: "large", label: N("Grande"), zoom: 1.12 },
+  { id: "xlarge", label: N("Muy grande"), zoom: 1.25 },
 ];
 
 /** Panel de ajustes que se abre desde la parte de abajo del menú. */
@@ -34,66 +35,73 @@ export function SettingsPanel({ cat, onClose }: { cat: Catalog | null; onClose: 
   const [showLog, setShowLog] = useState(false);
   const [dataMsg, setDataMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const upd = useUpdates();
-  const fmt = (d: string | number) => new Date(d).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const uiLang = useUiLang((s) => s.lang);
+  const fmt = (d: string | number) => new Date(d).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   return (
     <div className="overlay" onClick={onClose} role="presentation">
     <div className="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-t" onClick={(e) => e.stopPropagation()}>
       <div className="modal-head">
-        <h2 id="settings-t">Ajustes</h2>
-        <button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label="Cerrar ajustes">✕</button>
+        <h2 id="settings-t">{t("Ajustes")}</h2>
+        <button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label={t("Cerrar ajustes")}>✕</button>
       </div>
 
       <section className="set-sec">
-        <h3 className="lbl">Apariencia</h3>
+        <h3 className="lbl">{t("Apariencia")}</h3>
         <div className="set-box">
           <div className="set-line">
-            <span className="set-name">Tema</span>
-            <div className="toggle" role="group" aria-label="Tema">
-              {(["system", "light", "dark"] as Theme[]).map((t) => (
-                <button key={t} aria-pressed={theme === t} onClick={() => setTheme(t)}>{t === "system" ? "Auto" : t === "light" ? "Claro" : "Oscuro"}</button>
+            <span className="set-name">{t("Idioma")}</span>
+            <div className="toggle" role="group" aria-label={t("Idioma")}>
+              {UI_LANGS.map((l) => <button key={l.id} lang={l.id} aria-pressed={uiLang === l.id} onClick={() => setUiLang(l.id)}>{l.label}</button>)}
+            </div>
+          </div>
+          <div className="set-line">
+            <span className="set-name">{t("Tema")}</span>
+            <div className="toggle" role="group" aria-label={t("Tema")}>
+              {(["system", "light", "dark"] as Theme[]).map((th) => (
+                <button key={th} aria-pressed={theme === th} onClick={() => setTheme(th)}>{th === "system" ? t("Auto") : th === "light" ? t("Claro") : t("Oscuro")}</button>
               ))}
             </div>
           </div>
           <div className="set-line">
-            <span className="set-name">Color</span>
-            <div className="swatches sm" role="radiogroup" aria-label="Color de la app">
-              {COLL_COLORS.map((c) => <button key={c} role="radio" aria-checked={accent === c} className={`sw${accent === c ? " on" : ""}`} style={{ background: c }} onClick={() => setAccent(c)} aria-label={`Color ${c}`} />)}
+            <span className="set-name">{t("Color")}</span>
+            <div className="swatches sm" role="radiogroup" aria-label={t("Color de la app")}>
+              {COLL_COLORS.map((c) => <button key={c} role="radio" aria-checked={accent === c} className={`sw${accent === c ? " on" : ""}`} style={{ background: c }} onClick={() => setAccent(c)} aria-label={t("Color {c}", { c })} />)}
             </div>
           </div>
           <div className="set-line">
-            <span className="set-name">Tamaño del texto</span>
-            <div className="toggle" role="group" aria-label="Tamaño del texto">
-              {TEXT_SIZES.map((t) => <button key={t.id} aria-pressed={textSize === t.id} onClick={() => setTextSize(t.id)}>{t.label}</button>)}
+            <span className="set-name">{t("Tamaño del texto")}</span>
+            <div className="toggle" role="group" aria-label={t("Tamaño del texto")}>
+              {TEXT_SIZES.map((ts) => <button key={ts.id} aria-pressed={textSize === ts.id} onClick={() => setTextSize(ts.id)}>{t(ts.label)}</button>)}
             </div>
           </div>
         </div>
       </section>
 
       <section className="set-sec">
-        <h3 className="lbl">Precios de Cardmarket</h3>
+        <h3 className="lbl">{t("Precios de Cardmarket")}</h3>
         <div className="set-box">
           <div className="set-line">
-            <span className="set-name">Precio que se muestra</span>
-            <div className="toggle" role="group" aria-label="Precio de Cardmarket">
-              {PROFILES.map((pr) => <button key={pr.id} aria-pressed={profile === pr.id} onClick={() => setProfile(pr.id)}>{pr.label}</button>)}
+            <span className="set-name">{t("Precio que se muestra")}</span>
+            <div className="toggle" role="group" aria-label={t("Precio de Cardmarket")}>
+              {PROFILES.map((pr) => <button key={pr.id} aria-pressed={profile === pr.id} onClick={() => setProfile(pr.id)}>{t(pr.label)}</button>)}
             </div>
           </div>
           <div className="set-line">
-            <span className="set-name">Actualizados<small>{createdAt ? `${fmt(createdAt)} · ${map.size} cartas` : status === "loading" ? "Cargando…" : "Sin descargar"}</small></span>
+            <span className="set-name">{t("Actualizados")}<small>{createdAt ? t("{fecha} · {n} cartas", { fecha: fmt(createdAt), n: map.size }) : status === "loading" ? t("Cargando…") : t("Sin descargar")}</small></span>
             {canRefreshPrices()
-              ? <button className="btn btn-sm" disabled={status === "updating" || !cat} onClick={() => cat && refresh(cat)}>{status === "updating" ? "Descargando…" : "Actualizar"}</button>
-              : <small className="muted">Solo en la app de escritorio</small>}
+              ? <button className="btn btn-sm" disabled={status === "updating" || !cat} onClick={() => cat && refresh(cat)}>{status === "updating" ? t("Descargando…") : t("Actualizar")}</button>
+              : <small className="muted">{t("Solo en la app de escritorio")}</small>}
           </div>
           {error && <p className="set-msg bad">{error}</p>}
         </div>
       </section>
 
       <section className="set-sec">
-        <h3 className="lbl">Tus datos</h3>
+        <h3 className="lbl">{t("Tus datos")}</h3>
         <div className="set-box">
           <div className="set-line">
-            <span className="set-name">Copia de seguridad<small>Cartas, mazos, ventas, fotos y ajustes</small></span>
+            <span className="set-name">{t("Copia de seguridad")}<small>{t("Cartas, mazos, ventas, fotos y ajustes")}</small></span>
             <div className="row" style={{ gap: 6 }}><BackupControls small onDone={(text, bad) => setDataMsg({ text, bad })} /></div>
           </div>
           {dataMsg && <p className={`set-msg${dataMsg.bad ? " bad" : " ok"}`}>{dataMsg.text}</p>}
@@ -101,21 +109,21 @@ export function SettingsPanel({ cat, onClose }: { cat: Catalog | null; onClose: 
       </section>
 
       <section className="set-sec">
-        <h3 className="lbl">Acerca de</h3>
+        <h3 className="lbl">{t("Acerca de")}</h3>
         <div className="set-box">
           <div className="set-line">
-            <span className="set-name">Bulky {APP_VERSION}<small>{cat ? `Catálogo de ${cat.cards.length} cartas · ${new Date(cat.fetchedAt).toLocaleDateString("es-ES")}` : ""}</small></span>
+            <span className="set-name">Bulky {APP_VERSION}<small>{cat ? t("Catálogo de {n} cartas · {fecha}", { n: cat.cards.length, fecha: new Date(cat.fetchedAt).toLocaleDateString(locale()) }) : ""}</small></span>
             <div className="row" style={{ gap: 6 }}>
-              <button className="btn btn-sm" onClick={() => setShowLog(true)}>Novedades</button>
-              <button className="btn btn-sm" onClick={upd.check} disabled={upd.status === "checking"}>{upd.status === "checking" ? "Buscando…" : "Buscar actualizaciones"}</button>
+              <button className="btn btn-sm" onClick={() => setShowLog(true)}>{t("Novedades")}</button>
+              <button className="btn btn-sm" onClick={() => upd.check()} disabled={upd.status === "checking"}>{upd.status === "checking" ? t("Buscando…") : t("Buscar actualizaciones")}</button>
             </div>
           </div>
-          {upd.status === "latest" && <p className="set-msg ok">Tienes la última versión.</p>}
+          {upd.status === "latest" && <p className="set-msg ok">{t("Tienes la última versión.")}</p>}
           {upd.status === "error" && upd.error && <p className="set-msg">{upd.error}</p>}
           {upd.status === "available" && upd.info && (
             <div className="set-line set-new">
-              <span className="set-name">Hay una versión nueva: {upd.info.version}</span>
-              <button className="btn btn-sm btn-primary" onClick={() => openExternal(upd.info!.url).catch(() => undefined)}>Descargar</button>
+              <span className="set-name">{t("Hay una versión nueva: {v}", { v: upd.info.version })}</span>
+              <button className="btn btn-sm btn-primary" onClick={() => openExternal(upd.info!.url).catch(() => undefined)}>{t("Descargar")}</button>
             </div>
           )}
         </div>
@@ -137,13 +145,13 @@ function ChangelogDialog({ onClose }: { onClose: () => void }) {
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="confirm changelog" role="dialog" aria-modal="true" aria-labelledby="log-t" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h2 id="log-t">Novedades</h2>
-          <button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label="Cerrar novedades">✕</button>
+          <h2 id="log-t">{t("Novedades")}</h2>
+          <button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label={t("Cerrar novedades")}>✕</button>
         </div>
         {CHANGELOG.map((v) => (
           <div key={v.version} className="log-ver">
-            <span className="log-tag mono">{v.version}{v.version === APP_VERSION ? " · tu versión" : ""}</span>
-            <ul>{v.items.map((it) => <li key={it}>{it}</li>)}</ul>
+            <span className="log-tag mono">{v.version}{v.version === APP_VERSION ? ` · ${t("tu versión")}` : ""}</span>
+            <ul>{v.items.map((it) => <li key={it}>{t(it)}</li>)}</ul>
           </div>
         ))}
       </div>

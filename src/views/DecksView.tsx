@@ -14,6 +14,7 @@ import {
 import { CardFace, HoverName, domainColor, useCardSrc } from "../ui/CardTile";
 import { DOMAIN_ES, Energy, Might, Runes, TYPE_ES } from "../ui/icons";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
+import { t, N } from "../core/i18n";
 
 /** Coste del mazo completo y de lo que te falta, con el perfil de precio activo. */
 function useDeckCost(lines: ReturnType<typeof deckLines>, missing: { card: Card; qty: number }[]) {
@@ -39,13 +40,13 @@ function DeckMenu({ onDuplicate, onDelete, light }: { onDuplicate: () => void; o
   }, [open]);
   return (
     <span className="menu-wrap" onClick={(e) => e.stopPropagation()}>
-      <button className={`dots${light ? " light" : ""}`} aria-label="Opciones del mazo" aria-expanded={open} onClick={() => { setOpen(!open); setConfirm(false); }}>⋮</button>
+      <button className={`dots${light ? " light" : ""}`} aria-label={t("Opciones del mazo")} aria-expanded={open} onClick={() => { setOpen(!open); setConfirm(false); }}>⋮</button>
       {open && (
         <div className="menu" role="menu">
-          <button role="menuitem" onClick={() => { onDuplicate(); setOpen(false); }}><span>Duplicar</span><small>Crea una copia para probar cambios</small></button>
+          <button role="menuitem" onClick={() => { onDuplicate(); setOpen(false); }}><span>{t("Duplicar")}</span><small>{t("Crea una copia para probar cambios")}</small></button>
           {confirm
-            ? <button role="menuitem" className="danger" onClick={onDelete}><span>Sí, eliminar para siempre</span><small>No se puede deshacer</small></button>
-            : <button role="menuitem" className="danger" onClick={() => setConfirm(true)}><span>Eliminar mazo</span><small>Te pedirá confirmación</small></button>}
+            ? <button role="menuitem" className="danger" onClick={onDelete}><span>{t("Sí, eliminar para siempre")}</span><small>{t("No se puede deshacer")}</small></button>
+            : <button role="menuitem" className="danger" onClick={() => setConfirm(true)}><span>{t("Eliminar mazo")}</span><small>{t("Te pedirá confirmación")}</small></button>}
         </div>
       )}
     </span>
@@ -74,20 +75,20 @@ export function DecksView({ cat, openCard }: { cat: Catalog; openCard: (c: Card)
     );
   }
 
-  const create = () => { const d = newDeck(`Mazo ${decks.length + 1}`); saveDeck(d); setOpenId(d.id); };
+  const create = () => { const d = newDeck(t("Mazo {n}", { n: decks.length + 1 })); saveDeck(d); setOpenId(d.id); };
   return (
     <div className="page">
       <div className="page-head">
         <div>
-          <h1>Mazos</h1>
+          <h1>{t("Mazos")}</h1>
         </div>
         <div className="row">
-          <button className="btn" onClick={() => setImporting(!importing)}>{importing ? "Cerrar importación" : "Importar mazo"}</button>
-          <button className="btn btn-primary" onClick={create}>Nuevo mazo</button>
+          <button className="btn" onClick={() => setImporting(!importing)}>{importing ? t("Cerrar importación") : t("Importar mazo")}</button>
+          <button className="btn btn-primary" onClick={create}>{t("Nuevo mazo")}</button>
         </div>
       </div>
       {importing && <ImportDeck cat={cat} onDone={(d) => { saveDeck(d); setImporting(false); setOpenId(d.id); }} />}
-      {!decks.length && !importing && <div className="empty">Aún no tienes mazos. Crea uno o importa uno de Piltover Archive, RiftAtlas o TCG Arena.</div>}
+      {!decks.length && !importing && <div className="empty">{t("Aún no tienes mazos. Crea uno o importa uno de Piltover Archive, RiftAtlas o TCG Arena.")}</div>}
       <div className="deck-rows">
         {decks.map((d) => (
           <DeckTile key={d.id} cat={cat} deck={d} owned={owned} onOpen={() => setOpenId(d.id)}
@@ -98,10 +99,10 @@ export function DecksView({ cat, openCard }: { cat: Catalog; openCard: (c: Card)
   );
 }
 
-const ago = (t: number) => {
-  const d = Math.floor((Date.now() - t) / 86400000);
-  if (d <= 0) { const h = Math.floor((Date.now() - t) / 3600000); return h <= 0 ? "hace un momento" : `hace ${h} h`; }
-  return d === 1 ? "ayer" : `hace ${d} días`;
+const ago = (ts: number) => {
+  const d = Math.floor((Date.now() - ts) / 86400000);
+  if (d <= 0) { const h = Math.floor((Date.now() - ts) / 3600000); return h <= 0 ? t("hace un momento") : t("hace {n} h", { n: h }); }
+  return d === 1 ? t("ayer") : t("hace {n} días", { n: d });
 };
 
 /** Tarjeta de mazo al estilo de Piltover Archive: leyenda a la izquierda, dominios, expansiones y progreso. */
@@ -118,25 +119,25 @@ function DeckTile({ cat, deck, owned, onOpen, onDuplicate, onDelete }: {
   return (
     <div className="deck-row" role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => e.key === "Enter" && onOpen()}
       style={{ ["--c" as string]: legend ? domainColor(legend) : "var(--line-2)" }}>
-      <div className="dr-art">{src ? <img src={src} alt={legend?.name} /> : <span className="muted">Sin leyenda</span>}</div>
+      <div className="dr-art">{src ? <img src={src} alt={legend?.name} /> : <span className="muted">{t("Sin leyenda")}</span>}</div>
       <div className="dr-body">
         <div className="dr-top">
           <div>
             <div className="dr-name">{deck.name}</div>
-            <div className="dr-sub">{legend ? legend.name : "Sin leyenda"} · {ago(deck.updatedAt)}</div>
+            <div className="dr-sub">{legend ? legend.name : t("Sin leyenda")} · {ago(deck.updatedAt)}</div>
           </div>
           <DeckMenu onDuplicate={onDuplicate} onDelete={onDelete} />
         </div>
         <div className="dr-mid">
-          {legend && <span className="dr-doms">{legend.domains.map((d) => <img key={d} src={`/assets/icons/glyph-rune_${d}.svg`} alt={DOMAIN_ES[d]} title={DOMAIN_ES[d]} />)}</span>}
+          {legend && <span className="dr-doms">{legend.domains.map((d) => <img key={d} src={`/assets/icons/glyph-rune_${d}.svg`} alt={t(DOMAIN_ES[d])} title={t(DOMAIN_ES[d])} />)}</span>}
           {sets.map((s) => <span key={s} className="set-chip">{s}</span>)}
-          <span className={`set-chip legal-chip ${errors ? "no" : "ok"}`}>{errors ? `✕ ${errors} ${errors === 1 ? "problema" : "problemas"}` : "✓ Legal"}</span>
+          <span className={`set-chip legal-chip ${errors ? "no" : "ok"}`}>{errors ? `✕ ${errors === 1 ? t("{n} problema", { n: errors }) : t("{n} problemas", { n: errors })}` : `✓ ${t("Legal")}`}</span>
         </div>
         <div className="dr-foot">
-          <span className="dr-own" title="Copias que tienes / copias que necesita el mazo"><b>{sum.have}</b>/{sum.total}</span>
+          <span className="dr-own" title={t("Copias que tienes / copias que necesita el mazo")}><b>{sum.have}</b>/{sum.total}</span>
           <span className="dr-bar"><i style={{ width: `${sum.pct}%` }} /></span>
           <span className="dr-pct">{sum.pct}%</span>
-          {cost.has && <span className="dr-price" title="Precio del mazo completo en Cardmarket">{eur(cost.full)}</span>}
+          {cost.has && <span className="dr-price" title={t("Precio del mazo completo en Cardmarket")}>{eur(cost.full)}</span>}
         </div>
       </div>
     </div>
@@ -148,7 +149,7 @@ function DeckTile({ cat, deck, owned, onOpen, onDuplicate, onDelete }: {
 /* ================================================================== */
 
 function ImportDeck({ cat, onDone }: { cat: Catalog; onDone: (d: Deck) => void }) {
-  const [name, setName] = useState("Mazo importado");
+  const [name, setName] = useState(() => t("Mazo importado"));
   const [text, setText] = useState("");
   const [res, setRes] = useState<ImportResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -159,8 +160,8 @@ function ImportDeck({ cat, onDone }: { cat: Catalog; onDone: (d: Deck) => void }
     if (!text.trim()) { setRes(null); return; }
     // Los enlaces de Piltover Archive se descargan al pulsar Importar; el resto se analiza al momento.
     if (/^https?:\/\/[^ ]*piltoverarchive/i.test(text.trim())) { setRes(null); return; }
-    const t = setTimeout(() => { importDeck(cat, text, name).then(setRes).catch((e) => { setRes(null); setError(e.message); }); }, 200);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => { importDeck(cat, text, name).then(setRes).catch((e) => { setRes(null); setError(e.message); }); }, 200);
+    return () => clearTimeout(timer);
   }, [cat, text, name]);
 
   const go = async () => {
@@ -175,28 +176,26 @@ function ImportDeck({ cat, onDone }: { cat: Catalog; onDone: (d: Deck) => void }
   return (
     <div className="panel-box">
       <div className="row" style={{ alignItems: "flex-end" }}>
-        <div className="field" style={{ flex: 1, minWidth: 220 }}><label className="lbl" htmlFor="imp-name">Nombre</label><input id="imp-name" type="text" value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="field" style={{ flex: 1, minWidth: 220 }}><label className="lbl" htmlFor="imp-name">{t("Nombre")}</label><input id="imp-name" type="text" value={name} onChange={(e) => setName(e.target.value)} /></div>
       </div>
       <div className="field">
-        <label className="lbl" htmlFor="imp-text">Pega el mazo</label>
+        <label className="lbl" htmlFor="imp-text">{t("Pega el mazo")}</label>
         <textarea id="imp-text" className="mono-area" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false}
           placeholder={"Legend:\n1 Annie, Dark Child\n\nChampion:\n1 Annie, Stubborn\n\nMainDeck:\n3 Cleave\n3 Void Seeker\n...\n\nBattlefields:\n1 Zaun Warrens\n\nRunes:\n7 Fury Rune\n5 Chaos Rune\n\nSideboard:\n2 Gust"} />
         <span className="hint">
-          Admite: texto de <b>Piltover Archive</b> (Export → Text) y de <b>RiftAtlas</b> (Copy decklist, con o sin <code>[OGN-123]</code>),
-          exportación de <b>TCG Arena</b>, <b>código de mazo</b> (Copy code / Compact share code), exportación TTS, códigos de Pixelborn y enlaces
-          de <code>play.riftatlas.com/?deckCode=</code>, <code>tcg-arena.fr/import?…</code> y <code>piltoverarchive.com/decks/view/…</code>.
+          {t("Admite: texto de Piltover Archive (Export → Text) y de RiftAtlas (Copy decklist, con o sin [OGN-123]), exportación de TCG Arena, código de mazo (Copy code / Compact share code), exportación TTS, códigos de Pixelborn y enlaces de play.riftatlas.com/?deckCode=, tcg-arena.fr/import?… y piltoverarchive.com/decks/view/….")}
         </span>
       </div>
       {error && <div className="notice bad">{error}</div>}
       {res && (
         <div className="import-preview">
-          <span className="muted">Formato detectado: <b>{res.source}</b></span>
-          <div className="zone-counts">{ZONES.map((z) => <span key={z.id} className="zc">{z.label} <b>{zoneCount(res.deck, z.id)}</b></span>)}</div>
-          {res.notFound.length > 0 && <div className="notice bad">No se encontraron {res.notFound.length}: {res.notFound.slice(0, 8).join(" · ")}{res.notFound.length > 8 ? "…" : ""}</div>}
+          <span className="muted">{t("Formato detectado: {source}", { source: res.source })}</span>
+          <div className="zone-counts">{ZONES.map((z) => <span key={z.id} className="zc">{t(z.label)} <b>{zoneCount(res.deck, z.id)}</b></span>)}</div>
+          {res.notFound.length > 0 && <div className="notice bad">{t("No se encontraron {n}: {list}", { n: res.notFound.length, list: res.notFound.slice(0, 8).join(" · ") + (res.notFound.length > 8 ? "…" : "") })}</div>}
         </div>
       )}
       <div className="row">
-        <button className="btn btn-primary" disabled={busy || !text.trim() || !!error} onClick={go}>{busy ? "Importando…" : "Importar mazo"}</button>
+        <button className="btn btn-primary" disabled={busy || !text.trim() || !!error} onClick={go}>{busy ? t("Importando…") : t("Importar mazo")}</button>
       </div>
     </div>
   );
@@ -208,21 +207,21 @@ function ImportDeck({ cat, onDone }: { cat: Catalog; onDone: (d: Deck) => void }
 /* ================================================================== */
 
 const MAIN_GROUPS: { id: string; label: string; test: (c: Card) => boolean }[] = [
-  { id: "champion", label: "Champions", test: (c) => c.champion },
-  { id: "unit", label: "Units", test: (c) => c.type === "unit" && !c.champion },
-  { id: "spell", label: "Spells", test: (c) => c.type === "spell" },
-  { id: "gear", label: "Gear", test: (c) => c.type === "gear" },
-  { id: "other", label: "Otras", test: () => true },
+  // Los campeones van con las demás unidades
+  { id: "unit", label: N("Units"), test: (c) => c.type === "unit" },
+  { id: "spell", label: N("Spells"), test: (c) => c.type === "spell" },
+  { id: "gear", label: N("Gear"), test: (c) => c.type === "gear" },
+  { id: "other", label: N("Otras"), test: () => true },
 ];
 
 const EXPORTS: { f: ExportFormat | "ra-link" | "ta-link"; label: string; hint: string }[] = [
-  { f: "pa", label: "Texto (Piltover Archive / RiftAtlas)", hint: "Legend:, Champion:, MainDeck:…" },
-  { f: "codes", label: "Texto con códigos", hint: "3 Cleave [OGN-123] · RiftAtlas" },
-  { f: "tcgarena", label: "Texto para TCG Arena", hint: "Lista + Sideboard:" },
-  { f: "code", label: "Código de mazo", hint: "Piltover Archive y RiftAtlas" },
+  { f: "pa", label: N("Texto (Piltover Archive / RiftAtlas)"), hint: "Legend:, Champion:, MainDeck:…" },
+  { f: "codes", label: N("Texto con códigos"), hint: "3 Cleave [OGN-123] · RiftAtlas" },
+  { f: "tcgarena", label: N("Texto para TCG Arena"), hint: N("Lista + Sideboard:") },
+  { f: "code", label: N("Código de mazo"), hint: N("Piltover Archive y RiftAtlas") },
   { f: "tts", label: "Tabletop Simulator", hint: "OGN-001-1 OGN-002-1…" },
-  { f: "ra-link", label: "Enlace para jugar en RiftAtlas", hint: "play.riftatlas.com" },
-  { f: "ta-link", label: "Enlace para importar en TCG Arena", hint: "tcg-arena.fr" },
+  { f: "ra-link", label: N("Enlace para jugar en RiftAtlas"), hint: "play.riftatlas.com" },
+  { f: "ta-link", label: N("Enlace para importar en TCG Arena"), hint: "tcg-arena.fr" },
 ];
 
 /* ---------- arrastrar y soltar ---------- */
@@ -285,14 +284,14 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
   const calcRunes = () => { const r = suggestRunes(cat, deck); if (r) update((z) => { z.runes = r; }); };
   const toggleZone = (z: Zone) => setCollapsed((c) => (c.includes(z) ? c.filter((x) => x !== z) : [...c, z]));
 
-  const flash = (t: string) => { setMsg(t); setTimeout(() => setMsg(null), 2500); };
+  const flash = (text: string) => { setMsg(text); setTimeout(() => setMsg(null), 2500); };
   const doExport = async (f: (typeof EXPORTS)[number]["f"]) => {
     setMenu(false);
     try {
       const text = f === "ra-link" ? riftAtlasLink(cat, deck) : f === "ta-link" ? tcgArenaLink(cat, deck) : exportDeck(cat, deck, f);
       await navigator.clipboard.writeText(text);
-      flash(`Copiado: ${EXPORTS.find((e) => e.f === f)!.label}.`);
-    } catch (e) { flash(`No se pudo exportar: ${(e as Error).message}`); }
+      flash(t("Copiado: {what}.", { what: t(EXPORTS.find((e) => e.f === f)!.label) }));
+    } catch (e) { flash(t("No se pudo exportar: {error}", { error: (e as Error).message })); }
   };
 
   // Separador arrastrable entre buscador y mazo
@@ -312,18 +311,20 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
     <div className="page builder" style={{ ["--acc" as string]: legend ? domainColor(legend) : undefined }}>
       <div className="deck-head" style={{ ["--art" as string]: art ? `url("${art}")` : "none" }}>
         <div className="dh-left">
-          <button className="btn btn-sm btn-quiet" onClick={onBack}>← Mis mazos</button>
+          <button className="btn btn-sm btn-quiet" onClick={onBack}>← {t("Mis mazos")}</button>
           <div className="row" style={{ width: "100%", flexWrap: "nowrap" }}>
-            <input className="deck-name" type="text" value={deck.name} onChange={(e) => onSave({ ...deck, name: e.target.value })} aria-label="Nombre del mazo" />
-            <DeckMenu onDuplicate={() => { onDuplicate(); flash("Mazo duplicado: lo tienes en Mis mazos."); }} onDelete={onDelete} />
+            <input className="deck-name" type="text" value={deck.name} onChange={(e) => onSave({ ...deck, name: e.target.value })} aria-label={t("Nombre del mazo")} />
+            <DeckMenu onDuplicate={() => { onDuplicate(); flash(t("Mazo duplicado: lo tienes en Mis mazos.")); }} onDelete={onDelete} />
           </div>
-          <span className="row" style={{ gap: 6 }}>{legend ? <><Runes ds={legend.domains} /><span className="muted">{legend.name}</span></> : <span className="muted">Elige una leyenda para empezar</span>}</span>
+          <span className="row" style={{ gap: 6 }}>{legend ? <><Runes ds={legend.domains} /><span className="muted">{legend.name}</span></> : <span className="muted">{t("Elige una leyenda para empezar")}</span>}</span>
         </div>
         <div className="dh-right">
           <button className={`legal big ${errors.length ? "no" : "ok"}`} onClick={() => setShowIssues(!showIssues)}>
-            {errors.length ? `✕ ${errors.length} ${errors.length === 1 ? "problema" : "problemas"}` : issues.length ? `✓ Legal · ${issues.length} ${issues.length === 1 ? "aviso" : "avisos"}` : "✓ Legal"}
+            {errors.length
+              ? `✕ ${errors.length === 1 ? t("{n} problema", { n: errors.length }) : t("{n} problemas", { n: errors.length })}`
+              : issues.length ? `✓ ${t("Legal")} · ${issues.length === 1 ? t("{n} aviso", { n: issues.length }) : t("{n} avisos", { n: issues.length })}` : `✓ ${t("Legal")}`}
           </button>
-          <div className="deck-score"><span className="pct">{sum.pct}<small>%</small></span><span className="muted mono" style={{ fontSize: ".72rem" }}>tienes {sum.have} de {sum.total}</span>{cost.has && <span className="mono" style={{ fontSize: ".72rem" }}>mazo {eur(cost.full)} · te falta {eur(cost.missing)}</span>}</div>
+          <div className="deck-score"><span className="pct">{sum.pct}<small>%</small></span><span className="muted mono" style={{ fontSize: ".72rem" }}>{t("tienes {have} de {total}", { have: sum.have, total: sum.total })}</span>{cost.has && <span className="mono" style={{ fontSize: ".72rem" }}>{t("mazo {full} · te falta {missing}", { full: eur(cost.full), missing: eur(cost.missing) })}</span>}</div>
         </div>
       </div>
 
@@ -334,42 +335,42 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
 
       <div className="builder-layout" style={{ ["--bw" as string]: `${width}px` }}>
         <CardBrowser cat={cat} deck={deck} legend={legend} owned={owned} onAdd={add} onDropRemove={removeDrag} />
-        <div className="splitter" onPointerDown={dragSplit} role="separator" aria-orientation="vertical" aria-label="Cambiar el ancho del buscador" title="Arrastra para cambiar el ancho" />
+        <div className="splitter" onPointerDown={dragSplit} role="separator" aria-orientation="vertical" aria-label={t("Cambiar el ancho del buscador")} title={t("Arrastra para cambiar el ancho")} />
         <div className="builder-deck" style={{ ["--cs" as string]: `${size}px` }}>
           <div className="builder-bar">
             <div className="zone-counts">
-              <ZoneChip label="Leyenda" n={zoneCount(deck, "legend")} t={1} />
-              <ZoneChip label="Mazo" n={zoneCount(deck, "main") + zoneCount(deck, "champion")} t={RULES.mainWithChampion} />
-              <ZoneChip label="Campos" n={zoneCount(deck, "battlefields")} t={RULES.battlefields} />
-              <ZoneChip label="Runas" n={zoneCount(deck, "runes")} t={RULES.runes} />
-              <ZoneChip label="Banquillo" n={zoneCount(deck, "side")} t={RULES.sideMax} max />
+              <ZoneChip label={t("Leyenda")} n={zoneCount(deck, "legend")} t={1} />
+              <ZoneChip label={t("Mazo")} n={zoneCount(deck, "main") + zoneCount(deck, "champion")} t={RULES.mainWithChampion} />
+              <ZoneChip label={t("Campos")} n={zoneCount(deck, "battlefields")} t={RULES.battlefields} />
+              <ZoneChip label={t("Runas")} n={zoneCount(deck, "runes")} t={RULES.runes} />
+              <ZoneChip label={t("Banquillo")} n={zoneCount(deck, "side")} t={RULES.sideMax} max />
             </div>
             <div className="row">
-              <div className="toggle" role="group" aria-label="Pestaña">
-                <button aria-pressed={tab === "deck"} onClick={() => setTab("deck")}>Mazo</button>
-                <button aria-pressed={tab === "stats"} onClick={() => setTab("stats")}>Estadísticas</button>
+              <div className="toggle" role="group" aria-label={t("Pestaña")}>
+                <button aria-pressed={tab === "deck"} onClick={() => setTab("deck")}>{t("Mazo")}</button>
+                <button aria-pressed={tab === "stats"} onClick={() => setTab("stats")}>{t("Estadísticas")}</button>
               </div>
               {tab === "deck" && (
                 <>
-                  <div className="toggle" role="group" aria-label="Vista">
-                    <button aria-pressed={view === "grid"} onClick={() => setView("grid")}>Cuadrícula</button>
-                    <button aria-pressed={view === "list"} onClick={() => setView("list")}>Lista</button>
+                  <div className="toggle" role="group" aria-label={t("Vista")}>
+                    <button aria-pressed={view === "grid"} onClick={() => setView("grid")}>{t("Cuadrícula")}</button>
+                    <button aria-pressed={view === "list"} onClick={() => setView("list")}>{t("Lista")}</button>
                   </div>
                   {view === "grid" && (
-                    <label className="size-ctl" title="Tamaño de las cartas">
+                    <label className="size-ctl" title={t("Tamaño de las cartas")}>
                       <span aria-hidden="true">▫</span>
-                      <input type="range" min={80} max={220} value={size} onChange={(e) => setSize(Number(e.target.value))} aria-label="Tamaño de las cartas" />
+                      <input type="range" min={80} max={220} value={size} onChange={(e) => setSize(Number(e.target.value))} aria-label={t("Tamaño de las cartas")} />
                       <span aria-hidden="true">▣</span>
                     </label>
                   )}
                 </>
               )}
               <div className="menu-wrap">
-                <button className="btn btn-sm" onClick={() => setMenu(!menu)} aria-expanded={menu}>Exportar ▾</button>
+                <button className="btn btn-sm" onClick={() => setMenu(!menu)} aria-expanded={menu}>{t("Exportar")} ▾</button>
                 {menu && (
                   <div className="menu" role="menu">
-                    {EXPORTS.map((e) => <button key={e.f} role="menuitem" onClick={() => doExport(e.f)}><span>{e.label}</span><small>{e.hint}</small></button>)}
-                    <button role="menuitem" onClick={() => { setMenu(false); download(`${deck.name}.txt`, exportDeck(cat, deck, "pa"), "text/plain"); }}><span>Descargar .txt</span><small>Formato Piltover Archive</small></button>
+                    {EXPORTS.map((e) => <button key={e.f} role="menuitem" onClick={() => doExport(e.f)}><span>{t(e.label)}</span><small>{t(e.hint)}</small></button>)}
+                    <button role="menuitem" onClick={() => { setMenu(false); download(`${deck.name}.txt`, exportDeck(cat, deck, "pa"), "text/plain"); }}><span>{t("Descargar .txt")}</span><small>{t("Formato Piltover Archive")}</small></button>
                   </div>
                 )}
               </div>
@@ -380,17 +381,17 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
             <>
               {sum.missing.length > 0 && <Missing missing={sum.missing} onCopy={flash} />}
               <div className="zones-top">
-                <ZoneBlock title="Leyenda" zone="legend" {...zoneProps} empty="Arrastra aquí una leyenda." />
-                <ZoneBlock title="Campeón elegido" zone="champion" {...zoneProps}
-                  empty={legend ? `Arrastra un campeón de ${legend.tags[0] ?? legend.name}.` : "Elige antes la leyenda."} />
-                <ZoneBlock title="Campos de batalla" zone="battlefields" {...zoneProps} count={`${zoneCount(deck, "battlefields")}/${RULES.battlefields}`} empty="Tres campos distintos." />
+                <ZoneBlock title={t("Leyenda")} zone="legend" {...zoneProps} empty={t("Arrastra aquí una leyenda.")} />
+                <ZoneBlock title={t("Campeón elegido")} zone="champion" {...zoneProps}
+                  empty={legend ? t("Arrastra un campeón de {champion}.", { champion: legend.tags[0] ?? legend.name }) : t("Elige antes la leyenda.")} />
+                <ZoneBlock title={t("Campos de batalla")} zone="battlefields" {...zoneProps} count={`${zoneCount(deck, "battlefields")}/${RULES.battlefields}`} empty={t("Tres campos distintos.")} />
               </div>
-              <ZoneBlock title="Mazo principal" zone="main" {...zoneProps} grouped
-                count={`${zoneCount(deck, "main") + zoneCount(deck, "champion")}/${RULES.mainWithChampion}`} empty="Arrastra cartas aquí o haz clic en ellas en el buscador." />
-              <ZoneBlock title="Runas" zone="runes" {...zoneProps} count={`${zoneCount(deck, "runes")}/${RULES.runes}`} empty="12 runas de los dominios de tu leyenda."
-                extra={legend && <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); calcRunes(); }} title="Reparte 12 runas según el coste de poder del mazo">Calcular runas</button>} />
-              <ZoneBlock title="Banquillo" zone="side" {...zoneProps} count={`${zoneCount(deck, "side")}/${RULES.sideMax}`} empty="Hasta 10 cartas. Arrástralas aquí o usa el botón B." />
-              <p className="hint">Arrastra cartas entre zonas para moverlas, o fuera del mazo (al buscador) para quitar una copia. Pulsa el título de una zona para plegarla, y su esquina inferior derecha para cambiar su alto.</p>
+              <ZoneBlock title={t("Mazo principal")} zone="main" {...zoneProps} grouped
+                count={`${zoneCount(deck, "main") + zoneCount(deck, "champion")}/${RULES.mainWithChampion}`} empty={t("Arrastra cartas aquí o haz clic en ellas en el buscador.")} />
+              <ZoneBlock title={t("Runas")} zone="runes" {...zoneProps} count={`${zoneCount(deck, "runes")}/${RULES.runes}`} empty={t("12 runas de los dominios de tu leyenda.")}
+                extra={legend && <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); calcRunes(); }} title={t("Reparte 12 runas según el coste de poder del mazo")}>{t("Calcular runas")}</button>} />
+              <ZoneBlock title={t("Banquillo")} zone="side" {...zoneProps} count={`${zoneCount(deck, "side")}/${RULES.sideMax}`} empty={t("Hasta 10 cartas. Arrástralas aquí o usa el botón B.")} />
+              <p className="hint">{t("Arrastra cartas entre zonas para moverlas, o fuera del mazo (al buscador) para quitar una copia. Pulsa el título de una zona para plegarla, y su esquina inferior derecha para cambiar su alto.")}</p>
             </>
           )}
         </div>
@@ -408,13 +409,13 @@ function Missing({ missing, onCopy }: { missing: { card: Card; qty: number }[]; 
   const [open, setOpen] = useState(false);
   const copies = missing.reduce((a, m) => a + m.qty, 0);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(missing.map((m) => `${m.qty} ${m.card.name}`).join("\n")); onCopy(`Copiadas las ${missing.length} cartas que te faltan.`); }
-    catch { onCopy("No se pudo copiar."); }
+    try { await navigator.clipboard.writeText(missing.map((m) => `${m.qty} ${m.card.name}`).join("\n")); onCopy(missing.length === 1 ? t("Copiada la carta que te falta.") : t("Copiadas las {n} cartas que te faltan.", { n: missing.length })); }
+    catch { onCopy(t("No se pudo copiar.")); }
   };
   return (
     <div className="missing-box">
-      <button className="btn btn-sm btn-quiet" onClick={() => setOpen(!open)}>{open ? "▾" : "▸"} Te faltan {copies} copias de {missing.length} cartas</button>
-      <button className="btn btn-sm" onClick={copy}>Copiar lo que falta</button>
+      <button className="btn btn-sm btn-quiet" onClick={() => setOpen(!open)}>{open ? "▾" : "▸"} {t("Te faltan {copies} copias de {n} cartas", { copies, n: missing.length })}</button>
+      <button className="btn btn-sm" onClick={copy}>{t("Copiar lo que falta")}</button>
       {open && <div className="missing-list">{missing.map((m) => <span key={m.card.key}>{m.qty}× <HoverName card={m.card} /></span>)}</div>}
     </div>
   );
@@ -446,7 +447,7 @@ function ZoneBlock({ title, zone, lines, view, setQty, openCard, empty, count, g
           {!rows.length && <div className="zone-empty">{empty}</div>}
           {groups.map(({ g, rows: gr }) => (
             <div key={g?.id ?? "all"}>
-              {g && <div className="group-title">{g.label} <span className="mono">{gr.reduce((a, r) => a + r.qty, 0)}</span></div>}
+              {g && <div className="group-title">{t(g.label)} <span className="mono">{gr.reduce((a, r) => a + r.qty, 0)}</span></div>}
               {view === "grid" ? (
                 <div className="vis-grid">{gr.map((l) => <DeckCard key={l.card.key} l={l} zone={zone} setQty={setQty} openCard={openCard} />)}</div>
               ) : gr.map((l) => <DeckRow key={l.card.key} l={l} zone={zone} setQty={setQty} openCard={openCard} />)}
@@ -464,13 +465,13 @@ const ownStatus = (l: Line) => (l.owned >= l.qty ? "ok" : l.owned > 0 ? "part" :
 function DeckCard({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card) => void }) {
   return (
     <div className={`vis-card own-b-${ownStatus(l)}${l.card.landscape ? " land" : ""}`} draggable onDragStart={(e) => startDrag(e, { key: l.card.key, from: zone })}
-      title={`${l.card.name} · tienes ${l.owned}`}>
+      title={t("{name} · tienes {n}", { name: l.card.name, n: l.owned })}>
       <button className="vis-img" onClick={() => openCard(l.card)}><CardFace card={l.card} w={260} /></button>
       <span className="vis-qty">×{l.qty}</span>
       <span className={`vis-own own-${ownStatus(l)}`}>{Math.min(l.owned, l.qty)}/{l.qty}</span>
       <span className="vis-ctl">
-        <button onClick={() => setQty(zone, l.card.key, l.qty - 1)} aria-label="Quitar una">−</button>
-        <button onClick={() => setQty(zone, l.card.key, l.qty + 1)} aria-label="Añadir una">+</button>
+        <button onClick={() => setQty(zone, l.card.key, l.qty - 1)} aria-label={t("Quitar una")}>−</button>
+        <button onClick={() => setQty(zone, l.card.key, l.qty + 1)} aria-label={t("Añadir una")}>+</button>
       </span>
     </div>
   );
@@ -481,14 +482,14 @@ function DeckRow({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (
   return (
     <div className="dline img-line" draggable onDragStart={(e) => startDrag(e, { key: l.card.key, from: zone })} style={{ ["--c" as string]: domainColor(l.card) }}>
       <span className="thumb-strip" style={{ backgroundImage: src ? `url("${src}")` : undefined }} />
-      <span className={`own own-${ownStatus(l)}`} title={`Tienes ${l.owned}`}>{Math.min(l.owned, l.qty)}/{l.qty}</span>
+      <span className={`own own-${ownStatus(l)}`} title={t("Tienes {n}", { n: l.owned })}>{Math.min(l.owned, l.qty)}/{l.qty}</span>
       <span><Energy value={l.card.energy} /></span>
       <span className="nm" onClick={() => openCard(l.card)}><HoverName card={l.card} /></span>
       <Runes ds={l.card.domains} />
       <span className="stepper">
-        <button onClick={() => setQty(zone, l.card.key, l.qty - 1)} aria-label="Quitar una">−</button>
+        <button onClick={() => setQty(zone, l.card.key, l.qty - 1)} aria-label={t("Quitar una")}>−</button>
         <span>{l.qty}</span>
-        <button onClick={() => setQty(zone, l.card.key, l.qty + 1)} aria-label="Añadir una">+</button>
+        <button onClick={() => setQty(zone, l.card.key, l.qty + 1)} aria-label={t("Añadir una")}>+</button>
       </span>
     </div>
   );
@@ -499,8 +500,8 @@ function DeckRow({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (
 /* ================================================================== */
 
 const TYPE_FILTERS = [
-  { id: "", label: "Todo" }, { id: "legend", label: "Legend" }, { id: "champion", label: "Champion" }, { id: "unit", label: "Unit" },
-  { id: "spell", label: "Spell" }, { id: "gear", label: "Gear" }, { id: "battlefield", label: "Battlefield" }, { id: "rune", label: "Rune" },
+  { id: "", label: N("Todo") }, { id: "legend", label: N("Legend") }, { id: "champion", label: N("Champion") }, { id: "unit", label: N("Unit") },
+  { id: "spell", label: N("Spell") }, { id: "gear", label: N("Gear") }, { id: "battlefield", label: N("Battlefield") }, { id: "rune", label: N("Rune") },
 ];
 
 function CardBrowser({ cat, deck, legend, owned, onAdd, onDropRemove }: {
@@ -546,17 +547,17 @@ function CardBrowser({ cat, deck, legend, owned, onAdd, onDropRemove }: {
       onDragOver={(e) => { if (isCardDrag(e)) { e.preventDefault(); setOver(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
       onDrop={(e) => { e.preventDefault(); setOver(false); const d = readDrag(e); if (d) onDropRemove(d); }}>
-      {over && <div className="drop-remove">Suelta para quitar una copia del mazo</div>}
-      <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(60); }} placeholder="Buscar carta o código" aria-label="Buscar carta"
+      {over && <div className="drop-remove">{t("Suelta para quitar una copia del mazo")}</div>}
+      <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(60); }} placeholder={t("Buscar carta o código")} aria-label={t("Buscar carta")}
         onKeyDown={(e) => { if (e.key === "Enter" && results[0]) { onAdd(results[0]); setQ(""); } }} />
       <div className="chips">
-        {TYPE_FILTERS.map((t) => <button key={t.id} aria-pressed={type === t.id} onClick={() => { setType(t.id); setLimit(60); }}>{t.label}</button>)}
+        {TYPE_FILTERS.map((tf) => <button key={tf.id} aria-pressed={type === tf.id} onClick={() => { setType(tf.id); setLimit(60); }}>{t(tf.label)}</button>)}
       </div>
       <div className="row" style={{ gap: 4 }}>
         {DOMAINS.map((d) => (
-          <button key={d} className="rune-btn" style={{ ["--c" as string]: `var(--${d})` }} aria-pressed={domains.has(d)} title={DOMAIN_ES[d]}
+          <button key={d} className="rune-btn" style={{ ["--c" as string]: `var(--${d})` }} aria-pressed={domains.has(d)} title={t(DOMAIN_ES[d])}
             onClick={() => { const n = new Set(domains); n.has(d) ? n.delete(d) : n.add(d); setDomains(n); }}>
-            <img className="rune sm" src={`/assets/icons/glyph-rune_${d}.svg`} alt={DOMAIN_ES[d]} />
+            <img className="rune sm" src={`/assets/icons/glyph-rune_${d}.svg`} alt={t(DOMAIN_ES[d])} />
           </button>
         ))}
       </div>
@@ -564,15 +565,15 @@ function CardBrowser({ cat, deck, legend, owned, onAdd, onDropRemove }: {
         {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <button key={n} aria-pressed={energy === n} onClick={() => setEnergy(energy === n ? null : n)}>{n === 7 ? "7+" : n}</button>)}
       </div>
       <div className="row" style={{ gap: 12, fontSize: ".8rem" }}>
-        {legend && <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={identity} onChange={(e) => setIdentity(e.target.checked)} /> Solo identidad</label>}
-        <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> Solo las que tengo</label>
-        <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={variants} onChange={(e) => setVariants(e.target.checked)} /> Alt arts</label>
+        {legend && <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={identity} onChange={(e) => setIdentity(e.target.checked)} /> {t("Solo identidad")}</label>}
+        <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {t("Solo las que tengo")}</label>
+        <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={variants} onChange={(e) => setVariants(e.target.checked)} /> {t("Alt arts")}</label>
       </div>
-      <span className="hint">{results.length} cartas · clic o arrastra para añadir · <b>B</b> al banquillo</span>
+      <span className="hint">{t("{n} cartas · clic o arrastra para añadir · B al banquillo", { n: results.length })}</span>
       <div className="browser-grid">
         {results.slice(0, limit).map((c) => <BrowserCard key={c.key} c={c} n={inDeck.get(c.key) ?? 0} owned={owned.get(norm(c.name)) ?? 0} onAdd={onAdd} />)}
       </div>
-      {results.length > limit && <button className="btn btn-sm" onClick={() => setLimit(limit + 60)}>Ver más ({results.length - limit})</button>}
+      {results.length > limit && <button className="btn btn-sm" onClick={() => setLimit(limit + 60)}>{t("Ver más ({n})", { n: results.length - limit })}</button>}
     </aside>
   );
 }
@@ -581,14 +582,14 @@ function BrowserCard({ c, n, owned, onAdd }: { c: Card; n: number; owned: number
   const src = useCardSrc(c, 220);
   return (
     <div className={`bcard${c.landscape ? " land" : ""}`} style={{ ["--c" as string]: domainColor(c) }} draggable onDragStart={(e) => startDrag(e, { key: c.key, from: "browser" })}>
-      <button className="bimg" onClick={() => onAdd(c)} title={`${c.name} · ${c.key}\nTienes ${owned}`}>
+      <button className="bimg" onClick={() => onAdd(c)} title={`${c.name} · ${c.key}\n${t("Tienes {n}", { n: owned })}`}>
         {src ? <img src={src} alt={c.name} loading="lazy" draggable={false} /> : <span className="placeholder-face">{c.name}</span>}
         {n > 0 && <span className="in-deck">{n}</span>}
       </button>
       <div className="bmeta">
-        <span className={`own-dot ${owned ? "ok" : ""}`} title={`Tienes ${owned}`}>{owned}</span>
+        <span className={`own-dot ${owned ? "ok" : ""}`} title={t("Tienes {n}", { n: owned })}>{owned}</span>
         <span className="bnm">{c.name}</span>
-        {c.type !== "legend" && c.type !== "battlefield" && c.type !== "rune" && <button className="side-btn" onClick={() => onAdd(c, "side")} title="Añadir al banquillo">B</button>}
+        {c.type !== "legend" && c.type !== "battlefield" && c.type !== "rune" && <button className="side-btn" onClick={() => onAdd(c, "side")} title={t("Añadir al banquillo")}>B</button>}
       </div>
     </div>
   );
@@ -610,7 +611,7 @@ function Stats({ cat, deck }: { cat: Catalog; deck: Deck }) {
   return (
     <div className="stats">
       <div className="zone">
-        <div className="zone-title"><span className="lbl">Curva de energía</span><span className="mono muted">media {avg}</span></div>
+        <div className="zone-title"><span className="lbl">{t("Curva de energía")}</span><span className="mono muted">{t("media {avg}", { avg })}</span></div>
         <div className="curve">
           {s.curve.map((n, i) => (
             <div key={i} className="col">
@@ -623,24 +624,24 @@ function Stats({ cat, deck }: { cat: Catalog; deck: Deck }) {
       </div>
       <div className="stats-row2">
         <div className="zone">
-          <div className="zone-title"><span className="lbl">Tipos</span></div>
-          {Object.entries(s.byType).sort((a, b) => b[1] - a[1]).map(([t, n]) => (
-            <div key={t} className="hbar"><span>{({ champion: "Champions", unit: "Units", spell: "Spells", gear: "Gear" } as Record<string, string>)[t] ?? TYPE_ES[t] ?? t}</span><i style={{ width: `${(n / RULES.mainWithChampion) * 100}%` }} /><b>{n}</b></div>
+          <div className="zone-title"><span className="lbl">{t("Tipos")}</span></div>
+          {Object.entries(s.byType).sort((a, b) => b[1] - a[1]).map(([ty, n]) => (
+            <div key={ty} className="hbar"><span>{t(({ champion: N("Champions"), unit: N("Units"), spell: N("Spells"), gear: N("Gear") } as Record<string, string>)[ty] ?? TYPE_ES[ty] ?? ty)}</span><i style={{ width: `${(n / RULES.mainWithChampion) * 100}%` }} /><b>{n}</b></div>
           ))}
-          <div className="hbar"><span>Fuerza media</span><span /><b><Might value={null} />{avgMight}</b></div>
+          <div className="hbar"><span>{t("Fuerza media")}</span><span /><b><Might value={null} />{avgMight}</b></div>
         </div>
         <div className="zone">
-          <div className="zone-title"><span className="lbl">Dominios: cartas · poder · runas</span></div>
+          <div className="zone-title"><span className="lbl">{t("Dominios: cartas · poder · runas")}</span></div>
           {doms.map((d) => (
             <div key={d} className="dom-row" style={{ ["--c" as string]: `var(--${d})` }}>
               <img className="rune sm" src={`/assets/icons/glyph-rune_${d}.svg`} alt="" />
-              <span>{DOMAIN_ES[d]}</span>
-              <span className="mono">{s.byDomain[d] ?? 0} cartas</span>
-              <span className="mono">{Math.round(s.power[d] ?? 0)} poder</span>
-              <span className="mono">{s.runes[d] ?? 0} runas</span>
+              <span>{t(DOMAIN_ES[d])}</span>
+              <span className="mono">{t("{n} cartas", { n: s.byDomain[d] ?? 0 })}</span>
+              <span className="mono">{t("{n} poder", { n: Math.round(s.power[d] ?? 0) })}</span>
+              <span className="mono">{t("{n} runas", { n: s.runes[d] ?? 0 })}</span>
             </div>
           ))}
-          <span className="hint">El poder es la suma del coste de runa de las cartas de cada dominio. "Calcular runas" reparte las 12 runas en esa proporción.</span>
+          <span className="hint">{t("El poder es la suma del coste de runa de las cartas de cada dominio. «Calcular runas» reparte las 12 runas en esa proporción.")}</span>
         </div>
       </div>
     </div>
