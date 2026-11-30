@@ -76,7 +76,7 @@ export const binderStyle = (c: { color: string; image?: string | null }) =>
   ({ ["--c" as string]: c.color, ["--art" as string]: c.image ? `url("${c.image}")` : "none" }) as React.CSSProperties;
 
 /** Ventana para elegir en qué colección se guarda lo que vas a añadir. */
-export function DestinationDialog({ copies, onPick, onClose }: { copies: number; onPick: (id: string) => void; onClose: () => void }) {
+export function DestinationDialog({ copies, onPick, onClose, title, hint }: { copies: number; onPick: (id: string) => void; onClose: () => void; title?: string; hint?: string }) {
   const collections = useStore((s) => s.collections);
   const entries = useStore((s) => s.entries);
   const last = useStore((s) => s.lastCollection);
@@ -95,7 +95,8 @@ export function DestinationDialog({ copies, onPick, onClose }: { copies: number;
   return (
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="dest-t" onClick={(e) => e.stopPropagation()} style={{ ["--acc" as string]: chosen?.color }}>
-        <h2 id="dest-t">¿Dónde guardas {copies === 1 ? "esta copia" : `estas ${copies} copias`}?</h2>
+        <h2 id="dest-t">{title ?? `¿Dónde guardas ${copies === 1 ? "esta copia" : `estas ${copies} copias`}?`}</h2>
+        {hint && <p className="muted" style={{ margin: 0 }}>{hint}</p>}
         <div className="dest-list" role="radiogroup">
           {collections.map((c) => (
             <button key={c.id} role="radio" aria-checked={c.id === sel} className={`dest-opt${c.id === sel ? " on" : ""}`} style={{ ["--c" as string]: c.color }}

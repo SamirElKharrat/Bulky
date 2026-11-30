@@ -20,6 +20,8 @@ export interface FullBackup {
   saleLists: SaleList[];
   covers: Record<string, string>;
   cardImages: Record<string, string>;
+  /** Colección de cada carta para el botón + (opcional en copias antiguas). */
+  cardColl?: Record<string, string>;
   settings: {
     theme: Theme; textSize: "normal" | "large" | "xlarge"; accent: string; lastLang: Lang; lastCollection: string;
     shareBase: string; priceProfile: PriceProfile;
@@ -43,7 +45,7 @@ export function makeBackup(): FullBackup {
   const s = useStore.getState();
   return {
     app: "Bulky", version: 3, appVersion: APP_VERSION, exportedAt: new Date().toISOString(),
-    entries: s.entries, collections: s.collections, decks: s.decks, saleLists: s.saleLists, covers: s.covers, cardImages: s.cardImages,
+    entries: s.entries, collections: s.collections, decks: s.decks, saleLists: s.saleLists, covers: s.covers, cardImages: s.cardImages, cardColl: s.cardColl,
     settings: {
       theme: s.theme, textSize: s.textSize, accent: s.accent, lastLang: s.lastLang, lastCollection: s.lastCollection,
       shareBase: s.shareBase, priceProfile: useProfileStore.getState().profile,
@@ -68,6 +70,7 @@ export function parseBackup(text: string): { backup: FullBackup; summary: Backup
     saleLists: full && Array.isArray(j.saleLists) ? j.saleLists : [],
     covers: full && j.covers ? j.covers : {},
     cardImages: full && j.cardImages ? j.cardImages : {},
+    cardColl: full && j.cardColl ? j.cardColl : {},
     settings: full && j.settings ? j.settings : {
       theme: s.theme, textSize: s.textSize, accent: s.accent, lastLang: s.lastLang, lastCollection: s.lastCollection, shareBase: s.shareBase,
       priceProfile: useProfileStore.getState().profile,
@@ -107,19 +110,20 @@ export function applyBackup(b: FullBackup, mode: "replace" | "merge") {
       entries[k] = (entries[k] ?? 0) + n;
     }
     const saleIn = b.saleLists.map((l) => ({ ...l, items: l.items.map((i) => ({ ...i, lang: fixLang(i.lang) })) }));
+    const theirColl = Object.fromEntries(Object.entries(b.cardColl ?? {}).filter(([, c]) => valid.has(c)));
     const add = <T extends { id: string }>(mine: T[], theirs: T[]) => [...mine, ...theirs.filter((t) => !mine.some((m) => m.id === t.id))];
 
     if (mode === "replace") {
       const st = b.settings;
       return {
-        entries, collections, decks: b.decks, saleLists: saleIn, covers: b.covers, cardImages: b.cardImages,
+        entries, collections, decks: b.decks, saleLists: saleIn, covers: b.covers, cardImages: b.cardImages, cardColl: theirColl,
         theme: st.theme, textSize: st.textSize, accent: st.accent, lastLang: fixLang(st.lastLang),
         lastCollection: valid.has(st.lastCollection) ? st.lastCollection : fallback, shareBase: st.shareBase ?? "", lastBatch: null,
       };
     }
     return {
       entries, collections, decks: add(s.decks, b.decks), saleLists: add(s.saleLists, saleIn),
-      covers: { ...b.covers, ...s.covers }, cardImages: { ...b.cardImages, ...s.cardImages }, lastBatch: null,
+      covers: { ...b.covers, ...s.covers }, cardImages: { ...b.cardImages, ...s.cardImages }, cardColl: { ...theirColl, ...s.cardColl }, lastBatch: null,
     };
   });
   if (mode === "replace" && b.settings.priceProfile) useProfileStore.getState().setProfile(b.settings.priceProfile);

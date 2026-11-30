@@ -91,8 +91,8 @@ export async function loadCatalog(): Promise<Catalog> {
     if (!bySet.has(c.set)) bySet.set(c.set, []);
     bySet.get(c.set)!.push(c);
   }
-  // Orden de carpeta: numeradas (con sus alt/firmadas al lado), y al final runas y showcase.
-  const tail = (c: Card) => (c.variant === "rune" || c.variant === "showcase" ? 1 : 0);
+  // Orden de carpeta: numeradas (con sus alt/firmadas al lado), luego runas, showcase y fichas, y al final las promos.
+  const tail = (c: Card) => (c.variant === "promo" ? 3 : c.token ? 2 : c.variant === "rune" || c.variant === "showcase" ? 1 : 0);
   for (const list of bySet.values()) list.sort((a, b) => tail(a) - tail(b) || a.number - b.number || a.key.localeCompare(b.key));
 
   return { cards, byKey, bySet, sets: EXPANSIONS, specials, fetchedAt: raw.fetchedAt };

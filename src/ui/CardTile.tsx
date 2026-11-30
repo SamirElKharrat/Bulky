@@ -1,9 +1,11 @@
-import { memo, useState } from "react";
+import { memo, useCallback, useState } from "react";
+import { create } from "zustand";
 import type { Card } from "../core/types";
 import { cardImage } from "../core/catalog";
 import { entryKey, parseEntryKey, useStore } from "../core/store";
 import { Energy, Rarity, Rune, Runes } from "./icons";
 import { eur, usePrice } from "../core/prices";
+import { DestinationDialog } from "./CollectionDialog";
 
 export const domainColor = (c: Card) => (c.domains[0] ? `var(--${c.domains[0]})` : undefined);
 
@@ -15,13 +17,15 @@ export function useCardSrc(card: Card, w = 300): string | null {
 
 export function CardFace({ card, w = 300 }: { card: Card; w?: number }) {
   const src = useCardSrc(card, w);
-  if (src) return <img src={src} alt={card.name} loading="lazy" decoding="async" />;
+  // Si la imagen no carga (no existe o falla la conexión), se muestra la cara de sustitución
+  const [failed, setFailed] = useState<string | null>(null);
+  if (src && failed !== src) return <img src={src} alt={card.name} loading="lazy" decoding="async" onError={() => setFailed(src)} />;
   return (
     <div className="placeholder-face">
       {card.domains[0] ? <Rune d={card.domains[0]} size="lg" /> : <span className="tag">{card.set}</span>}
       <span>{card.name}</span>
       {card.player && <span className="mono">{card.player}</span>}
-      <span className="hint">Sin imagen · ábrela para subir una</span>
+      <span className="hint">Sin imagen</span>
     </div>
   );
 }
@@ -35,19 +39,51 @@ function biggestLine(cardKey: string, coll?: string): [string, number] | undefin
     .sort((a, b) => b[1] - a[1] || (order.get(parseEntryKey(a[0]).coll) ?? 99) - (order.get(parseEntryKey(b[0]).coll) ?? 99))[0];
 }
 
-/**
- * Suma o quita una copia sin abrir la carta.
- * Suma: si ya tienes copias, en esa misma colección (la línea con más copias);
- * si no, en inglés normal en la primera colección (o en `coll` si se indica).
- * Quita: de la línea con más copias.
- */
-export function quickAdd(cardKey: string, delta: 1 | -1, coll?: string) {
+/** Carta pendiente de elegir colección (la primera vez que se pulsa + sin tenerla). */
+export const useAskColl = create<{ card: Card | null }>(() => ({ card: null }));
+
+/** Suma una copia en una colección: en la línea con más copias de esa colección o, si no hay, en inglés normal. */
+function addIn(cardKey: string, coll: string) {
   const s = useStore.getState();
   const line = biggestLine(cardKey, coll);
-  if (delta < 0) { if (line) s.setQty(line[0], line[1] - 1); return; }
   if (line) { s.setQty(line[0], line[1] + 1); return; }
-  const k = entryKey(cardKey, "EN", false, coll ?? s.collections[0]?.id);
+  const k = entryKey(cardKey, "EN", false, coll);
   s.setQty(k, (s.entries[k] ?? 0) + 1);
+}
+
+/**
+ * Suma o quita una copia sin abrir la carta.
+ * Suma: en la colección que tenga guardada esa carta. La primera vez que añades una carta que no tienes,
+ * pregunta en qué colección va y desde entonces siempre usa esa. Si ya tenías copias, usa donde están.
+ * Con `coll` (una colección abierta en Colecciones) suma siempre ahí.
+ * Quita: de la línea con más copias.
+ */
+export function quickAdd(card: Card, delta: 1 | -1, coll?: string) {
+  const s = useStore.getState();
+  if (delta < 0) { const line = biggestLine(card.key, coll); if (line) s.setQty(line[0], line[1] - 1); return; }
+  if (coll) { addIn(card.key, coll); return; }
+  const valid = (id?: string) => !!id && s.collections.some((c) => c.id === id);
+  let target = s.cardColl[card.key];
+  if (!valid(target)) {
+    const line = biggestLine(card.key);
+    target = line ? parseEntryKey(line[0]).coll : s.collections.length === 1 ? s.collections[0].id : "";
+    if (!target) { useAskColl.setState({ card }); return; }
+    s.setCardColl(card.key, target);
+  }
+  addIn(card.key, target);
+}
+
+/** Pregunta en qué colección guardar una carta nueva con el botón +. Va una vez en App. */
+export function AskCollection() {
+  const card = useAskColl((s) => s.card);
+  const close = useCallback(() => useAskColl.setState({ card: null }), []);
+  const pick = useCallback((id: string) => {
+    const c = useAskColl.getState().card;
+    if (c) { useStore.getState().setCardColl(c.key, id); addIn(c.key, id); }
+    close();
+  }, [close]);
+  if (!card) return null;
+  return <DestinationDialog copies={1} title={`¿Dónde guardas ${card.name}?`} hint="A partir de ahora, el + guardará esta carta siempre aquí." onPick={pick} onClose={close} />;
 }
 
 export const CardTile = memo(function CardTile({ card, qty, onOpen, quick = true, coll }: {
@@ -62,8 +98,8 @@ export const CardTile = memo(function CardTile({ card, qty, onOpen, quick = true
     <div className={`tile${card.landscape ? " land" : ""}`}>
     {quick && (
       <span className="quick-qty" style={{ ["--c" as string]: domainColor(card) }}>
-        <button onClick={() => quickAdd(card.key, -1, coll)} disabled={!qty} aria-label={`Quitar una copia de ${card.name}`} title="Quitar una">−</button>
-        <button onClick={() => quickAdd(card.key, 1, coll)} aria-label={`Añadir una copia de ${card.name}`} title="Añadir una">+</button>
+        <button onClick={() => quickAdd(card, -1, coll)} disabled={!qty} aria-label={`Quitar una copia de ${card.name}`} title="Quitar una">−</button>
+        <button onClick={() => quickAdd(card, 1, coll)} aria-label={`Añadir una copia de ${card.name}`} title="Añadir una">+</button>
       </span>
     )}
     <button className={`card${qty ? "" : " missing"}${card.landscape ? " land" : ""}`} style={{ ["--c" as string]: domainColor(card) }} onClick={() => onOpen(card)} title={`${card.key} · ${card.name}`}>

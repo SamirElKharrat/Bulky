@@ -34,7 +34,6 @@ export function NewsView() {
       <div className="page-head">
         <div>
           <h1>Noticias</h1>
-          <p>Lo último de la web oficial de Riftbound.</p>
         </div>
         <div className="row">
           {unread > 0 && <button className="btn btn-sm btn-quiet" onClick={() => markRead(items.map((i) => i.id))}>Marcar todo como leído</button>}

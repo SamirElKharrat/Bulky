@@ -80,7 +80,6 @@ export function DecksView({ cat, openCard }: { cat: Catalog; openCard: (c: Card)
       <div className="page-head">
         <div>
           <h1>Mazos</h1>
-          <p>Monta mazos como en Piltover Archive o RiftAtlas y mira al momento qué cartas tienes. Importa y exporta en sus formatos, en el de TCG Arena o con código de mazo.</p>
         </div>
         <div className="row">
           <button className="btn" onClick={() => setImporting(!importing)}>{importing ? "Cerrar importación" : "Importar mazo"}</button>

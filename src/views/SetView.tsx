@@ -10,10 +10,13 @@ import { MultiSelect } from "../ui/MultiSelect";
 
 type Show = "all" | "owned" | "missing";
 const COSTS = ["0", "1", "2", "3", "4", "5", "6+"];
-const RARITIES = ["common", "uncommon", "rare", "epic", "showcase"];
+const RARITIES = ["common", "uncommon", "rare", "epic", "showcase", "promo"];
 /** Unidad campeón (las leyendas no cuentan). */
 const isChampionUnit = (c: Card) => c.champion && c.type !== "legend";
 const CHAMPION_UNITS = "__champion";
+const TOKENS = "__token";
+/** Tipo para el filtro: las fichas van aparte. */
+const typeOf = (c: Card) => (c.token ? TOKENS : c.type);
 
 export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId: string; openSet: (id: string) => void; openCard: (c: Card) => void }) {
   const entries = useStore((s) => s.entries);
@@ -36,26 +39,28 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
     set(n);
   };
 
-  const types = useMemo(() => [...new Set(all.map((c) => c.type))].filter(Boolean), [all]);
+  const types = useMemo(() => [...new Set(all.map(typeOf))].filter(Boolean).sort((a, b) => (a === TOKENS ? 1 : 0) - (b === TOKENS ? 1 : 0)), [all]);
   const rarityList = useMemo(() => RARITIES.filter((r) => all.some((c) => c.rarity === r)), [all]);
   const hasChampions = useMemo(() => all.some(isChampionUnit), [all]);
   const list = useMemo(() => {
     const nq = norm(q);
+    // Al cambiar de expansión, las rarezas que esta no tiene no cuentan
+    const rar = [...rarities].filter((r) => rarityList.includes(r));
     return all.filter((c) => {
       if (runes.size && !c.domains.some((d) => runes.has(d))) return false;
       if (costs.size) {
         const k = c.energy == null ? null : c.energy >= 6 ? "6+" : String(c.energy);
         if (!k || !costs.has(k)) return false;
       }
-      if (types_.size && !(types_.has(c.type) || (types_.has(CHAMPION_UNITS) && isChampionUnit(c)))) return false;
-      if (rarities.size && !rarities.has(c.rarity ?? "")) return false;
+      if (types_.size && !(types_.has(typeOf(c)) || (types_.has(CHAMPION_UNITS) && isChampionUnit(c) && !c.token))) return false;
+      if (rar.length && !rar.includes(c.rarity ?? "")) return false;
       const n = owned.get(c.key) ?? 0;
       if (show === "owned" && !n) return false;
       if (show === "missing" && n) return false;
       if (nq && !c.search.includes(nq)) return false;
       return true;
     });
-  }, [all, q, runes, costs, types_, rarities, show, owned]);
+  }, [all, q, runes, costs, types_, rarities, rarityList, show, owned]);
 
   const ownedCount = list.filter((c) => owned.get(c.key)).length;
   const art = custom ?? meta.art;
@@ -103,7 +108,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
               <div className="field"><label className="lbl" htmlFor="f-type">Tipo</label>
                 <MultiSelect id="f-type" value={types_} onChange={setTypes}
                   options={types.flatMap((t) => [
-                    { value: t, label: TYPE_ES[t] ?? t },
+                    { value: t, label: t === TOKENS ? "Token" : TYPE_ES[t] ?? t },
                     ...(t === "unit" && hasChampions ? [{ value: CHAMPION_UNITS, label: CHAMPION_UNIT }] : []),
                   ])} />
               </div>
@@ -114,7 +119,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
               <div className="rarities">
                 {rarityList.map((r) => (
                   <button key={r} aria-pressed={rarities.has(r)} onClick={() => toggle(rarities, r, setRarities)}>
-                    <img className="rar" src={`/assets/icons/rarity-${r}.png`} alt="" />{RARITY_ES[r]}
+                    {r !== "promo" && <img className="rar" src={`/assets/icons/rarity-${r}.png`} alt="" />}{RARITY_ES[r]}
                   </button>
                 ))}
               </div>

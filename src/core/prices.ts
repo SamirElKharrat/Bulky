@@ -47,6 +47,7 @@ export function matchPrices(cat: Catalog, raw: Raw) {
   }
   const ourGroups = new Map<string, Card[]>();
   for (const c of cat.cards) {
+    if (c.variant === "promo") continue; // las promos van en otras expansiones de Cardmarket
     const k = `${c.set}|${norm(c.name)}`;
     if (!ourGroups.has(k)) ourGroups.set(k, []);
     ourGroups.get(k)!.push(c);

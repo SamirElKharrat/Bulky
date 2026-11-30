@@ -12,6 +12,7 @@ import { NewsView } from "./views/NewsView";
 import { SearchView } from "./views/SearchView";
 import { useNews } from "./core/news";
 import { CardDialog } from "./ui/CardDialog";
+import { AskCollection } from "./ui/CardTile";
 import { SettingsPanel, TEXT_SIZES } from "./ui/SettingsPanel";
 import { usePrices } from "./core/prices";
 import { saveAddList, useAddList } from "./core/addList";
@@ -153,6 +154,7 @@ export default function App() {
         )}
       </main>
       {card && <CardDialog card={card} onClose={() => setCard(null)} />}
+      <AskCollection />
       {leaving && !leaveSave && (
         <div className="overlay" onClick={() => setLeaving(null)} role="presentation">
           <div className="confirm" role="alertdialog" aria-modal="true" aria-labelledby="leave-t" onClick={(e) => e.stopPropagation()}>

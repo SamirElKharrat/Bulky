@@ -41,6 +41,9 @@ interface State {
   collections: Collection[];
   /** Última colección elegida al añadir cartas. */
   lastCollection: string;
+  /** clave de carta -> colección donde la guarda el botón + de las cartas */
+  cardColl: Record<string, string>;
+  setCardColl: (cardKey: string, coll: string) => void;
   theme: Theme;
   textSize: "normal" | "large" | "xlarge";
   /** Color principal de la app (botones, selección, carpetas). */
@@ -96,6 +99,8 @@ export const useStore = create<State>()(
       decks: [],
       collections: [{ id: DEFAULT_COLLECTION, name: "Mi bulk", color: "#4558C9", createdAt: 0 }],
       lastCollection: DEFAULT_COLLECTION,
+      cardColl: {},
+      setCardColl: (cardKey, coll) => setState((s) => ({ cardColl: { ...s.cardColl, [cardKey]: coll } })),
       theme: "system",
       textSize: "normal",
       accent: "#4558C9",
@@ -243,7 +248,8 @@ export const useStore = create<State>()(
             entries[nk] = (entries[nk] ?? 0) + v;
           }
           const collections = s.collections.filter((c) => c.id !== id);
-          return { entries, collections, lastCollection: s.lastCollection === id ? moveTo : s.lastCollection, lastBatch: null };
+          const cardColl = Object.fromEntries(Object.entries(s.cardColl).map(([k, c]) => [k, c === id ? moveTo : c]));
+          return { entries, collections, cardColl, lastCollection: s.lastCollection === id ? moveTo : s.lastCollection, lastBatch: null };
         }),
       moveEntries: (moves, to) =>
         setState((s) => {

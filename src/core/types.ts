@@ -4,7 +4,7 @@ export const LANGS: Lang[] = ["EN", "KO", "CN", "FR"];
 export type Domain = "fury" | "calm" | "mind" | "body" | "chaos" | "order";
 export const DOMAINS: Domain[] = ["fury", "calm", "mind", "body", "chaos", "order"];
 
-export type Variant = "normal" | "alt" | "overnumbered" | "signature" | "showcase" | "rune" | "special";
+export type Variant = "normal" | "alt" | "overnumbered" | "signature" | "showcase" | "rune" | "special" | "promo";
 
 /** Una carta del catálogo (una impresión concreta: normal, alt art, firmada…). */
 export interface Card {

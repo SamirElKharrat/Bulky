@@ -15,7 +15,7 @@ import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
 const ALL = "__all";
 const TYPE_OPTS = [
   { value: "unit", label: "Unit" }, { value: "champion", label: "Champion Unit" }, { value: "spell", label: "Spell" },
-  { value: "gear", label: "Gear" }, { value: "legend", label: "Legend" }, { value: "battlefield", label: "Battlefield" }, { value: "rune", label: "Rune" },
+  { value: "gear", label: "Gear" }, { value: "legend", label: "Legend" }, { value: "battlefield", label: "Battlefield" }, { value: "rune", label: "Rune" }, { value: "token", label: "Token" },
 ];
 
 export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: Card) => void }) {
@@ -74,7 +74,7 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
       if (fLang.size && !fLang.has(r.lang)) return false;
       if (fFoil === "foil" && !r.foil) return false;
       if (fFoil === "normal" && r.foil) return false;
-      if (fType.size && !(c && (fType.has(c.type) || (fType.has("champion") && c.champion && c.type !== "legend")))) return false;
+      if (fType.size && !(c && (fType.has(c.token ? "token" : c.type) || (fType.has("champion") && c.champion && c.type !== "legend" && !c.token)))) return false;
       if (fRarity.size && !fRarity.has(c?.rarity ?? "")) return false;
       if (fDoms.size && !c?.domains.some((d) => fDoms.has(d))) return false;
       return true;
@@ -168,7 +168,7 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>Colecciones</h1><p>Separa tu bulk como lo tienes en la vida real: cajas, carpetas, cartas para cambio. "Todas" suma todo lo que tienes.</p></div>
+        <div><h1>Colecciones</h1></div>
         <button className="btn btn-primary" onClick={() => setDialog({})}>Nueva colección</button>
       </div>
 
@@ -206,7 +206,7 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
           <MultiSelect id="f-type" value={fType} onChange={setFType} options={TYPE_OPTS} /></div>
         <div className="field"><label className="lbl" htmlFor="f-rar">Rareza</label>
           <MultiSelect id="f-rar" all="Todas" value={fRarity} onChange={setFRarity}
-            options={Object.entries(RARITY_ES).filter(([k]) => k !== "promo").map(([k, v]) => ({ value: k, label: v }))} /></div>
+            options={Object.entries(RARITY_ES).map(([k, v]) => ({ value: k, label: v }))} /></div>
         <div className="field"><span className="lbl">Runa</span>
           <div className="runes">
             {DOMAINS.map((d) => (

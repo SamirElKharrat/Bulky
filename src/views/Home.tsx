@@ -43,7 +43,6 @@ export function Home({ cat, openSet }: { cat: Catalog; openSet: (id: string) => 
       <div className="page-head">
         <div>
           <h1>Expansiones</h1>
-          <p>Abre una carpeta para ver sus cartas. Pasa el ratón por una tapa y pulsa "Cambiar foto" para poner tu propia imagen.</p>
         </div>
       </div>
       <div className="covers">{cat.sets.map(cover)}</div>

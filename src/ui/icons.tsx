@@ -5,7 +5,7 @@ export const DOMAIN_ES: Record<Domain, string> = { fury: "Furia", calm: "Calma",
 export const TYPE_ES: Record<string, string> = { unit: "Unit", spell: "Spell", gear: "Gear", legend: "Legend", battlefield: "Battlefield", rune: "Rune", token: "Token" };
 export const CHAMPION_UNIT = "Champion Unit";
 export const RARITY_ES: Record<string, string> = { common: "Común", uncommon: "Infrecuente", rare: "Rara", epic: "Épica", showcase: "Showcase", promo: "Promo" };
-export const VARIANT_ES: Record<string, string> = { normal: "Normal", alt: "Alt art", overnumbered: "Overnumbered", signature: "Firmada", showcase: "Showcase", rune: "Runa", special: "Especial" };
+export const VARIANT_ES: Record<string, string> = { normal: "Normal", alt: "Alt art", overnumbered: "Overnumbered", signature: "Firmada", showcase: "Showcase", rune: "Runa", special: "Especial", promo: "Promo" };
 
 export function Rune({ d, size = "" }: { d: Domain; size?: "" | "sm" | "lg" }) {
   return <img className={`rune ${size}`} src={`/assets/icons/glyph-rune_${d}.svg`} alt={DOMAIN_ES[d]} title={DOMAIN_ES[d]} />;

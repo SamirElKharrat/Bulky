@@ -92,7 +92,6 @@ export function AddView({ cat }: { cat: Catalog }) {
       <div className="page-head">
         <div>
           <h1>Añadir cartas</h1>
-          <p>Escribe el código de la carta, comprueba que es la correcta y pulsa Intro. Cuando acabes el montón, añade toda la lista de una vez.</p>
         </div>
         <div className="toggle" role="group" aria-label="Modo">
           <button aria-pressed={mode === "one"} onClick={() => setMode("one")}>Una a una</button>

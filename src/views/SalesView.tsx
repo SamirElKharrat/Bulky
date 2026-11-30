@@ -33,7 +33,7 @@ export function SalesView({ cat, openCard }: { cat: Catalog; openCard: (c: Card)
   return (
     <div className="page">
       <div className="page-head">
-        <div><h1>Ventas</h1><p>Crea listas con las cartas que quieres vender, ponles precio y comparte un enlace. Mientras están en una lista, esas copias no cuentan en tus colecciones.</p></div>
+        <div><h1>Ventas</h1></div>
         <button className="btn btn-primary" onClick={create}>Nueva lista</button>
       </div>
       {!lists.length && <div className="empty">Aún no tienes listas. Crea una, o selecciona cartas en Colecciones y pulsa "Añadir a una lista de venta".</div>}
