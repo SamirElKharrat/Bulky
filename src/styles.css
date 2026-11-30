@@ -146,7 +146,16 @@ input[type="text"], input[type="search"], select { padding: 7px 10px; border-rad
 .card .info { padding: 6px 8px 8px; display: flex; flex-direction: column; gap: 3px; }
 .card .nm { font-weight: 600; font-size: .84rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card .meta { display: flex; justify-content: space-between; align-items: center; gap: 4px; font: .66rem var(--f-mono); color: var(--muted); }
-.card.land { grid-column: span 2; }
+.tile.land, .coll-cell:has(.tile.land) { grid-column: span 2; }
+.tile { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.tile .card { flex: 1; }
+/* Botones − + sobre la carta, al pasar el ratón */
+.quick-qty { position: absolute; z-index: 2; top: 6px; left: 6px; display: inline-flex; border-radius: 99px; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--line-2), 0 2px 8px rgba(0,0,0,.35); opacity: 0; transition: opacity .12s; }
+.tile:hover .quick-qty, .quick-qty:focus-within { opacity: 1; }
+.quick-qty button { width: 34px; height: 28px; border: 0; background: none; color: var(--ink); font: 700 1rem/1 var(--f-mono); cursor: pointer; }
+.quick-qty button + button { border-left: 1px solid var(--line-2); }
+.quick-qty button:hover:not(:disabled) { background: color-mix(in srgb, var(--c, var(--acc)) 30%, transparent); }
+.quick-qty button:disabled { opacity: .35; cursor: default; }
 .card.land .img { aspect-ratio: 1039/744; }
 .hover-name { cursor: zoom-in; text-decoration: underline dotted var(--line-2); text-underline-offset: 3px; }
 .hover-card { position: fixed; z-index: 30; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.45); pointer-events: none; object-fit: cover; background: var(--surface-2); }
@@ -391,6 +400,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 .binder.plain { background: linear-gradient(135deg, color-mix(in srgb, var(--c) 92%, #000), color-mix(in srgb, var(--c) 58%, #000)); }
 .binder.on { outline: 2px solid var(--c); outline-offset: 2px; }
 .binder:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.binder.dragging { opacity: .45; }
+.binder.drop { outline: 2px dashed var(--acc); outline-offset: 3px; }
 .binder.static { cursor: default; max-width: 240px; }
 .binder .b { padding: 12px; width: 100%; display: flex; flex-direction: column; gap: 3px; }
 .binder .n { font-weight: 800; font-stretch: 75%; font-size: 1.3rem; line-height: 1.05; }
@@ -901,3 +912,21 @@ tr.sel td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 .rarities button { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line-2); background: var(--surface); border-radius: 99px; padding: 3px 10px 3px 6px; font-size: .78rem; cursor: pointer; color: var(--ink); }
 .rarities button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
 .rarities .rar { width: 14px; height: 14px; }
+
+/* Desplegable de selección múltiple */
+.msel { position: relative; }
+.coll-filters { align-items: flex-start !important; }
+.coll-filters .msel { width: 160px; }
+.coll-filters .msel-btn { padding: 5px 8px; }
+.msel-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; font: inherit; }
+.msel-btn > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msel-btn.on { border-color: var(--acc); }
+.msel-pop { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 300px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: 0 6px 20px rgba(0,0,0,.18); padding: 4px; display: flex; flex-direction: column; }
+.msel-opt { display: flex; gap: 8px; align-items: center; padding: 5px 8px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+.msel-opt:hover { background: var(--surface-2); }
+.msel-pop .btn { align-self: flex-start; margin: 4px 4px 2px; }
+.msel-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.msel-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 2px 1px 8px; border-radius: 99px; font-size: .76rem; font-weight: 600; color: var(--ink);
+  background: color-mix(in srgb, var(--acc) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent); white-space: nowrap; }
+.msel-chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: .95rem; line-height: 1; padding: 0 5px; border-radius: 99px; }
+.msel-chip button:hover { color: var(--ink); background: color-mix(in srgb, var(--acc) 25%, transparent); }

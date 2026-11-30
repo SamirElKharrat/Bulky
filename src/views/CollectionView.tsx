@@ -9,14 +9,21 @@ import { collectionRows, download, toCsv, toText } from "../core/exporters";
 import { CardTile, HoverName } from "../ui/CardTile";
 import { CollectionDialog, binderStyle } from "../ui/CollectionDialog";
 import { BackupControls } from "../ui/BackupControls";
+import { MultiSelect } from "../ui/MultiSelect";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
 
 const ALL = "__all";
+const TYPE_OPTS = [
+  { value: "unit", label: "Unit" }, { value: "champion", label: "Champion Unit" }, { value: "spell", label: "Spell" },
+  { value: "gear", label: "Gear" }, { value: "legend", label: "Legend" }, { value: "battlefield", label: "Battlefield" }, { value: "rune", label: "Rune" },
+];
 
 export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: Card) => void }) {
   const entries = useStore((s) => s.entries);
   const collections = useStore((s) => s.collections);
   const moveEntries = useStore((s) => s.moveEntries);
+  const reorderCollection = useStore((s) => s.reorderCollection);
+  const [dragOver, setDragOver] = useState<number | null>(null);
   const saleLists = useStore((s) => s.saleLists);
   const saveSaleList = useStore((s) => s.saveSaleList);
   const addToSale = useStore((s) => s.addToSale);
@@ -45,29 +52,30 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   const allRows = useMemo(() => collectionRows(cat, entries), [cat, entries]);
   const rows = useMemo(() => (active === ALL ? allRows : allRows.filter((r) => r.coll === active)), [allRows, active]);
   // Filtros
-  const [fSet, setFSet] = useState("");
-  const [fType, setFType] = useState("");
-  const [fRarity, setFRarity] = useState("");
-  const [fLang, setFLang] = useState("");
+  const [fSet, setFSet] = useState<Set<string>>(new Set());
+  const [fType, setFType] = useState<Set<string>>(new Set());
+  const [fRarity, setFRarity] = useState<Set<string>>(new Set());
+  const [fLang, setFLang] = useState<Set<string>>(new Set());
   const [fFoil, setFFoil] = useState<"" | "foil" | "normal">("");
+  const flip = (s: Set<string>, v: string) => { const n = new Set(s); n.has(v) ? n.delete(v) : n.add(v); return n; };
   const [fDoms, setFDoms] = useState<Set<Domain>>(new Set());
   const [sort, setSort] = useState<"code" | "name" | "qty" | "value">("code");
   const priceMap = usePrices((st) => st.map);
   const profile = usePriceProfile();
   const unit = (r: { key: string; foil: boolean }) => priceOf(priceMap.get(r.key), profile, r.foil);
-  const nFilters = [fSet, fType, fRarity, fLang, fFoil].filter(Boolean).length + (fDoms.size ? 1 : 0);
-  const clearFilters = () => { setFSet(""); setFType(""); setFRarity(""); setFLang(""); setFFoil(""); setFDoms(new Set()); };
+  const nFilters = [fSet, fType, fRarity, fLang, fDoms].filter((s) => s.size).length + (fFoil ? 1 : 0);
+  const clearFilters = () => { setFSet(new Set()); setFType(new Set()); setFRarity(new Set()); setFLang(new Set()); setFFoil(""); setFDoms(new Set()); };
   const shown = useMemo(() => {
     const nq = norm(q);
     const out = rows.filter((r) => {
       const c = cat.byKey.get(r.key);
       if (nq && !norm(`${r.key} ${r.name}`).includes(nq)) return false;
-      if (fSet && r.set !== fSet) return false;
-      if (fLang && r.lang !== fLang) return false;
+      if (fSet.size && !fSet.has(r.set)) return false;
+      if (fLang.size && !fLang.has(r.lang)) return false;
       if (fFoil === "foil" && !r.foil) return false;
       if (fFoil === "normal" && r.foil) return false;
-      if (fType && (fType === "champion" ? !(c?.champion && c.type !== "legend") : c?.type !== fType)) return false;
-      if (fRarity && c?.rarity !== fRarity) return false;
+      if (fType.size && !(c && (fType.has(c.type) || (fType.has("champion") && c.champion && c.type !== "legend")))) return false;
+      if (fRarity.size && !fRarity.has(c?.rarity ?? "")) return false;
       if (fDoms.size && !c?.domains.some((d) => fDoms.has(d))) return false;
       return true;
     });
@@ -168,8 +176,10 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
         <button className={`binder all${active === ALL ? " on" : ""}`} onClick={() => setActive(ALL)}>
           <div className="b"><span className="n">Todas</span><span className="s"><span>{allRows.reduce((a, r) => a + r.qty, 0)} copias</span><span>{new Set(allRows.map((r) => r.key)).size} cartas</span></span></div>
         </button>
-        {collections.map((c) => (
+        {collections.map((c, i) => (
           <Binder key={c.id} c={c} on={active === c.id} stats={perColl.get(c.id)} onOpen={() => setActive(c.id)}
+            index={i} count={collections.length} onMove={(to) => reorderCollection(c.id, to)}
+            dragOver={dragOver === i} onDragOverIdx={setDragOver}
             onEdit={() => setDialog({ edit: c })} canDelete={collections.length > 1}
             onDelete={(to) => { deleteCollection(c.id, to); setMsg({ text: `Colección "${c.name}" eliminada; sus cartas están ahora en ${collections.find((x) => x.id === to)?.name}.` }); }}
             others={collections.filter((x) => x.id !== c.id)} />
@@ -191,16 +201,12 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
       <div className="coll-filters">
         <div className="cf-count"><span className="lbl">Copias</span><b>{copies}</b><span className="lbl">Cartas</span><b>{distinct}</b><span className="lbl">Valor</span><b className="cf-value">{eur(value)}</b></div>
         <div className="field"><label className="lbl" htmlFor="f-set">Expansión</label>
-          <select id="f-set" value={fSet} onChange={(e) => setFSet(e.target.value)}><option value="">Todas</option>{setsInRows.map((s) => <option key={s.id} value={s.id}>{s.id} · {s.name}</option>)}</select></div>
+          <MultiSelect id="f-set" all="Todas" value={fSet} onChange={setFSet} options={setsInRows.map((s) => ({ value: s.id, label: `${s.id} · ${s.name}` }))} /></div>
         <div className="field"><label className="lbl" htmlFor="f-type">Tipo</label>
-          <select id="f-type" value={fType} onChange={(e) => setFType(e.target.value)}>
-            <option value="">Todos</option><option value="unit">Unit</option><option value="champion">Champion Unit</option><option value="spell">Spell</option>
-            <option value="gear">Gear</option><option value="legend">Legend</option><option value="battlefield">Battlefield</option><option value="rune">Rune</option>
-          </select></div>
+          <MultiSelect id="f-type" value={fType} onChange={setFType} options={TYPE_OPTS} /></div>
         <div className="field"><label className="lbl" htmlFor="f-rar">Rareza</label>
-          <select id="f-rar" value={fRarity} onChange={(e) => setFRarity(e.target.value)}>
-            <option value="">Todas</option>{Object.entries(RARITY_ES).filter(([k]) => k !== "promo").map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select></div>
+          <MultiSelect id="f-rar" all="Todas" value={fRarity} onChange={setFRarity}
+            options={Object.entries(RARITY_ES).filter(([k]) => k !== "promo").map(([k, v]) => ({ value: k, label: v }))} /></div>
         <div className="field"><span className="lbl">Runa</span>
           <div className="runes">
             {DOMAINS.map((d) => (
@@ -212,8 +218,8 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
           </div></div>
         <div className="field"><span className="lbl">Idioma</span>
           <div className="chips">
-            <button aria-pressed={!fLang} onClick={() => setFLang("")}>Todos</button>
-            {langsInRows.map((l) => <button key={l} aria-pressed={fLang === l} onClick={() => setFLang(fLang === l ? "" : l)}>{l}</button>)}
+            <button aria-pressed={!fLang.size} onClick={() => setFLang(new Set())}>Todos</button>
+            {langsInRows.map((l) => <button key={l} aria-pressed={fLang.has(l)} onClick={() => setFLang(flip(fLang, l))}>{l}</button>)}
           </div></div>
         <div className="field"><span className="lbl">Acabado</span>
           <div className="chips">
@@ -244,7 +250,7 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
         <div className="grid">
           {grid.map(({ card, qty, langs }) => (
             <div key={card.key} className={`coll-cell${selecting && sel.has(card.key) ? " sel" : ""}`}>
-              <CardTile card={card} qty={qty} onOpen={selecting ? () => toggle(card.key) : openCard} />
+              <CardTile card={card} qty={qty} onOpen={selecting ? () => toggle(card.key) : openCard} quick={!selecting} coll={active === ALL ? undefined : active} />
               {selecting && <span className="sel-chk" aria-hidden="true">{sel.has(card.key) ? "✓" : ""}</span>}
               <span className="coll-langs">{langs.map(([l, n]) => <span key={l} className="lang">{l} {n}</span>)}</span>
             </div>
@@ -326,10 +332,15 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   );
 }
 
-function Binder({ c, on, stats, onOpen, onEdit, onDelete, canDelete, others }: {
+const DRAG_TYPE = "application/x-bulky-collection";
+
+function Binder({ c, on, stats, onOpen, onEdit, onDelete, canDelete, others, index, count, onMove, dragOver, onDragOverIdx }: {
   c: Collection; on: boolean; stats?: { copies: number; cards: Set<string> }; onOpen: () => void; onEdit: () => void;
   onDelete: (moveTo: string) => void; canDelete: boolean; others: Collection[];
+  index: number; count: number; onMove: (toIndex: number) => void; dragOver: boolean; onDragOverIdx: (i: number | null) => void;
 }) {
+  const reorder = useStore((s) => s.reorderCollection);
+  const [dragging, setDragging] = useState(false);
   const [menu, setMenu] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [to, setTo] = useState(others[0]?.id ?? "");
@@ -340,12 +351,21 @@ function Binder({ c, on, stats, onOpen, onEdit, onDelete, canDelete, others }: {
     return () => window.removeEventListener("click", close);
   }, [menu]);
   return (
-    <div className={`binder${on ? " on" : ""}${c.image ? "" : " plain"}`} style={binderStyle(c)} role="button" tabIndex={0} onClick={onOpen} onKeyDown={(e) => e.key === "Enter" && onOpen()}>
+    <div className={`binder${on ? " on" : ""}${c.image ? "" : " plain"}${dragging ? " dragging" : ""}${dragOver ? " drop" : ""}`} style={binderStyle(c)} role="button" tabIndex={0}
+      onClick={onOpen} onKeyDown={(e) => e.key === "Enter" && onOpen()}
+      title="Arrastra para cambiarla de sitio"
+      draggable
+      onDragStart={(e) => { e.dataTransfer.setData(DRAG_TYPE, c.id); e.dataTransfer.effectAllowed = "move"; setDragging(true); }}
+      onDragEnd={() => { setDragging(false); onDragOverIdx(null); }}
+      onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; onDragOverIdx(index); } }}
+      onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData(DRAG_TYPE); if (id && id !== c.id) reorder(id, index); onDragOverIdx(null); }}>
       <span className="menu-wrap bmenu" onClick={(e) => e.stopPropagation()}>
         <button className="dots light" aria-label={`Opciones de ${c.name}`} onClick={() => { setMenu(!menu); setConfirm(false); }}>⋮</button>
         {menu && (
           <div className="menu" role="menu">
             <button role="menuitem" onClick={() => { setMenu(false); onEdit(); }}><span>Editar</span><small>Nombre, color e imagen</small></button>
+            {index > 0 && <button role="menuitem" onClick={() => { setMenu(false); onMove(index - 1); }}><span>Mover a la izquierda</span></button>}
+            {index < count - 1 && <button role="menuitem" onClick={() => { setMenu(false); onMove(index + 1); }}><span>Mover a la derecha</span></button>}
             {canDelete && (confirm ? (
               <div className="menu-confirm">
                 <span className="lbl">Sus cartas pasan a</span>

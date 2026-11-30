@@ -6,6 +6,7 @@ import { DOMAINS } from "../core/types";
 import { ownedByCard, useStore } from "../core/store";
 import { CardRowCells, CardTile, domainColor } from "../ui/CardTile";
 import { CHAMPION_UNIT, DOMAIN_ES, RARITY_ES, TYPE_ES } from "../ui/icons";
+import { MultiSelect } from "../ui/MultiSelect";
 
 type Show = "all" | "owned" | "missing";
 const COSTS = ["0", "1", "2", "3", "4", "5", "6+"];
@@ -24,7 +25,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
   const [q, setQ] = useState("");
   const [runes, setRunes] = useState<Set<Domain>>(new Set());
   const [costs, setCosts] = useState<Set<string>>(new Set());
-  const [type, setType] = useState("");
+  const [types_, setTypes] = useState<Set<string>>(new Set());
   const [rarities, setRarities] = useState<Set<string>>(new Set());
   const [show, setShow] = useState<Show>("all");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -46,7 +47,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
         const k = c.energy == null ? null : c.energy >= 6 ? "6+" : String(c.energy);
         if (!k || !costs.has(k)) return false;
       }
-      if (type && (type === CHAMPION_UNITS ? !isChampionUnit(c) : c.type !== type)) return false;
+      if (types_.size && !(types_.has(c.type) || (types_.has(CHAMPION_UNITS) && isChampionUnit(c)))) return false;
       if (rarities.size && !rarities.has(c.rarity ?? "")) return false;
       const n = owned.get(c.key) ?? 0;
       if (show === "owned" && !n) return false;
@@ -54,7 +55,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
       if (nq && !c.search.includes(nq)) return false;
       return true;
     });
-  }, [all, q, runes, costs, type, rarities, show, owned]);
+  }, [all, q, runes, costs, types_, rarities, show, owned]);
 
   const ownedCount = list.filter((c) => owned.get(c.key)).length;
   const art = custom ?? meta.art;
@@ -100,13 +101,11 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
                 <div className="costs">{COSTS.map((c) => <button key={c} aria-pressed={costs.has(c)} onClick={() => toggle(costs, c, setCosts)}>{c}</button>)}</div>
               </div>
               <div className="field"><label className="lbl" htmlFor="f-type">Tipo</label>
-                <select id="f-type" value={type} onChange={(e) => setType(e.target.value)}>
-                  <option value="">Todos</option>
-                  {types.flatMap((t) => [
-                    <option key={t} value={t}>{TYPE_ES[t] ?? t}</option>,
-                    ...(t === "unit" && hasChampions ? [<option key={CHAMPION_UNITS} value={CHAMPION_UNITS}>{CHAMPION_UNIT}</option>] : []),
-                  ])}
-                </select>
+                <MultiSelect id="f-type" value={types_} onChange={setTypes}
+                  options={types.flatMap((t) => [
+                    { value: t, label: TYPE_ES[t] ?? t },
+                    ...(t === "unit" && hasChampions ? [{ value: CHAMPION_UNITS, label: CHAMPION_UNIT }] : []),
+                  ])} />
               </div>
             </>
           )}
@@ -121,8 +120,8 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
               </div>
             </div>
           )}
-          {(runes.size || costs.size || type || rarities.size || q) ? (
-            <button className="btn btn-sm btn-quiet" style={{ alignSelf: "flex-start" }} onClick={() => { setQ(""); setRunes(new Set()); setCosts(new Set()); setType(""); setRarities(new Set()); }}>Quitar filtros</button>
+          {(runes.size || costs.size || types_.size || rarities.size || q) ? (
+            <button className="btn btn-sm btn-quiet" style={{ alignSelf: "flex-start" }} onClick={() => { setQ(""); setRunes(new Set()); setCosts(new Set()); setTypes(new Set()); setRarities(new Set()); }}>Quitar filtros</button>
           ) : null}
           <div className="field"><label className="lbl" htmlFor="f-show">Mostrar</label>
             <select id="f-show" value={show} onChange={(e) => setShow(e.target.value as Show)}>

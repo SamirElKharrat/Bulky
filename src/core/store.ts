@@ -72,6 +72,8 @@ interface State {
   /** Cambia las copias en venta; las que sobran vuelven a su colección y las que faltan se toman de ella. */
   setSaleQty: (listId: string, itemId: string, qty: number) => void;
   saveCollection: (c: Collection) => void;
+  /** Cambia una colección de posición. */
+  reorderCollection: (id: string, toIndex: number) => void;
   /** Borra una colección y pasa sus cartas a otra. */
   deleteCollection: (id: string, moveTo: string) => void;
   /** Mueve líneas completas (o parte de sus copias) a otra colección. */
@@ -222,6 +224,15 @@ export const useStore = create<State>()(
         setState((s) => {
           const i = s.collections.findIndex((x) => x.id === c.id);
           return { collections: i < 0 ? [...s.collections, c] : s.collections.map((x) => (x.id === c.id ? c : x)) };
+        }),
+      reorderCollection: (id, toIndex) =>
+        setState((s) => {
+          const from = s.collections.findIndex((x) => x.id === id);
+          if (from < 0) return {};
+          const list = [...s.collections];
+          const [c] = list.splice(from, 1);
+          list.splice(Math.max(0, Math.min(toIndex, list.length)), 0, c);
+          return { collections: list };
         }),
       deleteCollection: (id, moveTo) =>
         setState((s) => {

@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import type { Card } from "../core/types";
 import { cardImage } from "../core/catalog";
-import { useStore } from "../core/store";
+import { entryKey, parseEntryKey, useStore } from "../core/store";
 import { Energy, Rarity, Rune, Runes } from "./icons";
 import { eur, usePrice } from "../core/prices";
 
@@ -26,9 +26,46 @@ export function CardFace({ card, w = 300 }: { card: Card; w?: number }) {
   );
 }
 
-export const CardTile = memo(function CardTile({ card, qty, onOpen }: { card: Card; qty: number; onOpen: (c: Card) => void }) {
+/** Línea (colección + idioma + foil) con más copias de una carta, opcionalmente dentro de una colección. */
+function biggestLine(cardKey: string, coll?: string): [string, number] | undefined {
+  const s = useStore.getState();
+  const order = new Map(s.collections.map((c, i) => [c.id, i]));
+  return Object.entries(s.entries)
+    .filter(([k, q]) => { if (q <= 0) return false; const p = parseEntryKey(k); return p.cardKey === cardKey && (!coll || p.coll === coll); })
+    .sort((a, b) => b[1] - a[1] || (order.get(parseEntryKey(a[0]).coll) ?? 99) - (order.get(parseEntryKey(b[0]).coll) ?? 99))[0];
+}
+
+/**
+ * Suma o quita una copia sin abrir la carta.
+ * Suma: si ya tienes copias, en esa misma colección (la línea con más copias);
+ * si no, en inglés normal en la primera colección (o en `coll` si se indica).
+ * Quita: de la línea con más copias.
+ */
+export function quickAdd(cardKey: string, delta: 1 | -1, coll?: string) {
+  const s = useStore.getState();
+  const line = biggestLine(cardKey, coll);
+  if (delta < 0) { if (line) s.setQty(line[0], line[1] - 1); return; }
+  if (line) { s.setQty(line[0], line[1] + 1); return; }
+  const k = entryKey(cardKey, "EN", false, coll ?? s.collections[0]?.id);
+  s.setQty(k, (s.entries[k] ?? 0) + 1);
+}
+
+export const CardTile = memo(function CardTile({ card, qty, onOpen, quick = true, coll }: {
+  card: Card; qty: number; onOpen: (c: Card) => void;
+  /** Mostrar los botones − + al pasar el ratón. */
+  quick?: boolean;
+  /** Colección en la que suman/restan los botones. */
+  coll?: string;
+}) {
   const price = usePrice(card.key);
   return (
+    <div className={`tile${card.landscape ? " land" : ""}`}>
+    {quick && (
+      <span className="quick-qty" style={{ ["--c" as string]: domainColor(card) }}>
+        <button onClick={() => quickAdd(card.key, -1, coll)} disabled={!qty} aria-label={`Quitar una copia de ${card.name}`} title="Quitar una">−</button>
+        <button onClick={() => quickAdd(card.key, 1, coll)} aria-label={`Añadir una copia de ${card.name}`} title="Añadir una">+</button>
+      </span>
+    )}
     <button className={`card${qty ? "" : " missing"}${card.landscape ? " land" : ""}`} style={{ ["--c" as string]: domainColor(card) }} onClick={() => onOpen(card)} title={`${card.key} · ${card.name}`}>
       <div className="img">
         <CardFace card={card} w={card.landscape ? 420 : 300} />
@@ -43,6 +80,7 @@ export const CardTile = memo(function CardTile({ card, qty, onOpen }: { card: Ca
         {price != null && <span className="meta"><span /><span className="price">{eur(price)}</span></span>}
       </div>
     </button>
+    </div>
   );
 });
 
