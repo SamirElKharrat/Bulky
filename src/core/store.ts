@@ -37,6 +37,24 @@ export interface Batch { at: number; items: { key: string; qty: number }[] }
  */
 export interface Op { id: string; at: number; dev: string; d: Record<string, number> }
 
+/** Estado de la sincronización con Google Drive (de esta cuenta en este aparato). */
+export interface SyncState {
+  /** Correo de la cuenta de Google conectada (null = sin cuenta). */
+  email: string | null;
+  /** Nombre de este aparato, para los avisos del otro ("Hay cambios del PC de casa"). */
+  deviceName: string;
+  /** Versión de Drive que tiene este aparato (null = nunca sincronizado con esta cuenta). */
+  rev: number | null;
+  hash: string | null;
+  /** Hay cambios aquí que aún no están en Drive. */
+  dirty: boolean;
+  lastSyncAt: number | null;
+  /** Cuándo se cambió algo aquí por última vez (para la fecha de "Este aparato" en un conflicto). */
+  changedAt?: number | null;
+  lastError: string | null;
+}
+export const EMPTY_SYNC: SyncState = { email: null, deviceName: "", rev: null, hash: null, dirty: false, lastSyncAt: null, changedAt: null, lastError: null };
+
 /** Diferencia entre dos colecciones como apunte (vacío si no cambió nada). */
 export function diffEntries(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
   const d: Record<string, number> = {};
@@ -76,6 +94,8 @@ interface State {
   deviceId: string;
   /** Historial de cambios en las copias, del más antiguo al más nuevo. */
   ops: Op[];
+  sync: SyncState;
+  setSync: (p: Partial<SyncState>) => void;
   addMany: (items: { key: string; qty: number }[]) => void;
   undoLastBatch: () => void;
   setQty: (key: string, qty: number) => void;
@@ -133,6 +153,8 @@ export const useStore = create<State>()(
       lastBatch: null,
       deviceId: crypto.randomUUID(),
       ops: [],
+      sync: EMPTY_SYNC,
+      setSync: (p) => setState((s) => ({ sync: { ...s.sync, ...p } })),
       addMany: (items) =>
         setState((s) => {
           const entries = { ...s.entries };
@@ -331,7 +353,7 @@ export const useStore = create<State>()(
         }),
     }),
     {
-      name: "bulksort-v1", storage: createJSONStorage(() => idbStorage), version: 4,
+      name: "bulksort-v1", storage: createJSONStorage(() => idbStorage), version: 5,
       // v1 -> v2: todas las copias pasan a la colección "Mi bulk".
       migrate: (old, version) => {
         const st = (old ?? {}) as Partial<State>;
@@ -367,6 +389,8 @@ export const useStore = create<State>()(
           const d = diffEntries({}, st.entries ?? {});
           st.ops = Object.keys(d).length ? [newOp(st.deviceId, d)] : [];
         }
+        // v4 -> v5: nace la sincronización con Google Drive.
+        if (version < 5) st.sync = { ...EMPTY_SYNC };
         return st as State;
       },
     },

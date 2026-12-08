@@ -17,3 +17,9 @@ src-tauri/gen
 # Caché de los scripts de importación
 scripts/.cache
 scanner-data/
+
+# Espacio de trabajo de los planes (local)
+.superpowers/
+
+# Secreto del cliente de Google (se pone al compilar)
+src-tauri/google-secret.txt

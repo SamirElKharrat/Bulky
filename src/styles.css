@@ -1133,3 +1133,33 @@ tr.sel td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 .m-sharebar:disabled { opacity: .6; }
 .m-sharebar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .m-flash-hi { bottom: calc(144px + env(safe-area-inset-bottom)); }
+
+/* ---------- Sincronización con Google Drive ---------- */
+.sync-name { width: 180px; }
+.sync-olds { display: flex; flex-direction: column; gap: 4px; }
+.sync-old { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; }
+.sync-overlay { z-index: 40; }
+.sync-checking { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--line-2); border-top-color: var(--acc); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sync-modal { width: min(620px, 100%); }
+.sync-modal h2 { margin: 0; font-size: 1.25rem; }
+.sync-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sync-side { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.sync-side b { font-size: 1.05rem; }
+.sync-side span { font-size: .85rem; }
+.sync-side .btn { margin-top: auto; }
+.sync-badge { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; flex: 0 0 auto; }
+.sync-badge:hover { background: var(--surface-2); color: var(--ink); }
+.sync-badge svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.sync-badge i { position: absolute; right: 5px; bottom: 6px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--surface); background: var(--warn); }
+.sync-badge.s-checking i, .sync-badge.s-uploading i { background: var(--acc); }
+.sync-badge.s-error i, .sync-badge.s-auth i { background: var(--bad); }
+.sync-badge.s-ok { color: var(--ok); }
+.side-foot:has(.sync-badge) { display: flex; flex-direction: row; align-items: center; gap: 4px; }
+@media (max-width: 640px) {
+
+  .sync-sides { grid-template-columns: 1fr; }
+  .sync-checking { justify-self: center; align-self: center; }
+}
+.side-foot:has(.sync-badge) .settings-btn { flex: 1; }

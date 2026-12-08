@@ -1,3 +1,5 @@
+mod google;
+
 /// Webs de las que la app puede descargar datos. Cualquier otra dirección se rechaza.
 const ALLOWED: &[&str] = &[
     "https://downloads.s3.cardmarket.com/productCatalog/",
@@ -37,18 +39,22 @@ async fn fetch_url(url: String) -> Result<String, String> {
 }
 
 /// Abre un enlace https en el navegador del sistema.
-#[tauri::command]
-fn open_url(url: String) -> Result<(), String> {
+pub(crate) fn open_browser(url: &str) -> Result<(), String> {
     if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c == '"') {
         return Err("enlace no válido".into());
     }
     #[cfg(target_os = "windows")]
-    let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn();
+    let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
     #[cfg(target_os = "macos")]
-    let r = std::process::Command::new("open").arg(&url).spawn();
+    let r = std::process::Command::new("open").arg(url).spawn();
     #[cfg(all(unix, not(target_os = "macos")))]
-    let r = std::process::Command::new("xdg-open").arg(&url).spawn();
+    let r = std::process::Command::new("xdg-open").arg(url).spawn();
     r.map(|_| ()).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn open_url(url: String) -> Result<(), String> {
+    open_browser(&url)
 }
 
 /// Abre el diálogo "Guardar como" de Windows y guarda el texto donde elija el usuario.
@@ -73,7 +79,11 @@ async fn save_file(app: tauri::AppHandle, name: String, content: String) -> Resu
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![fetch_cardmarket, fetch_url, open_url, save_file])
+        .invoke_handler(tauri::generate_handler![
+            fetch_cardmarket, fetch_url, open_url, save_file,
+            google::google_sign_in, google::google_sign_out, google::google_account, google::device_name,
+            google::drive_find, google::drive_list, google::drive_read, google::drive_write, google::drive_copy, google::drive_delete
+        ])
         .run(tauri::generate_context!())
         .expect("error al arrancar Bulky");
 }

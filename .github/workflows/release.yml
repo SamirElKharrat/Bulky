@@ -41,10 +41,10 @@ jobs:
 
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Instalar Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -67,6 +67,8 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Secreto del cliente de Google para "Entrar con Google" (ver docs/google-cloud.md)
+          BULKY_GOOGLE_SECRET: ${{ secrets.BULKY_GOOGLE_SECRET }}
         with:
           tagName: v__VERSION__
           releaseName: Bulky v__VERSION__
@@ -92,7 +94,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar el código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Empaquetar y subir a la Release
         env:

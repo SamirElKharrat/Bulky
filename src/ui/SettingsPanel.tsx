@@ -6,6 +6,7 @@ import { COLL_COLORS } from "./CollectionDialog";
 import { APP_VERSION, CHANGELOG, useUpdates } from "../core/updates";
 import { openExternal } from "../core/news";
 import { BackupControls } from "./BackupControls";
+import { SyncSection } from "./SyncSection";
 import { N, UI_LANGS, locale, setUiLang, t, useUiLang } from "../core/i18n";
 
 export type TextSize = "normal" | "large" | "xlarge";
@@ -107,6 +108,8 @@ export function SettingsPanel({ cat, onClose }: { cat: Catalog | null; onClose: 
           {dataMsg && <p className={`set-msg${dataMsg.bad ? " bad" : " ok"}`}>{dataMsg.text}</p>}
         </div>
       </section>
+
+      <SyncSection />
 
       <section className="set-sec">
         <h3 className="lbl">{t("Acerca de")}</h3>

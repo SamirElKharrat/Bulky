@@ -14,6 +14,14 @@ export const UPDATE_REPO = GITHUB_REPO;
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
   {
+    version: "0.4.0",
+    items: [
+      N("Entra con Google y ten tu colección igual en varios ordenadores"),
+      N("Aviso al abrir si otro aparato tiene cambios"),
+      N("Versiones anteriores guardadas 7 días en tu Drive"),
+    ],
+  },
+  {
     version: "0.3.0",
     items: [
       N("Bulky se adapta a ventanas estrechas y a pantallas de móvil"),
