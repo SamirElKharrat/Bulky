@@ -9,6 +9,7 @@ export function SyncBadge({ onClick }: { onClick: () => void }) {
     ok: t("Sincronizado con Google Drive"),
     checking: t("Sincronizando…"),
     uploading: t("Sincronizando…"),
+    downloading: t("Sincronizando…"),
     pending: t("Cambios sin subir"),
     error: t("Error al sincronizar"),
     auth: t("Vuelve a entrar con Google."),

@@ -118,6 +118,16 @@ describe("casos peligrosos", () => {
     expect(JSON.parse(datos(drive)!.content).data.entries).toEqual({ "OGN-009|EN|0|main": 9 });
     expect(useSync.getState().prompt?.kind).toBe("conflict");
   });
+  it("elegir lo mío cuando ha llegado otra versión después del aviso: pregunta otra vez", async () => {
+    await drive.write(null, await file(4, data({ "OGN-002|EN|0|main": 4 })));
+    setLocal({ "OGN-001|EN|0|main": 1 }, { rev: 3, hash: "viejo", dirty: true });
+    await syncNow("open");
+    const id = [...drive.files].find(([, f]) => f.name === "bulky-datos.json")![0];
+    await drive.write(id, await file(5, data({ "OGN-005|EN|0|main": 5 }))); // otro aparato sube con el aviso abierto
+    await resolvePrompt("local");
+    expect(useSync.getState().prompt).toMatchObject({ kind: "conflict", remote: { rev: 5 } });
+    expect(JSON.parse(datos(drive)!.content).data.entries).toEqual({ "OGN-005|EN|0|main": 5 });
+  });
   it("conflicto y elegir Drive: lo de este aparato se guarda como versión anterior", async () => {
     await drive.write(null, await file(4, data({ "OGN-002|EN|0|main": 4 })));
     setLocal({ "OGN-001|EN|0|main": 1 });
@@ -273,6 +283,49 @@ describe("recuperar con cambios", () => {
     const cur = JSON.parse(datos(drive)!.content);
     expect(cur.rev).toBe(6);
     expect(cur.data.entries).toEqual({ "OGN-020|EN|0|main": 2 });
+  });
+});
+
+describe("pantalla de carga", () => {
+  const seen: Array<{ status: string; blocking: boolean; prompt: boolean }> = [];
+  const look = () => { const u = useSync.getState(); seen.push({ status: u.status, blocking: u.blocking, prompt: !!u.prompt }); };
+  beforeEach(() => { seen.length = 0; });
+  it("sincronizar a mano tapa la app mientras dura", async () => {
+    await drive.write(null, await file(3, data({})));
+    setLocal({ "OGN-001|EN|0|main": 1 }, { rev: 3, hash: datos(drive)!.props.hash, dirty: true });
+    const orig = drive.write.bind(drive);
+    drive.write = async (id, f) => { look(); return orig(id, f); };
+    await syncNow("manual");
+    expect(seen[0]).toMatchObject({ status: "uploading", blocking: true });
+    expect(useSync.getState().blocking).toBe(false);
+  });
+  it("al cargar de Drive dice que está cargando", async () => {
+    await drive.write(null, await file(3, data({ "OGN-002|EN|0|main": 4 })));
+    const orig = drive.read.bind(drive);
+    drive.read = async (id) => { look(); return orig(id); };
+    await syncNow("open");
+    expect(seen[0]).toMatchObject({ status: "downloading", blocking: true });
+  });
+  it("al elegir en el aviso, se quita la pregunta y se ve la carga", async () => {
+    await drive.write(null, await file(4, data({ "OGN-002|EN|0|main": 4 })));
+    setLocal({ "OGN-001|EN|0|main": 1 });
+    await syncNow("open");
+    const orig = drive.read.bind(drive);
+    drive.read = async (id) => { look(); return orig(id); };
+    await resolvePrompt("remote");
+    expect(seen[0]).toEqual({ status: "downloading", blocking: true, prompt: false });
+    expect(useSync.getState()).toMatchObject({ blocking: false, prompt: null, status: "ok" });
+  });
+  it("recuperar una versión tapa la app mientras sube", async () => {
+    const v2 = await file(2, data({ "OGN-020|EN|0|main": 2 }));
+    await drive.write(null, await file(4, data({ "OGN-040|EN|0|main": 4 })));
+    drive.files.set("old2", { name: "bulky-anterior-2.json", content: JSON.stringify(v2), props: { rev: "2", savedAt: v2.savedAt, deviceName: "PC", hash: v2.hash } });
+    setLocal({ "OGN-040|EN|0|main": 4 }, { rev: 4, hash: datos(drive)!.props.hash });
+    const orig = drive.write.bind(drive);
+    drive.write = async (id, f) => { look(); return orig(id, f); };
+    await restoreOld("old2");
+    expect(seen[0]).toMatchObject({ blocking: true });
+    expect(useSync.getState().blocking).toBe(false);
   });
 });
 

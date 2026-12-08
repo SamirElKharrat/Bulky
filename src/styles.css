@@ -1139,7 +1139,16 @@ tr.sel td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 .sync-olds { display: flex; flex-direction: column; gap: 4px; }
 .sync-old { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; }
 .sync-overlay { z-index: 40; }
-.sync-checking { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+/* Pantalla de carga mientras se sincroniza: nube dentro de un anillo que gira */
+.sync-loading { display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(320px, 100%); padding: 26px 24px 22px; border-radius: 14px;
+                background: var(--surface); color: var(--ink); text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.sync-loading b { font-size: 1.05rem; margin-top: 8px; }
+.sync-loading span { font-size: .88rem; }
+.sync-ring { position: relative; width: 64px; height: 64px; display: grid; place-items: center; }
+.sync-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--app-acc, var(--acc)); animation: spin .9s linear infinite; }
+.sync-ring svg { width: 28px; height: 28px; fill: none; stroke: var(--app-acc, var(--acc)); stroke-width: 2; stroke-linejoin: round; }
+@keyframes sync-pulse { 50% { opacity: .35; } }
+.sync-badge.s-checking svg, .sync-badge.s-uploading svg, .sync-badge.s-downloading svg { animation: sync-pulse 1.2s ease-in-out infinite; }
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--line-2); border-top-color: var(--acc); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .sync-modal { width: min(620px, 100%); }
@@ -1153,13 +1162,13 @@ tr.sel td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 .sync-badge:hover { background: var(--surface-2); color: var(--ink); }
 .sync-badge svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .sync-badge i { position: absolute; right: 5px; bottom: 6px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--surface); background: var(--warn); }
-.sync-badge.s-checking i, .sync-badge.s-uploading i { background: var(--acc); }
+.sync-badge.s-checking i, .sync-badge.s-uploading i, .sync-badge.s-downloading i { background: var(--acc); }
 .sync-badge.s-error i, .sync-badge.s-auth i { background: var(--bad); }
 .sync-badge.s-ok { color: var(--ok); }
 .side-foot:has(.sync-badge) { display: flex; flex-direction: row; align-items: center; gap: 4px; }
 @media (max-width: 640px) {
 
   .sync-sides { grid-template-columns: 1fr; }
-  .sync-checking { justify-self: center; align-self: center; }
+  .sync-loading { justify-self: center; align-self: center; }
 }
 .side-foot:has(.sync-badge) .settings-btn { flex: 1; }

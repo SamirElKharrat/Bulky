@@ -10,7 +10,7 @@ const counts = (s: { copies: number; collections: number; decks: number; saleLis
 
 /** Tapa la app mientras se comprueba Drive o hasta que se contesta qué versión usar. */
 export function SyncPrompt() {
-  const { prompt, blocking } = useSync();
+  const { prompt, blocking, status } = useSync();
   const here = useStore((s) => s.sync.deviceName);
   const [busy, setBusy] = useState(false);
   if (!prompt && !blocking) return null;
@@ -19,7 +19,13 @@ export function SyncPrompt() {
   return (
     <div className="overlay sync-overlay" role="presentation">
       {!prompt ? (
-        <div className="sync-checking" role="status"><span className="spinner" aria-hidden="true" />{t("Comprobando cambios…")}</div>
+        <div className="sync-loading" role="status" aria-live="polite">
+          <div className="sync-ring" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z" /></svg>
+          </div>
+          <b>{t("Sincronizando con Google Drive")}</b>
+          <span className="muted">{status === "uploading" ? t("Subiendo tus datos…") : status === "downloading" ? t("Cargando tus datos…") : t("Comprobando cambios…")}</span>
+        </div>
       ) : prompt.kind === "load" ? (
         <div className="modal sync-modal" role="alertdialog" aria-modal="true" aria-labelledby="sync-t">
           <h2 id="sync-t">{t("Hay cambios del {device} de {when}", { device: prompt.remote.deviceName || t("otro aparato"), when: when(prompt.remote.savedAt) })}</h2>

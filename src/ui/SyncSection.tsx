@@ -13,6 +13,7 @@ export function SyncSection() {
   const setSync = useStore((s) => s.setSync);
   const { status, error } = useSync();
   const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [olds, setOlds] = useState<OldVersion[] | null>(null);
 
@@ -23,12 +24,20 @@ export function SyncSection() {
 
   const run = async (f: () => Promise<void>) => {
     setBusy(true); setMsg(null);
-    try { await f(); } catch (e) { setMsg(String((e as Error)?.message ?? e)); } finally { setBusy(false); }
+    try { await f(); } catch (e) {
+      const m = String((e as Error)?.message ?? e);
+      if (m !== "cancel") setMsg(m); // cancelar no es un error
+    } finally { setBusy(false); setWaiting(false); }
   };
   const signIn = () => run(async () => {
+    setWaiting(true);
     const { invoke } = await import("@tauri-apps/api/core");
     await signedIn(await invoke<string>("google_sign_in"));
   });
+  const cancel = () => import("@tauri-apps/api/core").then(({ invoke }) => invoke("google_sign_in_cancel")).catch(() => undefined);
+  const signIn_ = (primary: boolean) => waiting
+    ? <button className="btn btn-sm" onClick={cancel}>{t("Cancelar")}</button>
+    : <button className={`btn btn-sm${primary ? " btn-primary" : ""}`} disabled={busy} onClick={signIn}>{t("Entrar con Google")}</button>;
   const signOut = () => run(async () => {
     const { invoke } = await import("@tauri-apps/api/core");
     await invoke("google_sign_out");
@@ -51,7 +60,7 @@ export function SyncSection() {
         ) : !sync.email ? (
           <div className="set-line">
             <span className="set-name">{t("Google Drive")}<small>{t("Guarda tu colección en tu Google Drive para tenerla igual en otros aparatos. Bulky solo ve su propia carpeta oculta.")}</small></span>
-            <button className="btn btn-sm btn-primary" disabled={busy} onClick={signIn}>{busy ? t("Esperando a Google…") : t("Entrar con Google")}</button>
+            {signIn_(true)}
           </div>
         ) : (
           <>
@@ -59,9 +68,9 @@ export function SyncSection() {
               <span className="set-name">{sync.email}<small>{sync.lastSyncAt ? t("Última sincronización: {fecha}", { fecha: fmt(sync.lastSyncAt) }) : t("Aún no se ha sincronizado")}</small></span>
               <div className="row" style={{ gap: 6 }}>
                 {status === "auth" ? (
-                  <button className="btn btn-sm btn-primary" disabled={busy} onClick={signIn}>{busy ? t("Esperando a Google…") : t("Entrar con Google")}</button>
+                  signIn_(true)
                 ) : (
-                  <button className="btn btn-sm" disabled={busy || status === "checking" || status === "uploading"} onClick={() => run(() => syncNow("manual"))}>{t("Sincronizar ahora")}</button>
+                  <button className="btn btn-sm" disabled={busy || status === "checking" || status === "uploading" || status === "downloading"} onClick={() => run(() => syncNow("manual"))}>{t("Sincronizar ahora")}</button>
                 )}
                 <button className="btn btn-sm btn-quiet" disabled={busy} onClick={signOut}>{t("Salir")}</button>
               </div>
@@ -84,9 +93,10 @@ export function SyncSection() {
                 ))}
               </div>
             ) : <p className="set-msg">{t("No hay versiones anteriores.")}</p>)}
-            {(error || sync.lastError) && status !== "ok" && <p className={`set-msg${status === "pending" ? "" : " bad"}`}>{error ?? sync.lastError}</p>}
+            {(error || sync.lastError) && (status === "error" || status === "auth" || status === "pending") && <p className={`set-msg${status === "pending" ? "" : " bad"}`}>{error ?? sync.lastError}</p>}
           </>
         )}
+        {waiting && <p className="set-msg">{t("Termina en el navegador o pulsa Cancelar.")}</p>}
         {msg && <p className="set-msg">{msg}</p>}
       </div>
     </section>

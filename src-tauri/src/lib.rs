@@ -81,7 +81,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             fetch_cardmarket, fetch_url, open_url, save_file,
-            google::google_sign_in, google::google_sign_out, google::google_account, google::device_name,
+            google::google_sign_in,
+            google::google_sign_in_cancel, google::google_sign_out, google::google_account, google::device_name,
             google::drive_find, google::drive_list, google::drive_read, google::drive_write, google::drive_copy, google::drive_delete
         ])
         .run(tauri::generate_context!())

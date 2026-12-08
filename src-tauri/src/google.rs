@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::TcpListener;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -27,6 +28,8 @@ const UPLOAD: &str = "https://www.googleapis.com/upload/drive/v3/files";
 const FILE_FIELDS: &str = "id,name,appProperties,modifiedTime";
 
 static ACCESS: Mutex<Option<(String, Instant)>> = Mutex::new(None);
+/// Se pone a true cuando el usuario cancela la espera de «Entrar con Google».
+static CANCEL: AtomicBool = AtomicBool::new(false);
 
 #[derive(Serialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -79,15 +82,23 @@ fn dec(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+fn query_params(line: &str) -> HashMap<String, String> {
+    let path = line.split_whitespace().nth(1).unwrap_or("");
+    let query = path.split_once('?').map(|x| x.1).unwrap_or("");
+    query.split('&').filter_map(|kv| kv.split_once('=')).map(|(k, v)| (dec(k), dec(v))).collect()
+}
+
+/// El state de una petición que llega a la app (None si no lo trae, p. ej. /favicon.ico).
+pub(crate) fn redirect_state(line: &str) -> Option<String> {
+    query_params(line).remove("state")
+}
+
 /// Lee la primera línea de la petición con la que Google vuelve a la app y saca el código.
 pub(crate) fn parse_redirect(line: &str, state: &str) -> Result<String, String> {
-    let path = line.split_whitespace().nth(1).ok_or("respuesta de Google no válida")?;
-    let query = path.split_once('?').map(|x| x.1).unwrap_or("");
-    let params: HashMap<String, String> = query
-        .split('&')
-        .filter_map(|kv| kv.split_once('='))
-        .map(|(k, v)| (dec(k), dec(v)))
-        .collect();
+    if line.split_whitespace().nth(1).is_none() {
+        return Err("respuesta de Google no válida".into());
+    }
+    let params = query_params(line);
     if params.get("state").map(String::as_str) != Some(state) {
         return Err("respuesta de Google no válida (state)".into());
     }
@@ -95,6 +106,26 @@ pub(crate) fn parse_redirect(line: &str, state: &str) -> Result<String, String> 
         return Err(format!("Google no dio permiso: {e}"));
     }
     params.get("code").cloned().ok_or_else(|| "Google no devolvió el código".into())
+}
+
+/// Texto corto de un error de Google (su "message"), en vez de todo el JSON.
+pub(crate) fn google_message(body: &str) -> String {
+    let v: serde_json::Value = serde_json::from_str(body).unwrap_or(serde_json::Value::Null);
+    let msg = v["error"]["message"].as_str().or(v["error_description"].as_str()).or(v["error"].as_str()).unwrap_or(body.trim());
+    if msg.chars().count() > 200 { format!("{}…", msg.chars().take(200).collect::<String>()) } else { msg.to_string() }
+}
+
+/// Comillas y barras escapadas para las búsquedas de Drive (q=name = '...').
+pub(crate) fn q_escape(s: &str) -> String {
+    s.replace('\\', "\\\\").replace('\'', "\\'")
+}
+
+/// Repite una vez si Google dijo 401: el acceso de 1 h caducó y la segunda vez se pide uno nuevo.
+pub(crate) fn retry_expired<T>(mut f: impl FnMut() -> Result<T, String>) -> Result<T, String> {
+    match f() {
+        Err(e) if e.starts_with("auth:401") => f(),
+        r => r,
+    }
 }
 
 /// Cuerpo multipart/related para subir a Drive los datos del archivo y su contenido a la vez.
@@ -139,7 +170,7 @@ fn http_err(e: ureq::Error) -> String {
                 *ACCESS.lock().unwrap() = None;
                 format!("auth:{code} {body}")
             } else {
-                format!("Google respondió {code}: {body}")
+                format!("Google respondió {code}: {}", google_message(&body))
             }
         }
         ureq::Error::Transport(t) => format!("network: {t}"),
@@ -184,12 +215,14 @@ fn access_token() -> Result<String, String> {
 }
 
 fn api(method: &str, url: &str, body: Option<(&str, String)>) -> Result<ureq::Response, String> {
-    let req = http().request(method, url).set("Authorization", &format!("Bearer {}", access_token()?));
-    match body {
-        Some((ct, b)) => req.set("Content-Type", ct).send_string(&b),
-        None => req.call(),
-    }
-    .map_err(http_err)
+    retry_expired(|| {
+        let req = http().request(method, url).set("Authorization", &format!("Bearer {}", access_token()?));
+        match &body {
+            Some((ct, b)) => req.set("Content-Type", ct).send_string(b),
+            None => req.call(),
+        }
+        .map_err(http_err)
+    })
 }
 
 fn to_file(v: &serde_json::Value) -> DriveFile {
@@ -253,8 +286,12 @@ fn sign_in() -> Result<String, String> {
     crate::open_browser(&url)?;
 
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+    CANCEL.store(false, Ordering::SeqCst);
     let until = Instant::now() + Duration::from_secs(300);
     let code = loop {
+        if CANCEL.load(Ordering::SeqCst) {
+            return Err("cancel".into());
+        }
         if Instant::now() > until {
             return Err("Se acabó el tiempo para entrar con Google.".into());
         }
@@ -266,8 +303,8 @@ fn sign_in() -> Result<String, String> {
                 let n = stream.read(&mut buf).unwrap_or(0);
                 let req = String::from_utf8_lossy(&buf[..n]);
                 let line = req.lines().next().unwrap_or("");
-                if !line.contains("state=") {
-                    // Otras peticiones del navegador (favicon…)
+                if redirect_state(line).as_deref() != Some(state.as_str()) {
+                    // Otras peticiones (favicon…, o de otro programa): se ignoran y se sigue esperando
                     let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
                     continue;
                 }
@@ -293,6 +330,12 @@ fn sign_in() -> Result<String, String> {
 #[tauri::command]
 pub async fn google_sign_in() -> Result<String, String> {
     blocking(sign_in).await
+}
+
+/// Deja de esperar a Google (el usuario cerró el navegador o se arrepintió).
+#[tauri::command]
+pub fn google_sign_in_cancel() {
+    CANCEL.store(true, Ordering::SeqCst);
 }
 
 #[tauri::command]
@@ -324,13 +367,13 @@ pub fn device_name() -> String {
 
 #[tauri::command]
 pub async fn drive_find(name: String) -> Result<Option<DriveFile>, String> {
-    blocking(move || Ok(list(&format!("name = '{}' and trashed = false", name.replace('\'', "\\'")))?.into_iter().find(|f| f.name == name))).await
+    blocking(move || Ok(list(&format!("name = '{}' and trashed = false", q_escape(&name)))?.into_iter().find(|f| f.name == name))).await
 }
 
 #[tauri::command]
 pub async fn drive_list(prefix: String) -> Result<Vec<DriveFile>, String> {
     blocking(move || {
-        Ok(list(&format!("name contains '{}' and trashed = false", prefix.replace('\'', "\\'")))?.into_iter().filter(|f| f.name.starts_with(&prefix)).collect())
+        Ok(list(&format!("name contains '{}' and trashed = false", q_escape(&prefix)))?.into_iter().filter(|f| f.name.starts_with(&prefix)).collect())
     })
     .await
 }
@@ -380,6 +423,39 @@ pub async fn drive_delete(id: String) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn error_de_google_corto() {
+        let body = r#"{ "error": { "code": 403, "message": "Request had insufficient authentication scopes.", "errors": [] } }"#;
+        assert_eq!(google_message(body), "Request had insufficient authentication scopes.");
+        assert_eq!(google_message(r#"{"error":"invalid_grant","error_description":"Bad Request"}"#), "Bad Request");
+        assert_eq!(google_message("<html>bad gateway</html>"), "<html>bad gateway</html>");
+        assert!(google_message(&"x".repeat(500)).chars().count() <= 201);
+    }
+
+    #[test]
+    fn comillas_y_barras_en_busquedas() {
+        assert_eq!(q_escape(r"a\b'c"), r"a\\b\'c");
+    }
+
+    #[test]
+    fn solo_atiende_su_vuelta() {
+        assert_eq!(redirect_state("GET /?state=abc&code=x HTTP/1.1").as_deref(), Some("abc"));
+        assert_eq!(redirect_state("GET /favicon.ico HTTP/1.1"), None);
+    }
+
+    #[test]
+    fn reintenta_una_vez_si_caduco_el_acceso() {
+        let mut n = 0;
+        assert_eq!(retry_expired(|| { n += 1; if n == 1 { Err("auth:401 x".to_string()) } else { Ok(5) } }), Ok(5));
+        assert_eq!(n, 2);
+        let mut m = 0;
+        assert!(retry_expired::<i32>(|| { m += 1; Err("auth:401 x".into()) }).is_err());
+        assert_eq!(m, 2);
+        let mut k = 0;
+        assert!(retry_expired::<i32>(|| { k += 1; Err("auth:400 invalid_grant".into()) }).is_err());
+        assert_eq!(k, 1);
+    }
 
     #[test]
     fn lista_ordenada_y_por_paginas() {

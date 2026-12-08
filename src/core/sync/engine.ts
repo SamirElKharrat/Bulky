@@ -12,7 +12,7 @@ import { tauriDrive, type DriveApi } from "./drive";
  * y se pregunta antes de pisar cambios). Ver docs/superpowers/specs/2026-12-08-sincronizar-google-drive-design.md
  */
 
-export type SyncStatus = "off" | "checking" | "ok" | "uploading" | "pending" | "error" | "auth";
+export type SyncStatus = "off" | "checking" | "ok" | "uploading" | "downloading" | "pending" | "error" | "auth";
 type Summary = ReturnType<typeof summarize>;
 export type SyncPrompt =
   | { kind: "load"; remote: RemoteMeta }
@@ -101,6 +101,7 @@ async function step(a: DriveApi, depth = 0): Promise<void> {
       try { await upload(a, remote, data, currentHash); } catch (e) { if (e instanceof Raced) return again(e); throw e; }
       return;
     case "loadSilently": {
+      ui({ status: "downloading" });
       const f = await readFile(a, remote!.id);
       if (await changedSince(currentHash)) return again(); // no se pisa lo que se acaba de hacer aquí
       apply(f, remote!.rev, remote!.hash);
@@ -149,9 +150,11 @@ async function runOnce(reason: "open" | "focus" | "change" | "manual" | "close")
   const a = getDriveApi();
   if (!sync().email || !a) { ui({ status: "off", blocking: false }); return; }
   if (useSync.getState().prompt) return; // hay una pregunta abierta: primero se contesta
-  ui({ status: "checking", error: null, blocking: reason === "open" });
+  // Al abrir y al pedirlo a mano se tapa la app con la pantalla de carga; en segundo plano solo se mueve la nube
+  const cover = reason === "open" || reason === "manual";
+  ui({ status: "checking", error: null, blocking: cover });
   // Con red lenta no se tapa la app más de 8 s; si luego hay cambios, sale la pregunta igualmente
-  const timer = reason === "open" ? setTimeout(() => { if (!useSync.getState().prompt) ui({ blocking: false }); }, OPEN_WAIT_MS) : null;
+  const timer = cover ? setTimeout(() => { if (!useSync.getState().prompt) ui({ blocking: false }); }, OPEN_WAIT_MS) : null;
   try {
     await step(a);
     await prune(a);
@@ -195,6 +198,8 @@ export function resolvePrompt(choice: "remote" | "local") {
     const p = useSync.getState().prompt;
     const a = getDriveApi();
     if (!p || !a) return;
+    // Se quita la pregunta y se enseña la pantalla de carga mientras se hace
+    ui({ prompt: null, blocking: true, status: choice === "remote" ? "downloading" : "uploading" });
     try {
       if (choice === "remote" && p.kind === "load" && sync().dirty) {
         // Se cambió algo aquí antes de que saliera el aviso: ahora es un conflicto, se pregunta de nuevo
@@ -207,8 +212,16 @@ export function resolvePrompt(choice: "remote" | "local") {
         if (p.kind === "conflict") await saveLocalAsOld(a);
         apply(f, p.remote.rev, p.remote.hash);
       } else {
-        const data = makeSyncData();
-        await upload(a, await a.meta(), data, await syncHash(data));
+        const now = await a.meta();
+        if (now?.rev !== p.remote.rev || now?.hash !== p.remote.hash) {
+          // Otro aparato subió con el aviso abierto: se enseña esa versión antes de pisarla
+          ui({ prompt: null });
+          await step(a);
+          if (useSync.getState().prompt) return;
+        } else {
+          const data = makeSyncData();
+          await upload(a, now, data, await syncHash(data));
+        }
       }
       ui({ prompt: null, blocking: false, status: sync().dirty ? "pending" : "ok", error: null });
       await prune(a);
@@ -224,6 +237,7 @@ export function restoreOld(id: string) {
   return exclusive(async () => {
     const a = getDriveApi();
     if (!a) return;
+    ui({ blocking: true, status: "downloading", error: null });
     try {
       const f = await readFile(a, id);
       const remote = await a.meta();
@@ -233,7 +247,7 @@ export function restoreOld(id: string) {
       setSync({ dirty: true, changedAt: Date.now() });
       const data = makeSyncData();
       await upload(a, remote, data, await syncHash(data));
-      ui({ status: "ok", error: null });
+      ui({ status: "ok", error: null, blocking: false });
     } catch (e) {
       fail(e);
     }
@@ -274,20 +288,22 @@ export function startSync(): () => void {
 
   // Al cerrar con cambios sin subir, se intenta subir (máx. 3 s) antes de cerrar la ventana
   let unClose: (() => void) | undefined;
+  let stopped = false;
   if (isTauri()) {
     import("@tauri-apps/api/window").then(({ getCurrentWindow }) => {
+      if (stopped) return;
       const w = getCurrentWindow();
       w.onCloseRequested(async (ev) => {
         if (!sync().email || !sync().dirty) return;
         ev.preventDefault();
         await Promise.race([syncNow("close"), new Promise((r) => setTimeout(r, 3000))]);
         await w.destroy();
-      }).then((un) => { unClose = un; });
+      }).then((un) => { if (stopped) un(); else unClose = un; }); // si ya se paró mientras cargaba, no deja un segundo aviso
     });
   }
 
   return () => {
-    stopDirty(); onChange = null; clearTimeout(changeTimer); unHydrate?.(); unClose?.();
+    stopped = true; stopDirty(); onChange = null; clearTimeout(changeTimer); unHydrate?.(); unClose?.();
     window.removeEventListener("focus", onFocus);
   };
 }
