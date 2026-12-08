@@ -1,3 +1,4 @@
+import { usePhone } from "../ui/usePhone";
 import { useEffect, useMemo, useState } from "react";
 import type { Catalog } from "../core/catalog";
 import { cardImage, norm } from "../core/catalog";
@@ -29,7 +30,7 @@ const pref = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(
 const savePref = (k: string, v: unknown) => { try { localStorage.setItem(`bs-${k}`, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
 
 /** Menú de tres puntos (⋮) con confirmación para eliminar. */
-function DeckMenu({ onDuplicate, onDelete, light }: { onDuplicate: () => void; onDelete: () => void; light?: boolean }) {
+function DeckMenu({ onDuplicate, onDelete, light, extra }: { onDuplicate: () => void; onDelete: () => void; light?: boolean; extra?: { label: string; hint: string; run: () => void }[] }) {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
   useEffect(() => {
@@ -43,6 +44,7 @@ function DeckMenu({ onDuplicate, onDelete, light }: { onDuplicate: () => void; o
       <button className={`dots${light ? " light" : ""}`} aria-label={t("Opciones del mazo")} aria-expanded={open} onClick={() => { setOpen(!open); setConfirm(false); }}>⋮</button>
       {open && (
         <div className="menu" role="menu">
+          {extra?.map((x) => <button key={x.label} role="menuitem" onClick={() => { x.run(); setOpen(false); }}><span>{x.label}</span><small>{x.hint}</small></button>)}
           <button role="menuitem" onClick={() => { onDuplicate(); setOpen(false); }}><span>{t("Duplicar")}</span><small>{t("Crea una copia para probar cambios")}</small></button>
           {confirm
             ? <button role="menuitem" className="danger" onClick={onDelete}><span>{t("Sí, eliminar para siempre")}</span><small>{t("No se puede deshacer")}</small></button>
@@ -57,7 +59,7 @@ function DeckMenu({ onDuplicate, onDelete, light }: { onDuplicate: () => void; o
 /* Biblioteca de mazos                                                 */
 /* ================================================================== */
 
-export function DecksView({ cat, openCard }: { cat: Catalog; openCard: (c: Card) => void }) {
+export function DecksView({ cat, openCard }: { cat: Catalog; openCard: (c: Card, list?: Card[], coll?: string) => void }) {
   const decks = useStore((s) => s.decks);
   const saveDeck = useStore((s) => s.saveDeck);
   const deleteDeck = useStore((s) => s.deleteDeck);
@@ -84,9 +86,10 @@ export function DecksView({ cat, openCard }: { cat: Catalog; openCard: (c: Card)
         </div>
         <div className="row">
           <button className="btn" onClick={() => setImporting(!importing)}>{importing ? t("Cerrar importación") : t("Importar mazo")}</button>
-          <button className="btn btn-primary" onClick={create}>{t("Nuevo mazo")}</button>
+          <button className="btn btn-primary hide-phone" onClick={create}>{t("Nuevo mazo")}</button>
         </div>
       </div>
+      <button className="fab show-phone" onClick={create} aria-label={t("Nuevo mazo")}>+</button>
       {importing && <ImportDeck cat={cat} onDone={(d) => { saveDeck(d); setImporting(false); setOpenId(d.id); }} />}
       {!decks.length && !importing && <div className="empty">{t("Aún no tienes mazos. Crea uno o importa uno de Piltover Archive, RiftAtlas o TCG Arena.")}</div>}
       <div className="deck-rows">
@@ -236,7 +239,7 @@ const readDrag = (e: React.DragEvent): Drag | null => { try { return JSON.parse(
 const isCardDrag = (e: React.DragEvent) => e.dataTransfer.types.includes(DND);
 
 function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, openCard }: {
-  cat: Catalog; deck: Deck; owned: Map<string, number>; onSave: (d: Deck) => void; onDelete: () => void; onDuplicate: () => void; onBack: () => void; openCard: (c: Card) => void;
+  cat: Catalog; deck: Deck; owned: Map<string, number>; onSave: (d: Deck) => void; onDelete: () => void; onDuplicate: () => void; onBack: () => void; openCard: (c: Card, list?: Card[], coll?: string) => void;
 }) {
   const [tab, setTab] = useState<"deck" | "stats">("deck");
   const [view, setView] = useState<"grid" | "list">(() => pref("deck-view", "grid"));
@@ -246,6 +249,10 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
   const [msg, setMsg] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [showIssues, setShowIssues] = useState(false);
+  // Móvil: pestañas en vez de buscador y mazo lado a lado
+  const phone = usePhone();
+  const [mTab, setMTab] = useState<"deck" | "stats" | "info">("deck");
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => savePref("deck-view", view), [view]);
   useEffect(() => savePref("deck-card-size", size), [size]);
@@ -258,6 +265,7 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
   const cost = useDeckCost(lines, sum.missing);
   const issues = useMemo(() => validateDeck(cat, deck), [cat, deck]);
   const errors = issues.filter((i) => i.level === "error");
+  const mainN = zoneCount(deck, "main") + zoneCount(deck, "champion");
 
   const update = (fn: (z: Deck["zones"]) => void) => { const zones = structuredClone(deck.zones); fn(zones); onSave({ ...deck, zones }); };
   const add = (c: Card, zone?: Zone) => update((z) => {
@@ -306,6 +314,116 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
 
   const art = legend ? cardImage(legend, 700) : null;
   const zoneProps = { deck, lines, view, size, setQty, openCard, collapsed, toggleZone, onDropZone };
+  const legalText = errors.length
+    ? `✕ ${errors.length === 1 ? t("{n} problema", { n: errors.length }) : t("{n} problemas", { n: errors.length })}`
+    : issues.length ? `✓ ${t("Legal")} · ${issues.length === 1 ? t("{n} aviso", { n: issues.length }) : t("{n} avisos", { n: issues.length })}` : `✓ ${t("Legal")}`;
+  const exportMenu = (
+    <div className="menu-wrap">
+      <button className="btn btn-sm" onClick={() => setMenu(!menu)} aria-expanded={menu}>{t("Exportar")} ▾</button>
+      {menu && (
+        <div className="menu" role="menu">
+          {EXPORTS.map((e) => <button key={e.f} role="menuitem" onClick={() => doExport(e.f)}><span>{t(e.label)}</span><small>{t(e.hint)}</small></button>)}
+          <button role="menuitem" onClick={() => { setMenu(false); download(`${deck.name}.txt`, exportDeck(cat, deck, "pa"), "text/plain"); }}><span>{t("Descargar .txt")}</span><small>{t("Formato Piltover Archive")}</small></button>
+        </div>
+      )}
+    </div>
+  );
+  const zonesEl = (
+    <>
+      {sum.missing.length > 0 && <Missing missing={sum.missing} onCopy={flash} />}
+      <div className="zones-top">
+        <ZoneBlock title={t("Leyenda")} zone="legend" {...zoneProps} empty={t("Arrastra aquí una leyenda.")} />
+        <ZoneBlock title={t("Campeón elegido")} zone="champion" {...zoneProps}
+          empty={legend ? t("Arrastra un campeón de {champion}.", { champion: legend.tags[0] ?? legend.name }) : t("Elige antes la leyenda.")} />
+        <ZoneBlock title={t("Campos de batalla")} zone="battlefields" {...zoneProps} count={`${zoneCount(deck, "battlefields")}/${RULES.battlefields}`} empty={t("Tres campos distintos.")} />
+      </div>
+      <ZoneBlock title={t("Mazo principal")} zone="main" {...zoneProps} grouped
+        count={`${zoneCount(deck, "main") + zoneCount(deck, "champion")}/${RULES.mainWithChampion}`} empty={t("Arrastra cartas aquí o haz clic en ellas en el buscador.")} />
+      <ZoneBlock title={t("Runas")} zone="runes" {...zoneProps} count={`${zoneCount(deck, "runes")}/${RULES.runes}`} empty={t("12 runas de los dominios de tu leyenda.")}
+        extra={legend && <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); calcRunes(); }} title={t("Reparte 12 runas según el coste de poder del mazo")}>{t("Calcular runas")}</button>} />
+      <ZoneBlock title={t("Banquillo")} zone="side" {...zoneProps} count={`${zoneCount(deck, "side")}/${RULES.sideMax}`} empty={t("Hasta 10 cartas. Arrástralas aquí o usa el botón B.")} />
+    </>
+  );
+
+  // ---------- Móvil ----------
+  const back = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>;
+  if (phone && adding) return (
+    <div className="page builder m-builder">
+      <div className="m-head">
+        <button className="m-icon" onClick={() => setAdding(false)} aria-label={t("Volver")}>{back}</button>
+        <h2>{t("Añade cartas")}</h2>
+        <span className="mono muted">{mainN}/{RULES.mainWithChampion}</span>
+      </div>
+      {msg && <div className="notice m-flash">{msg}</div>}
+      <CardBrowser cat={cat} deck={deck} legend={legend} owned={owned} onDropRemove={removeDrag}
+        onAdd={(c, z) => { add(c, z); flash(t("{name} añadida al mazo.", { name: c.name })); }} />
+    </div>
+  );
+  if (phone) return (
+    <div className="page builder m-builder" style={{ ["--acc" as string]: legend ? domainColor(legend) : undefined }}>
+      <div className="m-head m-deck-head">
+        <button className="m-icon" onClick={onBack} aria-label={t("Mis mazos")}>{back}</button>
+        <div className="m-dh-mid">
+          <input className="m-title-in" type="text" value={deck.name} onChange={(e) => onSave({ ...deck, name: e.target.value })} aria-label={t("Nombre del mazo")} />
+          <span className="m-dh-sub">
+            {mainN === 1 ? t("1 carta") : t("{n} cartas", { n: mainN })}
+            {legend && <Runes ds={legend.domains} />}
+            <button className={`m-legal ${errors.length ? "no" : "ok"}`} onClick={() => setMTab("info")}>{errors.length ? `✕ ${errors.length}` : "✓"}</button>
+          </span>
+        </div>
+        <DeckMenu onDuplicate={() => { onDuplicate(); flash(t("Mazo duplicado: lo tienes en Mis mazos.")); }} onDelete={onDelete} extra={[
+          ...EXPORTS.map((e) => ({ label: t(e.label), hint: t(e.hint), run: () => doExport(e.f) })),
+          { label: t("Descargar .txt"), hint: t("Formato Piltover Archive"), run: () => download(`${deck.name}.txt`, exportDeck(cat, deck, "pa"), "text/plain") },
+        ]} />
+      </div>
+      <div className="m-icon-tabs" role="tablist">
+        <button role="tab" aria-selected={mTab === "deck"} onClick={() => setMTab("deck")} aria-label={t("Mazo")} title={t("Mazo")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2" /><path d="M5 7v12a2 2 0 0 0 2 2h9" /></svg>
+        </button>
+        <button role="tab" aria-selected={mTab === "stats"} onClick={() => setMTab("stats")} aria-label={t("Estadísticas")} title={t("Estadísticas")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6" /></svg>
+        </button>
+        <button role="tab" aria-selected={mTab === "info"} onClick={() => setMTab("info")} aria-label={t("Información")} title={t("Información")}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></svg>
+        </button>
+      </div>
+      {msg && <div className="notice m-flash">{msg}</div>}
+      {mTab === "deck" && (
+        <>
+          <button className="m-addbar" onClick={() => setAdding(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+            {t("Añade cartas")}
+          </button>
+          <PhoneDeckList lines={lines} setQty={setQty} openCard={openCard} legend={legend} onAdd={() => setAdding(true)} />
+        </>
+      )}
+      {mTab === "stats" && (
+        <>
+          <Stats cat={cat} deck={deck} />
+          {legend && <button className="btn" onClick={() => { calcRunes(); flash(t("Runas calculadas.")); }} title={t("Reparte 12 runas según el coste de poder del mazo")}>{t("Calcular runas")}</button>}
+        </>
+      )}
+      {mTab === "info" && (
+        <div className="m-info">
+          <div className="m-deck-sum" style={{ ["--art" as string]: art ? `url("${art}")` : "none" }}>
+            <span className="row" style={{ gap: 6 }}>{legend ? <><Runes ds={legend.domains} /><b>{legend.name}</b></> : <span className="muted">{t("Elige una leyenda para empezar")}</span>}</span>
+            <span className="m-ds-nums"><b>{sum.pct}%</b> <span className="muted">{t("tienes {have} de {total}", { have: sum.have, total: sum.total })}</span></span>
+            {cost.has && <span className="muted">{t("mazo {full} · te falta {missing}", { full: eur(cost.full), missing: eur(cost.missing) })}</span>}
+            <span className={`legal ${errors.length ? "no" : "ok"}`}>{legalText}</span>
+          </div>
+          {issues.length > 0 && <div className="issues">{issues.map((i) => <div key={i.text} className={i.level}>{i.level === "error" ? "✕" : "!"} {i.text}</div>)}</div>}
+          <div className="zone-counts">
+            <ZoneChip label={t("Leyenda")} n={zoneCount(deck, "legend")} t={1} />
+            <ZoneChip label={t("Mazo")} n={mainN} t={RULES.mainWithChampion} />
+            <ZoneChip label={t("Campos")} n={zoneCount(deck, "battlefields")} t={RULES.battlefields} />
+            <ZoneChip label={t("Runas")} n={zoneCount(deck, "runes")} t={RULES.runes} />
+            <ZoneChip label={t("Banquillo")} n={zoneCount(deck, "side")} t={RULES.sideMax} max />
+          </div>
+          {sum.missing.length > 0 && <Missing missing={sum.missing} onCopy={flash} />}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="page builder" style={{ ["--acc" as string]: legend ? domainColor(legend) : undefined }}>
@@ -365,33 +483,14 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
                   )}
                 </>
               )}
-              <div className="menu-wrap">
-                <button className="btn btn-sm" onClick={() => setMenu(!menu)} aria-expanded={menu}>{t("Exportar")} ▾</button>
-                {menu && (
-                  <div className="menu" role="menu">
-                    {EXPORTS.map((e) => <button key={e.f} role="menuitem" onClick={() => doExport(e.f)}><span>{t(e.label)}</span><small>{t(e.hint)}</small></button>)}
-                    <button role="menuitem" onClick={() => { setMenu(false); download(`${deck.name}.txt`, exportDeck(cat, deck, "pa"), "text/plain"); }}><span>{t("Descargar .txt")}</span><small>{t("Formato Piltover Archive")}</small></button>
-                  </div>
-                )}
-              </div>
+              {exportMenu}
             </div>
           </div>
 
           {tab === "stats" ? <Stats cat={cat} deck={deck} /> : (
             <>
-              {sum.missing.length > 0 && <Missing missing={sum.missing} onCopy={flash} />}
-              <div className="zones-top">
-                <ZoneBlock title={t("Leyenda")} zone="legend" {...zoneProps} empty={t("Arrastra aquí una leyenda.")} />
-                <ZoneBlock title={t("Campeón elegido")} zone="champion" {...zoneProps}
-                  empty={legend ? t("Arrastra un campeón de {champion}.", { champion: legend.tags[0] ?? legend.name }) : t("Elige antes la leyenda.")} />
-                <ZoneBlock title={t("Campos de batalla")} zone="battlefields" {...zoneProps} count={`${zoneCount(deck, "battlefields")}/${RULES.battlefields}`} empty={t("Tres campos distintos.")} />
-              </div>
-              <ZoneBlock title={t("Mazo principal")} zone="main" {...zoneProps} grouped
-                count={`${zoneCount(deck, "main") + zoneCount(deck, "champion")}/${RULES.mainWithChampion}`} empty={t("Arrastra cartas aquí o haz clic en ellas en el buscador.")} />
-              <ZoneBlock title={t("Runas")} zone="runes" {...zoneProps} count={`${zoneCount(deck, "runes")}/${RULES.runes}`} empty={t("12 runas de los dominios de tu leyenda.")}
-                extra={legend && <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); calcRunes(); }} title={t("Reparte 12 runas según el coste de poder del mazo")}>{t("Calcular runas")}</button>} />
-              <ZoneBlock title={t("Banquillo")} zone="side" {...zoneProps} count={`${zoneCount(deck, "side")}/${RULES.sideMax}`} empty={t("Hasta 10 cartas. Arrástralas aquí o usa el botón B.")} />
-              <p className="hint">{t("Arrastra cartas entre zonas para moverlas, o fuera del mazo (al buscador) para quitar una copia. Pulsa el título de una zona para plegarla, y su esquina inferior derecha para cambiar su alto.")}</p>
+              {zonesEl}
+              <p className="hint kbd-only">{t("Arrastra cartas entre zonas para moverlas, o fuera del mazo (al buscador) para quitar una copia. Pulsa el título de una zona para plegarla, y su esquina inferior derecha para cambiar su alto.")}</p>
             </>
           )}
         </div>
@@ -423,7 +522,7 @@ function Missing({ missing, onCopy }: { missing: { card: Card; qty: number }[]; 
 
 function ZoneBlock({ title, zone, lines, view, setQty, openCard, empty, count, grouped, extra, collapsed, toggleZone, onDropZone }: {
   title: string; zone: Zone; deck: Deck; lines: ReturnType<typeof deckLines>; view: "grid" | "list"; size: number;
-  setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card) => void; empty: string; count?: string; grouped?: boolean; extra?: React.ReactNode;
+  setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void; empty: string; count?: string; grouped?: boolean; extra?: React.ReactNode;
   collapsed: Zone[]; toggleZone: (z: Zone) => void; onDropZone: (z: Zone, d: Drag) => void;
 }) {
   const [over, setOver] = useState(false);
@@ -462,7 +561,7 @@ function ZoneBlock({ title, zone, lines, view, setQty, openCard, empty, count, g
 type Line = ReturnType<typeof deckLines>[number];
 const ownStatus = (l: Line) => (l.owned >= l.qty ? "ok" : l.owned > 0 ? "part" : "no");
 
-function DeckCard({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card) => void }) {
+function DeckCard({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void }) {
   return (
     <div className={`vis-card own-b-${ownStatus(l)}${l.card.landscape ? " land" : ""}`} draggable onDragStart={(e) => startDrag(e, { key: l.card.key, from: zone })}
       title={t("{name} · tienes {n}", { name: l.card.name, n: l.owned })}>
@@ -477,7 +576,7 @@ function DeckCard({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: 
   );
 }
 
-function DeckRow({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card) => void }) {
+function DeckRow({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void }) {
   const src = useCardSrc(l.card, 160);
   return (
     <div className="dline img-line" draggable onDragStart={(e) => startDrag(e, { key: l.card.key, from: zone })} style={{ ["--c" as string]: domainColor(l.card) }}>
@@ -490,6 +589,69 @@ function DeckRow({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (
         <button onClick={() => setQty(zone, l.card.key, l.qty - 1)} aria-label={t("Quitar una")}>−</button>
         <span>{l.qty}</span>
         <button onClick={() => setQty(zone, l.card.key, l.qty + 1)} aria-label={t("Añadir una")}>+</button>
+      </span>
+    </div>
+  );
+}
+
+/** Móvil: el mazo como lista por secciones, con foto, precio y − +. */
+function PhoneDeckList({ lines, setQty, openCard, legend, onAdd }: {
+  lines: Line[]; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void; legend?: Card; onAdd: () => void;
+}) {
+  const map = usePrices((s) => s.map);
+  const profile = usePriceProfile();
+  const price = (c: Card) => priceOf(map.get(c.key), profile);
+  const sorted = [...lines].sort((a, b) => (a.card.energy ?? 99) - (b.card.energy ?? 99) || a.card.name.localeCompare(b.card.name));
+  const of = (z: Zone) => sorted.filter((l) => l.zone === z);
+  const main = [...of("champion"), ...of("main")];
+  const sections: { id: string; label: string; rows: Line[] }[] = [
+    { id: "legend", label: t("Leyenda"), rows: of("legend") },
+    ...MAIN_GROUPS.map((g, gi) => ({ id: g.id, label: t(g.label), rows: main.filter((r) => g.test(r.card) && !MAIN_GROUPS.slice(0, gi).some((p) => p.test(r.card))) })),
+    { id: "battlefields", label: t("Campos de batalla"), rows: of("battlefields") },
+    { id: "runes", label: t("Runas"), rows: of("runes") },
+    { id: "side", label: t("Banquillo"), rows: of("side") },
+  ].filter((s) => s.rows.length);
+  const all = sections.flatMap((s) => s.rows.map((r) => r.card));
+  return (
+    <div className="m-deck-list">
+      {!legend && <button className="m-empty-legend" onClick={onAdd}>{t("Elige una leyenda para empezar")}</button>}
+      {sections.map((s) => {
+        const n = s.rows.reduce((a, r) => a + r.qty, 0);
+        const total = s.rows.reduce((a, r) => a + (price(r.card) ?? 0) * r.qty, 0);
+        return (
+          <section key={s.id} className="m-dsec">
+            <div className="m-dsec-h">
+              <b>{s.label}</b>
+              <span>{n === 1 ? t("1 carta") : t("{n} cartas", { n })}{total > 0 && <><br />{eur(total)}</>}</span>
+            </div>
+            {s.rows.map((l) => <PhoneDeckRow key={l.zone + l.card.key} l={l} price={price(l.card)} setQty={setQty} onOpen={() => openCard(l.card, all)} />)}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+function PhoneDeckRow({ l, price, setQty, onOpen }: { l: Line; price: number | null | undefined; setQty: (z: Zone, k: string, n: number) => void; onOpen: () => void }) {
+  const src = useCardSrc(l.card, 220);
+  const st = ownStatus(l);
+  return (
+    <div className="m-drow">
+      <button className="m-dthumb" onClick={onOpen} aria-label={l.card.name} style={{ backgroundImage: src ? `url("${src}")` : undefined }}>
+        {price != null && price > 0 && <span>{eur(price)}</span>}
+      </button>
+      <button className="m-dinfo" onClick={onOpen}>
+        <span className="m-dname">{l.card.name}</span>
+        <span className="m-dmeta">
+          {l.card.energy != null && <Energy value={l.card.energy} />}
+          <Runes ds={l.card.domains} />
+          <span className={`m-down own-${st}`} title={t("Tienes {n}", { n: l.owned })}>{Math.min(l.owned, l.qty)}/{l.qty}</span>
+        </span>
+      </button>
+      <span className="m-dstep">
+        <button onClick={() => setQty(l.zone, l.card.key, l.qty - 1)} aria-label={t("Quitar una")}>−</button>
+        <b>{l.qty}</b>
+        <button onClick={() => setQty(l.zone, l.card.key, l.qty + 1)} aria-label={t("Añadir una")}>+</button>
       </span>
     </div>
   );

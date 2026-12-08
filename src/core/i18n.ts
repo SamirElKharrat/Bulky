@@ -41,7 +41,7 @@ export const locale = () => UI_LANGS.find((x) => x.id === current)!.locale;
 /** Traduce un texto escrito en español. */
 export function t(es: string, vars?: Record<string, string | number>): string {
   // "Todos|idiomas": lo que va tras | solo distingue frases iguales en español con otra traducción
-  let s = DICTS[current][es] || es.replace(/|[^|]*$/, "");
+  let s = DICTS[current][es] || es.replace(/\|[^|]*$/, "");
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
   return s;
 }

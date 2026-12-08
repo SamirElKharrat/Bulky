@@ -14,6 +14,14 @@ export const UPDATE_REPO = GITHUB_REPO;
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
   {
+    version: "0.3.0",
+    items: [
+      N("Bulky se adapta a ventanas estrechas y a pantallas de móvil"),
+      N("Cada cambio en tu colección queda apuntado, para poder sincronizar más adelante"),
+      N("Fotos de las cartas preparadas para la futura app del móvil"),
+    ],
+  },
+  {
     version: "0.2.2",
     items: [
       N("Bulky en inglés, francés y chino (Ajustes → Idioma)"),

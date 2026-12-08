@@ -8,6 +8,7 @@
 #   4. Cuando termine (unos 15-20 min), en Releases aparece un borrador "Bulky v0.3.0" con:
 #        - Bulky_x.y.z_x64-setup.exe y .msi  → Windows
 #        - Bulky_x.y.z_universal.dmg         → Mac (chip Apple e Intel)
+#        - cards-pack.zip y cards-pack.json  → fotos de las cartas para el móvil
 #      Revísalo y pulsa "Publish release".
 #
 # Es gratis en repositorios públicos.
@@ -79,3 +80,32 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  # Paquete con las fotos de las cartas para la app del móvil, que lo baja la primera vez
+  # (el escritorio ya las lleva dentro). Queda en la misma Release:
+  #   cards-pack.zip   → carpeta cards/ y data/local-images.json
+  #   cards-pack.json  → versión, número de fotos, tamaño y huella (sha256) para saber si hay que volver a bajarlo
+  # Dirección fija para el móvil: https://github.com/<repo>/releases/latest/download/cards-pack.zip
+  fotos:
+    name: Paquete de fotos
+    needs: compilar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Empaquetar y subir a la Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          cd public
+          # -0: las fotos webp ya van comprimidas
+          zip -q -r -0 ../cards-pack.zip cards data/local-images.json
+          cd ..
+          COUNT=$(ls public/cards | wc -l)
+          BYTES=$(stat -c %s cards-pack.zip)
+          SHA=$(sha256sum cards-pack.zip | cut -d' ' -f1)
+          echo "{\"version\":\"$VERSION\",\"count\":$COUNT,\"bytes\":$BYTES,\"sha256\":\"$SHA\"}" > cards-pack.json
+          cat cards-pack.json
+          gh release upload "v$VERSION" cards-pack.zip cards-pack.json --clobber

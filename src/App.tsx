@@ -25,6 +25,9 @@ import { useUpdates } from "./core/updates";
 type View = { name: "home" } | { name: "set"; id: string } | { name: "add" } | { name: "search" } | { name: "collection" } | { name: "decks" } | { name: "sales" } | { name: "news" } | { name: "soon"; title: string; text: string };
 
 const SOON: Record<string, string> = {};
+/** Secciones que en el móvil van juntas bajo un mismo botón de abajo. */
+const HOME: string[] = ["home", "set", "news"];
+const COLLS: string[] = ["collection", "decks", "sales"];
 
 export default function App() {
   const [cat, setCat] = useState<Catalog | null>(null);
@@ -107,11 +110,19 @@ export default function App() {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [leaving, leaveSave]);
-  const openCard = useCallback((c: Card) => setCard(c), []);
+  // list: las cartas que se veían, para pasar de una a otra en el móvil
+  const [cardList, setCardList] = useState<Card[] | undefined>();
+  // coll: colección abierta al pulsar la carta (Añadir y Quitar van ahí)
+  const [cardColl, setCardCollCtx] = useState<string | undefined>();
+  const openCard = useCallback((c: Card, list?: Card[], coll?: string) => { setCard(c); setCardList(list); setCardCollCtx(coll); }, []);
 
   const nav = (label: string, v: View, active: boolean, extra?: React.ReactNode) => (
     <button key={label} aria-current={active ? "page" : undefined} onClick={() => go(v)}>{label}{extra}</button>
   );
+
+  // Móvil: selector arriba de las secciones que van juntas bajo un botón de abajo
+  const switchTabs: [View["name"], string][] | null = HOME.includes(view.name) ? [["home", t("Expansiones")], ["news", t("Noticias")]]
+    : COLLS.includes(view.name) ? [["collection", t("Colecciones")], ["decks", t("Mazos")], ["sales", t("Ventas")]] : null;
 
   return (
     <div className="shell" key={uiLang}>
@@ -136,7 +147,32 @@ export default function App() {
           </button>
         </div>
       </aside>
+      {/* Móvil: barra fija abajo. Inicio agrupa expansiones y noticias; Colecciones, también mazos y ventas.
+          Escáner abre por ahora Añadir cartas, hasta que exista el escáner. */}
+      <nav className="tabbar" aria-label={t("Secciones")}>
+        {([
+          ["home", t("Inicio"), HOME.includes(view.name), "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"],
+          ["search", t("Buscar"), view.name === "search", "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20"],
+          ["collection", t("Colecciones"), COLLS.includes(view.name), "M4 6h6l2 2h8v11H4z"],
+          ["add", t("Escáner"), view.name === "add", "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 8h6v8H9z"],
+        ] as const).map(([name, label, on, d]) => (
+          <button key={name} aria-current={on ? "page" : undefined} onClick={() => go({ name } as View)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
+            <span>{label}</span>
+            {name === "home" && unreadNews > 0 && <i className="tab-dot" />}
+          </button>
+        ))}
+      </nav>
       <main className="main">
+        {switchTabs && (
+          <div className="group-switch" role="tablist">
+            {switchTabs.map(([n, l]) => (
+              <button key={n} role="tab" aria-selected={view.name === n || (n === "home" && view.name === "set")} onClick={() => go({ name: n } as View)}>
+                {l}{n === "news" && unreadNews > 0 && <i className="tab-dot" />}
+              </button>
+            ))}
+          </div>
+        )}
         {error ? (
           <div className="page"><div className="notice bad">{error}</div></div>
         ) : !cat ? (
@@ -161,7 +197,7 @@ export default function App() {
           <div className="page"><h1>{view.title}</h1><div className="soon-page">{view.text}<br /><br />{t("Esta sección llegará en las siguientes fases.")}</div></div>
         )}
       </main>
-      {card && <CardDialog card={card} onClose={() => setCard(null)} />}
+      {card && <CardDialog key={card.key} card={card} list={cardList} coll={cardColl} onNav={setCard} onClose={() => setCard(null)} />}
       <AskCollection />
       {leaving && !leaveSave && (
         <div className="overlay" onClick={() => setLeaving(null)} role="presentation">

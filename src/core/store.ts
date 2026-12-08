@@ -31,6 +31,24 @@ const withColl = (k: string, coll: string) => { const p = parseEntryKey(k); retu
 
 export interface Batch { at: number; items: { key: string; qty: number }[] }
 
+/**
+ * Apunte: un cambio en las copias hecho en un equipo ("dev"). d = entryKey -> copias sumadas o restadas.
+ * Sumando todos los apuntes de todos los equipos sale la colección; así se podrá sincronizar sin pisar cambios.
+ */
+export interface Op { id: string; at: number; dev: string; d: Record<string, number> }
+
+/** Diferencia entre dos colecciones como apunte (vacío si no cambió nada). */
+export function diffEntries(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
+  const d: Record<string, number> = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = (b[k] ?? 0) - (a[k] ?? 0);
+    if (x) d[k] = x;
+  }
+  return d;
+}
+
+const newOp = (dev: string, d: Record<string, number>): Op => ({ id: crypto.randomUUID(), at: Date.now(), dev, d });
+
 interface State {
   /** entryKey -> copias */
   entries: Record<string, number>;
@@ -54,6 +72,10 @@ interface State {
   shareBase: string;
   lastLang: Lang;
   lastBatch: Batch | null;
+  /** Identificador de este equipo (para los apuntes). */
+  deviceId: string;
+  /** Historial de cambios en las copias, del más antiguo al más nuevo. */
+  ops: Op[];
   addMany: (items: { key: string; qty: number }[]) => void;
   undoLastBatch: () => void;
   setQty: (key: string, qty: number) => void;
@@ -109,6 +131,8 @@ export const useStore = create<State>()(
       shareBase: "",
       lastLang: "EN",
       lastBatch: null,
+      deviceId: crypto.randomUUID(),
+      ops: [],
       addMany: (items) =>
         setState((s) => {
           const entries = { ...s.entries };
@@ -307,7 +331,7 @@ export const useStore = create<State>()(
         }),
     }),
     {
-      name: "bulksort-v1", storage: createJSONStorage(() => idbStorage), version: 3,
+      name: "bulksort-v1", storage: createJSONStorage(() => idbStorage), version: 4,
       // v1 -> v2: todas las copias pasan a la colección "Mi bulk".
       migrate: (old, version) => {
         const st = (old ?? {}) as Partial<State>;
@@ -337,11 +361,31 @@ export const useStore = create<State>()(
           if (st.lastLang) st.lastLang = fix(st.lastLang);
           st.lastBatch = null;
         }
+        // v3 -> v4: nace el historial de apuntes; el primero es lo que ya había.
+        if (version < 4) {
+          st.deviceId = st.deviceId ?? crypto.randomUUID();
+          const d = diffEntries({}, st.entries ?? {});
+          st.ops = Object.keys(d).length ? [newOp(st.deviceId, d)] : [];
+        }
         return st as State;
       },
     },
   ),
 );
+
+// Cada vez que cambian las copias, por el motivo que sea (botones, importar, restaurar copia…), se guarda un apunte.
+// No cuenta la carga inicial desde el disco ni los apuntes que lleguen de otro equipo (ver withoutOps).
+let recording = true;
+/** Aplica cambios en las copias sin apuntarlos (para los que llegan ya apuntados de otro equipo). */
+export function withoutOps(fn: () => void) {
+  recording = false;
+  try { fn(); } finally { recording = true; }
+}
+useStore.subscribe((s, prev) => {
+  if (!recording || s.entries === prev.entries || !useStore.persist.hasHydrated()) return;
+  const d = diffEntries(prev.entries, s.entries);
+  if (Object.keys(d).length) useStore.setState({ ops: [...s.ops, newOp(s.deviceId, d)] });
+});
 
 /** Copias totales por carta (sumando idiomas y foil). */
 export function ownedByCard(entries: Record<string, number>): Map<string, number> {

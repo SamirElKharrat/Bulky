@@ -1,3 +1,4 @@
+import { usePhone } from "../ui/usePhone";
 import { useEffect, useMemo, useState } from "react";
 import type { Catalog } from "../core/catalog";
 import { norm } from "../core/catalog";
@@ -21,7 +22,7 @@ export function useSalePricing() {
   return { market, final };
 }
 
-export function SalesView({ cat, openCard }: { cat: Catalog; openCard: (c: Card) => void }) {
+export function SalesView({ cat, openCard }: { cat: Catalog; openCard: (c: Card, list?: Card[], coll?: string) => void }) {
   const lists = useStore((s) => s.saleLists);
   const saveSaleList = useStore((s) => s.saveSaleList);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -35,8 +36,9 @@ export function SalesView({ cat, openCard }: { cat: Catalog; openCard: (c: Card)
     <div className="page">
       <div className="page-head">
         <div><h1>{t("Ventas")}</h1></div>
-        <button className="btn btn-primary" onClick={create}>{t("Nueva lista")}</button>
+        <button className="btn btn-primary hide-phone" onClick={create}>{t("Nueva lista")}</button>
       </div>
+      <button className="fab show-phone" onClick={create} aria-label={t("Nueva lista")}>+</button>
       {!lists.length && <div className="empty">{t("Aún no tienes listas. Crea una, o selecciona cartas en Colecciones y pulsa \"Añadir a una lista de venta\".")}</div>}
       <div className="sale-lists">
         {lists.map((l) => {
@@ -45,7 +47,7 @@ export function SalesView({ cat, openCard }: { cat: Catalog; openCard: (c: Card)
           const first = l.items.map((it) => cat.byKey.get(it.cardKey)).find(Boolean);
           return (
             <button key={l.id} className="sale-tile" onClick={() => setOpenId(l.id)}>
-              <span className="st-thumbs">{l.items.slice(0, 4).map((it) => <Thumb key={it.id} card={cat.byKey.get(it.cardKey)} />)}{!first && <span className="muted">{t("Vacía")}</span>}</span>
+              <span className="st-thumbs">{l.items.slice(0, 4).map((it) => <Thumb key={it.id} card={cat.byKey.get(it.cardKey)} />)}{!first && <span className="st-empty" aria-label={t("Vacía")} />}</span>
               <span className="st-body">
                 <b>{l.name}</b>
                 <span className="muted mono">{copies === 1 ? t("{n} carta", { n: copies }) : t("{n} cartas", { n: copies })} · {new Date(l.updatedAt).toLocaleDateString(locale())}</span>
@@ -67,7 +69,7 @@ function ThumbImg({ card }: { card: Card }) {
   return src ? <img src={src} alt="" /> : null;
 }
 
-function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleList; openCard: (c: Card) => void; onBack: () => void }) {
+function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleList; openCard: (c: Card, list?: Card[], coll?: string) => void; onBack: () => void }) {
   const saveSaleList = useStore((s) => s.saveSaleList);
   const deleteSaleList = useStore((s) => s.deleteSaleList);
   const removeFromSale = useStore((s) => s.removeFromSale);
@@ -79,6 +81,14 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
   const [link, setLink] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
+  const phone = usePhone();
+  const [mMenu, setMMenu] = useState(false);
+  useEffect(() => {
+    if (!mMenu) return;
+    const close = (e: Event) => { if (!(e.target as Element).closest?.(".m-head .menu-wrap")) setMMenu(false); };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [mMenu]);
 
   const total = list.items.reduce((a, it) => a + final(it, list.round) * it.qty, 0);
   const copies = list.items.reduce((a, it) => a + it.qty, 0);
@@ -106,26 +116,7 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
     catch { flash(t("No se pudo copiar el enlace.")); }
   };
 
-  return (
-    <div className="page">
-      <div className="sale-head">
-        <button className="btn btn-sm btn-quiet" onClick={onBack}>← {t("Mis listas")}</button>
-        <input className="deck-name" value={list.name} onChange={(e) => saveSaleList({ ...list, name: e.target.value })} aria-label={t("Nombre de la lista")} />
-        <span className="muted mono">{copies === 1 ? t("{n} carta", { n: copies }) : t("{n} cartas", { n: copies })}</span>
-        <span style={{ marginLeft: "auto" }} className="row">
-          {confirmDel
-            ? <><span className="muted">{t("Las cartas vuelven a su colección.")}</span><button className="btn btn-sm btn-danger" onClick={() => { deleteSaleList(list.id); onBack(); }}>{t("Eliminar lista")}</button><button className="btn btn-sm" onClick={() => setConfirmDel(false)}>{t("No")}</button></>
-            : <button className="btn btn-sm btn-quiet" onClick={() => setConfirmDel(true)}>{t("Eliminar lista")}</button>}
-        </span>
-      </div>
-      {msg && <div className="notice">{msg}</div>}
-
-      <div className="sale-layout">
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
-          <div className="row">
-            <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>+ {t("Añadir cartas de mis colecciones")}</button>
-          </div>
-          {!list.items.length ? <div className="empty">{t("La lista está vacía. Añade cartas de tus colecciones.")}</div> : (
+  const rowsEl = !list.items.length ? <div className="empty">{t("La lista está vacía. Añade cartas de tus colecciones.")}</div> : (
             <div className="sale-rows">
               {list.items.map((it) => {
                 const c = cat.byKey.get(it.cardKey);
@@ -155,7 +146,131 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
                 );
               })}
             </div>
-          )}
+          );
+  const previewEl = preview && (
+    <div className="overlay" onClick={() => setPreview(null)} role="presentation">
+      <div className="preview-wrap" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head" style={{ marginBottom: 8 }}><span className="lbl" style={{ color: "#fff" }}>{t("Vista previa del enlace")}</span><button className="btn btn-sm" onClick={() => setPreview(null)} aria-label={t("Cerrar vista previa")}>✕</button></div>
+        <SharePage data={preview} />
+      </div>
+    </div>
+  );
+
+  // ---------- Móvil ----------
+  if (phone) {
+    const act = (f: () => void) => () => { setMMenu(false); f(); };
+    // Secciones por colección de origen, como en ManaBox
+    const groups = new Map<string, SaleItem[]>();
+    for (const it of list.items) groups.set(it.fromColl ?? "", [...(groups.get(it.fromColl ?? "") ?? []), it]);
+    const allCards = list.items.map((it) => cat.byKey.get(it.cardKey)).filter((c): c is Card => !!c);
+    return (
+      <div className="page m-sale">
+        <div className="m-head m-deck-head">
+          <button className="m-icon" onClick={onBack} aria-label={t("Mis listas")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <div className="m-dh-mid">
+            <input className="m-title-in" value={list.name} onChange={(e) => saveSaleList({ ...list, name: e.target.value })} aria-label={t("Nombre de la lista")} />
+            <span className="m-dh-sub">{copies === 1 ? t("{n} carta", { n: copies }) : t("{n} cartas", { n: copies })} · <b className="mono">{eur(total)}</b>{list.round ? <span>· {t("redondeado")}</span> : null}</span>
+          </div>
+          <span className="menu-wrap">
+            <button className="m-icon" onClick={() => setMMenu(!mMenu)} aria-expanded={mMenu} aria-label={t("Opciones")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5h.01M12 12h.01M12 19h.01" /></svg></button>
+            {mMenu && (
+              <div className="menu" role="menu">
+                <button role="menuitem" disabled={!link} onClick={act(copyLink)}><span>{t("Copiar enlace")}</span></button>
+                <button role="menuitem" disabled={!list.items.length} onClick={act(async () => setPreview(await payload()))}><span>{t("Ver como el comprador")}</span></button>
+                <button role="menuitem" onClick={act(() => saveSaleList({ ...list, round: list.round ? 0 : 1 }))}><span>{list.round ? t("No redondear precios") : t("Redondear precios")}</span></button>
+                <button role="menuitem" onClick={act(() => saveSaleList({ ...list, items: list.items.map((x) => ({ ...x, price: null })) }))}><span>{t("Volver a precios de Cardmarket")}</span></button>
+                <button role="menuitem" className="danger" onClick={act(() => setConfirmDel(true))}><span>{t("Eliminar lista")}</span><small>{t("Las cartas vuelven a su colección.")}</small></button>
+              </div>
+            )}
+          </span>
+        </div>
+        {confirmDel && (
+          <div className="notice bad m-del">
+            <span>{t("Las cartas vuelven a su colección.")}</span>
+            <span className="row"><button className="btn btn-sm" onClick={() => setConfirmDel(false)}>{t("Cancelar")}</button><button className="btn btn-sm btn-danger-solid" onClick={() => { deleteSaleList(list.id); onBack(); }}>{t("Eliminar lista")}</button></span>
+          </div>
+        )}
+        <button className="m-addbar" onClick={() => setAdding(true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+          {t("Añade cartas de tus colecciones")}
+        </button>
+        {!list.items.length && <div className="empty">{t("La lista está vacía. Añade cartas de tus colecciones.")}</div>}
+        <div className="m-deck-list">
+          {[...groups].map(([cid, items]) => {
+            const coll = collections.find((x) => x.id === cid);
+            const n = items.reduce((a, it) => a + it.qty, 0);
+            const sub = items.reduce((a, it) => a + final(it, list.round) * it.qty, 0);
+            return (
+              <section key={cid} className="m-dsec">
+                <div className="m-dsec-h" style={{ ["--c" as string]: coll?.color }}>
+                  <b className="m-coll-dot">{coll?.name ?? "—"}</b>
+                  <span>{n === 1 ? t("1 carta") : t("{n} cartas", { n })}<br />{eur(sub)}</span>
+                </div>
+                {items.map((it) => {
+                  const c = cat.byKey.get(it.cardKey);
+                  const m = market(it);
+                  return (
+                    <div key={it.id} className="m-drow m-srow">
+                      {c ? <SalePhoneThumb card={c} price={final(it, list.round)} onOpen={() => openCard(c, allCards)} /> : <span className="m-dthumb" />}
+                      <div className="m-dinfo">
+                        <button className="m-dname" onClick={() => c && openCard(c, allCards)}>{c?.name ?? it.cardKey}</button>
+                        <span className="m-dmeta m-smeta">{it.cardKey} · {it.lang}{it.foil ? " · foil" : ""}</span>
+                        <span className="m-dmeta">
+                          <PriceInput value={it.price} auto={m ?? 0} round={list.round} onChange={(v) => setItem(it.id, { price: v })} />
+                          <span className="m-smeta">€{it.price != null && m ? ` · CM ${eur(m)}` : ""}</span>
+                        </span>
+                      </div>
+                      <div className="m-sright">
+                        <span className="m-dstep">
+                          <button onClick={() => setSaleQty(list.id, it.id, it.qty - 1)} disabled={it.qty <= 1} aria-label={t("Una copia menos")}>−</button>
+                          <b>{it.qty}</b>
+                          <button onClick={() => setSaleQty(list.id, it.id, it.qty + 1)} aria-label={t("Una copia más")}>+</button>
+                        </span>
+                        <span className="m-sacts">
+                          <button className="m-sold" title={t("Quita la carta de la lista y de tu colección")} onClick={() => { removeFromSale(list.id, it.id, "sold"); flash(t("{name} marcada como vendida.", { name: c?.name ?? it.cardKey })); }}>{t("Vendida")}</button>
+                          <button className="m-sx" title={t("Quitar de la lista y devolver a su colección")} aria-label={t("Quitar de la lista")} onClick={() => removeFromSale(list.id, it.id, "return")}>✕</button>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </section>
+            );
+          })}
+        </div>
+        {msg && <div className="notice m-flash m-flash-hi">{msg}</div>}
+        {list.items.length > 0 && (
+          <button className="m-sharebar" disabled={!link} onClick={copyLink}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>
+            {t("Copiar enlace")} · {eur(total)}
+          </button>
+        )}
+        {adding && <AddFromCollection cat={cat} listId={list.id} onClose={() => setAdding(false)} />}
+        {previewEl}
+      </div>
+    );
+  }
+
+  return (
+    <div className="page">
+      <div className="sale-head">
+        <button className="btn btn-sm btn-quiet" onClick={onBack}>← {t("Mis listas")}</button>
+        <input className="deck-name" value={list.name} onChange={(e) => saveSaleList({ ...list, name: e.target.value })} aria-label={t("Nombre de la lista")} />
+        <span className="muted mono">{copies === 1 ? t("{n} carta", { n: copies }) : t("{n} cartas", { n: copies })}</span>
+        <span style={{ marginLeft: "auto" }} className="row">
+          {confirmDel
+            ? <><span className="muted">{t("Las cartas vuelven a su colección.")}</span><button className="btn btn-sm btn-danger" onClick={() => { deleteSaleList(list.id); onBack(); }}>{t("Eliminar lista")}</button><button className="btn btn-sm" onClick={() => setConfirmDel(false)}>{t("No")}</button></>
+            : <button className="btn btn-sm btn-quiet" onClick={() => setConfirmDel(true)}>{t("Eliminar lista")}</button>}
+        </span>
+      </div>
+      {msg && <div className="notice">{msg}</div>}
+
+      <div className="sale-layout">
+        <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
+          <div className="row">
+            <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>+ {t("Añadir cartas de mis colecciones")}</button>
+          </div>
+          {rowsEl}
         </div>
 
         <aside className="panel-box sale-panel">
@@ -182,15 +297,17 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
       </div>
 
       {adding && <AddFromCollection cat={cat} listId={list.id} onClose={() => setAdding(false)} />}
-      {preview && (
-        <div className="overlay" onClick={() => setPreview(null)} role="presentation">
-          <div className="preview-wrap" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-head" style={{ marginBottom: 8 }}><span className="lbl" style={{ color: "#fff" }}>{t("Vista previa del enlace")}</span><button className="btn btn-sm" onClick={() => setPreview(null)} aria-label={t("Cerrar vista previa")}>✕</button></div>
-            <SharePage data={preview} />
-          </div>
-        </div>
-      )}
+      {previewEl}
     </div>
+  );
+}
+
+function SalePhoneThumb({ card, price, onOpen }: { card: Card; price: number; onOpen: () => void }) {
+  const src = useCardSrc(card, 220);
+  return (
+    <button className="m-dthumb" onClick={onOpen} aria-label={card.name} style={{ backgroundImage: src ? `url("${src}")` : undefined }}>
+      {price > 0 && <span>{eur(price)}</span>}
+    </button>
   );
 }
 

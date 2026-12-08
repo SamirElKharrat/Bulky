@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { Catalog } from "../core/catalog";
 import { norm } from "../core/catalog";
 import type { Card, Domain } from "../core/types";
@@ -19,7 +19,7 @@ const TOKENS = "__token";
 /** Tipo para el filtro: las fichas van aparte. */
 const typeOf = (c: Card) => (c.token ? TOKENS : c.type);
 
-export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId: string; openSet: (id: string) => void; openCard: (c: Card) => void }) {
+export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId: string; openSet: (id: string) => void; openCard: (c: Card, list?: Card[], coll?: string) => void }) {
   const entries = useStore((s) => s.entries);
   const custom = useStore((s) => s.covers[setId]);
   const owned = useMemo(() => ownedByCard(entries), [entries]);
@@ -65,7 +65,10 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
 
   const ownedCount = list.filter((c) => owned.get(c.key)).length;
   const art = custom ?? meta.art;
-  const onOpen = useCallback((c: Card) => openCard(c), [openCard]);
+  // Se abre con la lista que se ve, para pasar de carta deslizando en el móvil
+  const listRef = useRef(list);
+  listRef.current = list;
+  const onOpen = useCallback((c: Card) => openCard(c, listRef.current), [openCard]);
   const dividers = [...cat.sets, ...cat.specials];
 
   return (

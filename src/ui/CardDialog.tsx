@@ -1,15 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePhone } from "./usePhone";
 import type { Card, Lang } from "../core/types";
 import { LANGS } from "../core/types";
 import { cardImage } from "../core/catalog";
 import { entryKey, parseEntryKey, useStore } from "../core/store";
 import { PROFILES, eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
-import { CardFace, domainColor } from "./CardTile";
+import { CardFace, domainColor, quickAdd } from "./CardTile";
 import { isBanned } from "../core/bans";
 import { t } from "../core/i18n";
 import { CHAMPION_UNIT, CardText, DOMAIN_ES, Energy, Might, Power, Rarity, Runes, TYPE_ES, VARIANT_ES, RARITY_ES } from "./icons";
 
-export function CardDialog({ card, onClose }: { card: Card; onClose: () => void }) {
+/**
+ * Ficha de una carta. En el móvil: la carta grande (se pasa a la anterior o la siguiente deslizando)
+ * y un panel abajo con tus copias, el precio y botones; "Detalles" despliega la ficha completa.
+ * list: las cartas que se veían al abrirla, para poder pasar de una a otra.
+ */
+export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; onClose: () => void; list?: Card[]; onNav?: (c: Card) => void; coll?: string }) {
+  const phone = usePhone();
+  const [details, setDetails] = useState(false);
   const entries = useStore((s) => s.entries);
   const setQty = useStore((s) => s.setQty);
   const custom = useStore((s) => s.cardImages[card.key]);
@@ -23,7 +31,7 @@ export function CardDialog({ card, onClose }: { card: Card; onClose: () => void 
   const collections = useStore((s) => s.collections);
   const lastCollection = useStore((s) => s.lastCollection);
   const moveEntries = useStore((s) => s.moveEntries);
-  const [addLang, setAddLang] = useState<Lang>("EN");
+  const [addLang, setAddLang] = useState<Lang>(() => useStore.getState().lastLang);
   const [addFoil, setAddFoil] = useState(false);
   const [addColl, setAddColl] = useState(collections.some((c) => c.id === lastCollection) ? lastCollection : collections[0]?.id);
   // Copias de esta carta, una línea por colección + idioma + foil
@@ -38,21 +46,8 @@ export function CardDialog({ card, onClose }: { card: Card; onClose: () => void 
   const addOne = () => { const k = entryKey(card.key, addLang, addFoil, addColl); setQty(k, (entries[k] ?? 0) + 1); };
 
   const big = custom ?? cardImage(card, 600);
-  return (
-    <div className="overlay" onClick={onClose} role="presentation">
-      <div className={`dialog${card.landscape ? " land" : ""}`} role="dialog" aria-modal="true" aria-label={card.name} style={{ ["--c" as string]: domainColor(card) }} onClick={(e) => e.stopPropagation()}>
-        <div className="pic">
-          {big ? <img src={big} alt={card.name} /> : <CardFace card={card} />}
-        </div>
-        <div className="body">
-          <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div>
-              <span className="lbl">{card.key}{card.variant !== "normal" ? ` · ${VARIANT_ES[card.variant] ? t(VARIANT_ES[card.variant]) : card.variant}` : ""}</span>
-              <h2 style={{ marginTop: 4 }}>{card.name}</h2>
-              {isBanned(card) && <span className="ban-tag inline" title={t("Lista oficial de Riot")}>{t("Prohibida en Construido")}</span>}
-            </div>
-            <button className="btn btn-quiet btn-sm" onClick={onClose} aria-label={t("Cerrar")}>✕</button>
-          </div>
+  const info = (
+    <>
           <dl className="facts">
             <div><dt>{t("Tipo")}</dt><dd>{card.supertype === "champion" && card.type !== "legend" ? t(CHAMPION_UNIT) : TYPE_ES[card.type] ? t(TYPE_ES[card.type]) : card.type}</dd></div>
             {card.energy != null && <div><dt>{t("Coste")}</dt><dd><Energy value={card.energy} />{card.power ? <Power value={card.power} d={card.domains[0]} /> : null}</dd></div>}
@@ -73,6 +68,8 @@ export function CardDialog({ card, onClose }: { card: Card; onClose: () => void 
             ) : <span className="muted">{t("Sin precio en Cardmarket.")}</span>}
             {total > 0 && price && <span className="hint">{total === 1 ? t("Tu copia vale {v}.", { v: eur(myValue) }) : t("Tus {n} copias valen {v}.", { n: total, v: eur(myValue) })}</span>}
           </div>
+          {/* En el móvil las copias se cambian con Añadir y Quitar */}
+          {!phone && (
           <div className="field">
             <span className="lbl">{t("Mis copias · {n}", { n: total })}</span>
             {!mine.length && <span className="muted">{t("Aún no la tienes.")}</span>}
@@ -103,9 +100,103 @@ export function CardDialog({ card, onClose }: { card: Card; onClose: () => void 
               <button className="btn btn-sm btn-primary" onClick={addOne}>+ 1</button>
             </div>
           </div>
+          )}
           {card.artist && <span className="hint">{t("Ilustración: {artist}", { artist: card.artist })}</span>}
+    </>
+  );
+
+  if (phone) return (
+    <PhoneCard card={card} list={list} onNav={(c) => { setDetails(false); onNav?.(c); }} onClose={onClose}>
+      <div className="mc-sum">
+        <h2>{card.name}</h2>
+        <span className="mc-set">{card.key}{card.rarity && RARITY_ES[card.rarity] ? <> · <Rarity r={card.rarity} />{t(RARITY_ES[card.rarity])}</> : null}</span>
+        {isBanned(card) && <span className="ban-tag inline">{t("Prohibida en Construido")}</span>}
+        <div className="mc-chips">
+          {mine.length ? mine.map((e) => {
+            const coll = collections.find((c) => c.id === e.coll);
+            return (
+              <span key={e.k} className="mc-chip">
+                <b>{e.q}×</b><span className="lang">{e.lang}</span>{e.foil && <span className="tag">{t("foil")}</span>}
+                <i style={{ background: coll?.color }} />{coll?.name ?? "—"}
+              </span>
+            );
+          }) : <span className="muted">{t("Aún no la tienes.")}</span>}
+        </div>
+        <span className="mc-price">
+          {price ? <><b>{t(PROFILES.find((p) => p.id === profile)!.label)}</b> {eur(priceOf(price, profile))}{priceOf(price, profile, true) != null && <span className="muted"> · {t("Foil")} {eur(priceOf(price, profile, true))}</span>}</>
+            : <span className="muted">{t("Sin precio en Cardmarket.")}</span>}
+        </span>
+      </div>
+      <div className="mc-actions">
+        {/* Como los botones − + de las cartas: en la colección abierta o donde ya está la carta; si es nueva, pregunta */}
+        <button onClick={() => quickAdd(card, 1, coll)} aria-label={t("Añadir una copia")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>{t("Añadir")}</span></button>
+        <button onClick={() => quickAdd(card, -1, coll)} disabled={coll ? !mine.some((e) => e.coll === coll) : !total} aria-label={t("Quitar una copia")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg><span>{t("Quitar")}</span></button>
+        <button onClick={() => setDetails(!details)} aria-expanded={details}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" /></svg><span>{t("Detalles")}</span></button>
+        <button onClick={onClose}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg><span>{t("Cerrar")}</span></button>
+      </div>
+      {details && <div className="mc-details" style={{ ["--c" as string]: domainColor(card) }}>{info}</div>}
+    </PhoneCard>
+  );
+
+  return (
+    <div className="overlay" onClick={onClose} role="presentation">
+      <div className={`dialog${card.landscape ? " land" : ""}`} role="dialog" aria-modal="true" aria-label={card.name} style={{ ["--c" as string]: domainColor(card) }} onClick={(e) => e.stopPropagation()}>
+        <div className="pic">
+          {big ? <img src={big} alt={card.name} /> : <CardFace card={card} />}
+        </div>
+        <div className="body">
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div>
+              <span className="lbl">{card.key}{card.variant !== "normal" ? ` · ${VARIANT_ES[card.variant] ? t(VARIANT_ES[card.variant]) : card.variant}` : ""}</span>
+              <h2 style={{ marginTop: 4 }}>{card.name}</h2>
+              {isBanned(card) && <span className="ban-tag inline" title={t("Lista oficial de Riot")}>{t("Prohibida en Construido")}</span>}
+            </div>
+            <button className="btn btn-quiet btn-sm" onClick={onClose} aria-label={t("Cerrar")}>✕</button>
+          </div>
+          {info}
         </div>
       </div>
+    </div>
+  );
+}
+
+const imgOf = (c: Card, custom: Record<string, string>) => custom[c.key] ?? cardImage(c, 600);
+
+/** Móvil: carta grande con la anterior y la siguiente asomando; se desliza con el dedo. */
+function PhoneCard({ card, list, onNav, onClose, children }: { card: Card; list?: Card[]; onNav: (c: Card) => void; onClose: () => void; children: React.ReactNode }) {
+  const custom = useStore((s) => s.cardImages);
+  const i = list ? list.findIndex((c) => c.key === card.key) : -1;
+  const prev = i > 0 ? list![i - 1] : null;
+  const next = i >= 0 && i < list!.length - 1 ? list![i + 1] : null;
+  const [dx, setDx] = useState(0);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const end = () => {
+    if (dx < -50 && next) onNav(next);
+    else if (dx > 50 && prev) onNav(prev);
+    start.current = null; setDx(0);
+  };
+  const slot = (c: Card | null, main = false) => (
+    <div className={`mc-slot${main ? " main" : ""}`}>
+      {c && (imgOf(c, custom) ? <img src={imgOf(c, custom)!} alt={main ? c.name : ""} draggable={false} /> : <CardFace card={c} />)}
+    </div>
+  );
+  return (
+    <div className="mcard" role="dialog" aria-modal="true" aria-label={card.name}>
+      <div className="mc-top">
+        <button onClick={onClose} aria-label={t("Cerrar")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+        {i >= 0 && list!.length > 1 && <span className="mono">{i + 1} / {list!.length}</span>}
+      </div>
+      <div className="mc-stage"
+        onTouchStart={(e) => { start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
+        onTouchMove={(e) => { const s0 = start.current; if (!s0) return; const x = e.touches[0].clientX - s0.x; if (Math.abs(x) > Math.abs(e.touches[0].clientY - s0.y)) setDx(x); }}
+        onTouchEnd={end} onTouchCancel={end}>
+        <div className="mc-track" style={{ transform: `translateX(calc(-1 * (var(--mc-w) + var(--mc-gap)) + ${dx}px))`, transition: dx ? "none" : undefined }}>
+          {slot(prev)}{slot(card, true)}{slot(next)}
+        </div>
+        {prev && <button className="mc-nav l" onClick={() => onNav(prev)} aria-label={t("Carta anterior")} />}
+        {next && <button className="mc-nav r" onClick={() => onNav(next)} aria-label={t("Carta siguiente")} />}
+      </div>
+      <div className="mc-sheet">{children}</div>
     </div>
   );
 }

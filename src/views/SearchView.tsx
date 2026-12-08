@@ -50,7 +50,7 @@ function Thumb({ card }: { card: Card }) {
   return <span className={`s-thumb${card.landscape ? " land" : ""}`}><CardFace card={card} w={120} /></span>;
 }
 
-export function SearchView({ cat, openCard, focusKey }: { cat: Catalog; openCard: (c: Card) => void; focusKey: number }) {
+export function SearchView({ cat, openCard, focusKey }: { cat: Catalog; openCard: (c: Card, list?: Card[], coll?: string) => void; focusKey: number }) {
   const collections = useStore((s) => s.collections);
   const priceMap = usePrices((s) => s.map);
   const profile = usePriceProfile();
@@ -97,7 +97,7 @@ export function SearchView({ cat, openCard, focusKey }: { cat: Catalog; openCard
 /* ------------------------------ Una carta ------------------------------ */
 function OneCard({ cat, qRef, owned, total, inColl, collections, openCard, scopeSelect, price }: {
   cat: Catalog; qRef: React.RefObject<HTMLInputElement>; owned: Map<string, Copy[]>; total: (k: string) => number; inColl: string | null;
-  collections: Collection[]; openCard: (c: Card) => void; scopeSelect: React.ReactNode; price: (c: Card) => number | null;
+  collections: Collection[]; openCard: (c: Card, list?: Card[], coll?: string) => void; scopeSelect: React.ReactNode; price: (c: Card) => number | null;
 }) {
   const [q, setQ] = useState("");
   const [onlyMine, setOnlyMine] = useState(false);
@@ -166,7 +166,7 @@ function allocate(copies: Copy[], n: number, collections: Collection[]): Record<
 
 function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, price }: {
   cat: Catalog; listRef: React.RefObject<HTMLTextAreaElement>; owned: Map<string, Copy[]>;
-  collections: Collection[]; openCard: (c: Card) => void; scopeSelect: React.ReactNode; price: (c: Card, foil: boolean) => number | null;
+  collections: Collection[]; openCard: (c: Card, list?: Card[], coll?: string) => void; scopeSelect: React.ReactNode; price: (c: Card, foil: boolean) => number | null;
 }) {
   const [text, setText] = useState(() => { try { return sessionStorage.getItem("bs-search-list") ?? ""; } catch { return ""; } });
   useEffect(() => { try { sessionStorage.setItem("bs-search-list", text); } catch { /* sin almacenamiento */ } }, [text]);

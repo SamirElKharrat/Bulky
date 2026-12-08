@@ -207,7 +207,7 @@ export function AddView({ cat }: { cat: Catalog }) {
           ))}
         </div>
       </div>
-      <p className="hint">{t("Intro añade · {x3} al final añade 3 copias · ↑ ↓ elige entre variantes · Alt + 1–4 cambia el idioma · Esc borra", { x3: "x3" })}</p>
+      <p className="hint kbd-only">{t("Intro añade · {x3} al final añade 3 copias · ↑ ↓ elige entre variantes · Alt + 1–4 cambia el idioma · Esc borra", { x3: "x3" })}</p>
     </div>
   );
 }

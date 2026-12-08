@@ -16,3 +16,4 @@ src-tauri/gen
 
 # Caché de los scripts de importación
 scripts/.cache
+scanner-data/
