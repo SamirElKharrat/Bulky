@@ -6,6 +6,10 @@
     {
       "source": "/lista",
       "destination": "/share.html"
+    },
+    {
+      "source": "/privacidad",
+      "destination": "/privacidad.html"
     }
   ]
 }

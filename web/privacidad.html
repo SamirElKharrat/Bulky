@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Privacidad · Bulky</title>
+    <meta name="description" content="Qué datos usa Bulky y qué hace con ellos." />
+    <link rel="icon" href="/bulky.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/bulky-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      :root { --bg: #ECEDEF; --surface: #FBFBFC; --ink: #17181C; --muted: #5F636B; --line: #DCDEE2; --acc: #2E7D4F; color-scheme: light; }
+      @media (prefers-color-scheme: dark) {
+        :root { --bg: #141518; --surface: #1C1D21; --ink: #ECEDF0; --muted: #9A9EA7; --line: #2E3036; --acc: #5DBB86; color-scheme: dark; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
+      .stripe { display: flex; height: 6px; }
+      .stripe i { flex: 1; }
+      .stripe i:nth-child(1) { background: #D93636; } .stripe i:nth-child(2) { background: #E8761C; } .stripe i:nth-child(3) { background: #C99A00; }
+      .stripe i:nth-child(4) { background: #1E9A5A; } .stripe i:nth-child(5) { background: #2C72D6; } .stripe i:nth-child(6) { background: #8445D6; }
+      main { max-width: 760px; margin: 0 auto; padding: 32px max(20px, env(safe-area-inset-left)) 56px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.3rem; text-decoration: none; color: inherit; }
+      .brand img { width: 28px; height: 28px; }
+      h1 { font-size: 2rem; line-height: 1.15; margin: 28px 0 6px; }
+      h2 { font-size: 1.15rem; margin: 30px 0 8px; }
+      p, li { color: var(--ink); }
+      .muted { color: var(--muted); font-size: .9rem; }
+      ul { padding-left: 1.2em; }
+      li + li { margin-top: 6px; }
+      a { color: var(--acc); }
+      section.en { margin-top: 48px; padding-top: 8px; border-top: 1px solid var(--line); }
+    </style>
+  </head>
+  <body>
+    <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <main>
+      <a class="brand" href="/"><img src="/bulky.svg" alt="" />Bulky</a>
+
+      <h1>Política de privacidad</h1>
+      <p class="muted">Última actualización: 8 de diciembre de 2026</p>
+
+      <p>Bulky es una app gratuita para ordenar tu colección de cartas de Riftbound. Está hecha para que tus datos sean tuyos: se guardan en tu aparato y, si quieres, en tu propio Google Drive. Bulky no tiene servidores propios que guarden tus datos.</p>
+
+      <h2>Qué se guarda en tu aparato</h2>
+      <p>Tus cartas, colecciones, mazos, listas de venta, fotos y ajustes se guardan solo en tu ordenador, dentro de la app. Nadie más los ve.</p>
+
+      <h2>Entrar con Google (opcional)</h2>
+      <p>Si pulsas «Entrar con Google», Bulky te pide permiso para tres cosas, y nada más:</p>
+      <ul>
+        <li><b>Tu correo</b> (<code>openid</code>, <code>email</code>): solo para mostrarte con qué cuenta has entrado.</li>
+        <li><b>Su propia carpeta oculta de Drive</b> (<code>drive.appdata</code>): ahí guarda una copia de tu colección para tenerla igual en tus otros aparatos, y las versiones anteriores durante 7 días.</li>
+      </ul>
+      <p>Bulky <b>no puede ver ni tocar ningún otro archivo de tu Google Drive</b>. La carpeta oculta solo la usa Bulky y no aparece entre tus archivos.</p>
+      <p>Los datos van directamente de tu aparato a tu Google Drive. No pasan por ningún servidor de Bulky. El permiso de Google se guarda en el llavero de tu sistema (Windows o macOS), no en un archivo.</p>
+      <p>El uso que hace Bulky de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de uso limitado.</p>
+
+      <h2>Lo que Bulky no hace</h2>
+      <ul>
+        <li>No vende, alquila ni comparte tus datos con nadie.</li>
+        <li>No muestra anuncios.</li>
+        <li>No usa analítica ni rastreadores.</li>
+        <li>No usa tus datos para entrenar inteligencia artificial.</li>
+      </ul>
+
+      <h2>Otras conexiones</h2>
+      <ul>
+        <li><b>Precios:</b> la app descarga los precios públicos de Cardmarket. No envía nada tuyo.</li>
+        <li><b>Actualizaciones:</b> la app comprueba en GitHub si hay una versión nueva.</li>
+        <li><b>Importar mazos:</b> si pegas un enlace de Piltover Archive, la app pide ese mazo a su web.</li>
+        <li><b>Listas de venta:</b> al compartir una lista, la lista va dentro del propio enlace, después del <code>#</code>. Esa parte no llega a ningún servidor; solo la lee el navegador de quien abre el enlace.</li>
+      </ul>
+
+      <h2>Borrar tus datos</h2>
+      <ul>
+        <li>En la app: <b>Ajustes → Cuenta y sincronización → Salir</b> desconecta tu cuenta de Google.</li>
+        <li>Para quitarle el acceso a Bulky desde Google: <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a> → Bulky → Quitar acceso.</li>
+        <li>Para borrar la copia que Bulky guarda en tu Drive: abre Google Drive en la web → <b>Configuración → Administrar aplicaciones → Bulky → Opciones → Eliminar datos ocultos de la aplicación</b>.</li>
+      </ul>
+
+      <h2>Contacto</h2>
+      <p>Si tienes cualquier duda, escribe en <a href="https://github.com/SamirElKharrat/Bulky/issues" target="_blank" rel="noopener">GitHub</a>.</p>
+
+      <section class="en" lang="en">
+        <h2>Privacy policy (English summary)</h2>
+        <p>Bulky is a free app for organising a Riftbound card collection. Your collection is stored on your own device. Bulky has no servers that store your data.</p>
+        <p>If you choose “Sign in with Google”, Bulky asks only for your email address (to show which account is connected) and for access to its own hidden app-data folder in your Google Drive (<code>drive.appdata</code>), where it keeps a copy of your collection to sync it between your devices, plus previous versions for 7 days. Bulky cannot see or change any other file in your Drive. Data goes directly from your device to your Google Drive, and the Google sign-in token is stored in your operating system’s keychain.</p>
+        <p>Bulky’s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements. Bulky does not sell or share your data, shows no ads, uses no analytics or trackers, and does not use your data to train AI models.</p>
+        <p>You can disconnect in Settings → Account and sync → Sign out, or revoke access at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>. To delete Bulky’s copy in your Drive, open Google Drive on the web → Settings → Manage apps → Bulky → Options → Delete hidden app data. Questions: <a href="https://github.com/SamirElKharrat/Bulky/issues" target="_blank" rel="noopener">GitHub</a>.</p>
+      </section>
+    </main>
+  </body>
+</html>

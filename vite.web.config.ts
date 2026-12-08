@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import pkg from "./package.json";
 
-// Web pública (Vercel): solo la landing (index.html) y la página de listas de venta (share.html).
+// Web pública (Vercel): la landing (index.html), la página de listas de venta (share.html) y la política de privacidad (privacidad.html).
 // La app de escritorio no se incluye aquí.
 export default defineConfig({
   root: resolve(__dirname, "web"),
@@ -14,6 +14,6 @@ export default defineConfig({
   build: {
     outDir: resolve(__dirname, "dist-web"),
     emptyOutDir: true,
-    rollupOptions: { input: { index: resolve(__dirname, "web/index.html"), share: resolve(__dirname, "web/share.html") } },
+    rollupOptions: { input: { index: resolve(__dirname, "web/index.html"), share: resolve(__dirname, "web/share.html"), privacidad: resolve(__dirname, "web/privacidad.html") } },
   },
 });
