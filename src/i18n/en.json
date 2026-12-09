@@ -637,5 +637,11 @@
  "Bulky en Android: tu colección en el móvil": "Bulky on Android: your collection on your phone",
  "Entra con Google en el móvil y sincroniza con el PC": "Sign in with Google on your phone and sync with your PC",
  "Fotos de las cartas sin internet": "Card photos without internet",
- "Salir solo desconecta ese aparato": "Sign out only disconnects that device"
+ "Salir solo desconecta ese aparato": "Sign out only disconnects that device",
+ "Actualizando… {pct}%": "Updating… {pct}%",
+ "No se encontró la actualización. Prueba con «Descargar».": "The update wasn't found. Try “Download”.",
+ "No se pudo actualizar: {err}": "Couldn't update: {err}",
+ "En el PC, actualiza Bulky desde Ajustes con un clic": "On PC, update Bulky from Settings in one click",
+ "«Descargar» baja directamente el archivo de tu sistema": "“Download” gets the file for your system directly",
+ "Se sincroniza solo al volver la conexión": "Syncs on its own when the connection comes back"
 }

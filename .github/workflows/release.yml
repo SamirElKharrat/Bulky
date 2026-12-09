@@ -8,6 +8,7 @@
 #   4. Cuando termine (unos 15-20 min), en Releases aparece un borrador "Bulky v0.3.0" con:
 #        - Bulky_x.y.z_x64-setup.exe y .msi  → Windows
 #        - Bulky_x.y.z_universal.dmg         → Mac (chip Apple e Intel)
+#        - latest.json y archivos .sig      → para el botón «Actualizar» del PC
 #        - Bulky_x.y.z_android.apk           → Android (firmada con bulky-android.jks)
 #        - cards-pack.zip y cards-pack.json  → fotos de las cartas para el móvil
 #      Revísalo y pulsa "Publish release".
@@ -70,8 +71,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Secreto del cliente de Google para "Entrar con Google" (ver docs/google-cloud.md)
           BULKY_GOOGLE_SECRET: ${{ secrets.BULKY_GOOGLE_SECRET }}
+          # Firma de las actualizaciones (botón «Actualizar» de Ajustes). Ver docs/actualizaciones.md
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
+          # Sube latest.json, que la app consulta para saber si hay versión nueva (en Windows, con el instalador .exe)
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
           releaseName: Bulky v__VERSION__
           releaseBody: |
             **Windows:** descarga `Bulky_…_x64-setup.exe` y ábrelo. Si sale "Windows protegió su PC", pulsa *Más información* → *Ejecutar de todas formas*.

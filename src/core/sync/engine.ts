@@ -292,6 +292,9 @@ export function startSync(): () => void {
     else onFocus();
   };
   document.addEventListener("visibilitychange", onVisibility);
+  // Al volver la conexión (p. ej. quitar el modo avión) se sube lo pendiente y se mira si hay algo nuevo
+  const onOnline = () => { if (sync().email) void syncNow("change"); };
+  window.addEventListener("online", onOnline);
 
   // Al cerrar con cambios sin subir, se intenta subir (máx. 3 s) antes de cerrar la ventana
   let unClose: (() => void) | undefined;
@@ -313,5 +316,6 @@ export function startSync(): () => void {
     stopped = true; stopDirty(); onChange = null; clearTimeout(changeTimer); unHydrate?.(); unClose?.();
     window.removeEventListener("focus", onFocus);
     document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("online", onOnline);
   };
 }

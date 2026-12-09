@@ -375,6 +375,17 @@ describe("al salir y volver a la app (móvil)", () => {
     expect(useStore.getState().entries).toEqual({ "OGN-001|EN|0|main": 1 });
   });
 
+  it("al volver la conexión con cambios sin subir, los sube solo", async () => {
+    await drive.write(null, await file(3, data({})));
+    setLocal({}, { rev: 3, hash: datos(drive)!.props.hash });
+    stop = startSync();
+    await idle();
+    useStore.setState({ entries: { "OGN-001|EN|0|main": 1 }, sync: { ...sync(), dirty: true } });
+    window.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(JSON.parse(datos(drive)!.content).rev).toBe(4));
+    expect(sync().dirty).toBe(false);
+  });
+
   it("al volver a la app, comprueba Drive", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     stop = startSync();

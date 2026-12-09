@@ -98,6 +98,9 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init());
     #[cfg(target_os = "android")]
     let builder = builder.plugin(google::android::plugin());
+    // Actualizar desde Ajustes (solo escritorio; en Android se instala la .apk nueva)
+    #[cfg(not(target_os = "android"))]
+    let builder = builder.plugin(tauri_plugin_updater::Builder::new().build()).plugin(tauri_plugin_process::init());
     builder
         .invoke_handler(tauri::generate_handler![
             fetch_cardmarket, fetch_url, open_url, save_file,

@@ -15,6 +15,14 @@ export const UPDATE_REPO = GITHUB_REPO;
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
   {
+    version: "0.5.1",
+    items: [
+      N("En el PC, actualiza Bulky desde Ajustes con un clic"),
+      N("«Descargar» baja directamente el archivo de tu sistema"),
+      N("Se sincroniza solo al volver la conexión"),
+    ],
+  },
+  {
     version: "0.5.0",
     items: [
       N("Bulky en Android: tu colección en el móvil"),
@@ -92,6 +100,33 @@ export function compareVersions(a: string, b: string): number {
 }
 
 export interface UpdateInfo { version: string; notes: string; url: string; date: string }
+
+export type DownloadOs = "android" | "windows" | "mac" | "other";
+
+/** Archivo de cada sistema en la Release (los nombres que pone release.yml). */
+const FILES: Record<Exclude<DownloadOs, "other">, (v: string) => string> = {
+  android: (v) => `Bulky_${v}_android.apk`,
+  windows: (v) => `Bulky_${v}_x64-setup.exe`,
+  mac: (v) => `Bulky_${v}_universal.dmg`,
+};
+
+/**
+ * Adónde lleva «Descargar»: directo al archivo de ese sistema (en Android se instala
+ * encima sin perder nada; en el PC se abre el instalador). En otro sistema, la página de la versión.
+ */
+export function downloadUrl(info: UpdateInfo, os: DownloadOs): string {
+  if (os === "other") return info.url;
+  return info.url.replace(/\/releases\/.*$/, `/releases/download/v${info.version}/${FILES[os](info.version)}`);
+}
+
+/** Sistema en el que corre la app, para elegir el archivo que se descarga. */
+export function currentOs(): DownloadOs {
+  const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  if (/Android/i.test(ua)) return "android";
+  if (/Windows/i.test(ua)) return "windows";
+  if (/Mac OS X|Macintosh/i.test(ua)) return "mac";
+  return "other";
+}
 
 type Status = "idle" | "checking" | "latest" | "available" | "error";
 interface UpdateState {

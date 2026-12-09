@@ -1,6 +1,6 @@
 [package]
 name = "bulksort"
-version = "0.5.0"
+version = "0.5.1"
 description = "Organiza tu bulk de Riftbound"
 edition = "2021"
 
@@ -27,6 +27,9 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 # El almacén de contraseñas del sistema no existe en Android
 [target.'cfg(not(target_os = "android"))'.dependencies]
 keyring = { version = "3", features = ["windows-native", "apple-native"] }
+# Actualizar la app del PC desde Ajustes (en Android se instala la .apk nueva)
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
 
 [dev-dependencies]
 tempfile = "3.27.0"

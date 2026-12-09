@@ -637,5 +637,11 @@
  "Bulky en Android: tu colección en el móvil": "Bulky 安卓版：把收藏带在手机上",
  "Entra con Google en el móvil y sincroniza con el PC": "在手机上用 Google 登录并与电脑同步",
  "Fotos de las cartas sin internet": "无网络也能显示卡牌图片",
- "Salir solo desconecta ese aparato": "退出登录只会断开该设备"
+ "Salir solo desconecta ese aparato": "退出登录只会断开该设备",
+ "Actualizando… {pct}%": "正在更新… {pct}%",
+ "No se encontró la actualización. Prueba con «Descargar».": "未找到更新。请尝试“下载”。",
+ "No se pudo actualizar: {err}": "无法更新：{err}",
+ "En el PC, actualiza Bulky desde Ajustes con un clic": "在电脑上，可在设置中一键更新 Bulky",
+ "«Descargar» baja directamente el archivo de tu sistema": "“下载”会直接获取适合你系统的文件",
+ "Se sincroniza solo al volver la conexión": "网络恢复时自动同步"
 }

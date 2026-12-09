@@ -637,5 +637,11 @@
  "Bulky en Android: tu colección en el móvil": "Bulky sur Android : ta collection sur ton téléphone",
  "Entra con Google en el móvil y sincroniza con el PC": "Connecte-toi avec Google sur ton téléphone et synchronise avec ton PC",
  "Fotos de las cartas sin internet": "Photos des cartes sans internet",
- "Salir solo desconecta ese aparato": "Se déconnecter ne déconnecte que cet appareil"
+ "Salir solo desconecta ese aparato": "Se déconnecter ne déconnecte que cet appareil",
+ "Actualizando… {pct}%": "Mise à jour… {pct}%",
+ "No se encontró la actualización. Prueba con «Descargar».": "Mise à jour introuvable. Essaie « Télécharger ».",
+ "No se pudo actualizar: {err}": "Impossible de mettre à jour : {err}",
+ "En el PC, actualiza Bulky desde Ajustes con un clic": "Sur PC, mets à jour Bulky depuis les Réglages en un clic",
+ "«Descargar» baja directamente el archivo de tu sistema": "« Télécharger » récupère directement le fichier de ton système",
+ "Se sincroniza solo al volver la conexión": "Se synchronise tout seul quand la connexion revient"
 }

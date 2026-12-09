@@ -3,7 +3,8 @@ import type { Catalog } from "../core/catalog";
 import { useStore, type Theme } from "../core/store";
 import { PROFILES, canRefreshPrices, usePrices, useProfileStore } from "../core/prices";
 import { COLL_COLORS } from "./CollectionDialog";
-import { APP_VERSION, CHANGELOG, useUpdates } from "../core/updates";
+import { APP_VERSION, CHANGELOG, currentOs, downloadUrl, useUpdates } from "../core/updates";
+import { canSelfUpdate, installUpdate } from "../core/selfUpdate";
 import { openExternal } from "../core/news";
 import { BackupControls } from "./BackupControls";
 import { SyncSection } from "./SyncSection";
@@ -36,6 +37,15 @@ export function SettingsPanel({ cat, onClose }: { cat: Catalog | null; onClose: 
   const [showLog, setShowLog] = useState(false);
   const [dataMsg, setDataMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   const upd = useUpdates();
+  // Actualizar el PC sin salir de la app: null = sin empezar; número = % bajado
+  const [installing, setInstalling] = useState<number | null>(null);
+  const [installErr, setInstallErr] = useState<string | null>(null);
+  const install = () => {
+    setInstalling(0); setInstallErr(null);
+    installUpdate((d, tot) => setInstalling(tot ? Math.floor((d / tot) * 100) : 0))
+      .then((r) => { if (r === "none") { setInstalling(null); setInstallErr(t("No se encontró la actualización. Prueba con «Descargar».")); } })
+      .catch((e) => { setInstalling(null); setInstallErr(t("No se pudo actualizar: {err}", { err: String((e as Error)?.message ?? e) })); });
+  };
   const uiLang = useUiLang((s) => s.lang);
   const fmt = (d: string | number) => new Date(d).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -126,9 +136,17 @@ export function SettingsPanel({ cat, onClose }: { cat: Catalog | null; onClose: 
           {upd.status === "available" && upd.info && (
             <div className="set-line set-new">
               <span className="set-name">{t("Hay una versión nueva: {v}", { v: upd.info.version })}</span>
-              <button className="btn btn-sm btn-primary" onClick={() => openExternal(upd.info!.url).catch(() => undefined)}>{t("Descargar")}</button>
+              <div className="row" style={{ gap: 6 }}>
+                {canSelfUpdate() && (
+                  <button className="btn btn-sm btn-primary" onClick={install} disabled={installing !== null}>
+                    {installing === null ? t("Actualizar") : t("Actualizando… {pct}%", { pct: installing })}
+                  </button>
+                )}
+                <button className={canSelfUpdate() ? "btn btn-sm" : "btn btn-sm btn-primary"} onClick={() => openExternal(downloadUrl(upd.info!, currentOs())).catch(() => undefined)}>{t("Descargar")}</button>
+              </div>
             </div>
           )}
+          {installErr && <p className="set-msg">{installErr}</p>}
         </div>
       </section>
       {showLog && <ChangelogDialog onClose={() => setShowLog(false)} />}
