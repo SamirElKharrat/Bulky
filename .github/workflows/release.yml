@@ -143,15 +143,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Instalar el SDK de Android
-        uses: android-actions/setup-android@v3
-        with:
-          # Por defecto intenta instalar el paquete "tools", que ya no existe
-          packages: platform-tools
-
+      # Las máquinas de GitHub ya traen el SDK de Android (ANDROID_HOME); solo falta el NDK
       - name: Instalar el NDK
         run: |
-          sdkmanager "ndk;27.2.12479018"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018"
           echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Instalar Rust
