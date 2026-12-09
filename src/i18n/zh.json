@@ -214,7 +214,6 @@
  "Oscuro": "深色",
  "Color de la app": "应用颜色",
  "Tamaño del texto": "文字大小",
- "Precios de Cardmarket": "Cardmarket 价格",
  "Precio que se muestra": "显示的价格",
  "Precio de Cardmarket": "Cardmarket 价格",
  "Actualizados": "更新时间",
@@ -643,5 +642,18 @@
  "No se pudo actualizar: {err}": "无法更新：{err}",
  "En el PC, actualiza Bulky desde Ajustes con un clic": "在电脑上，可在设置中一键更新 Bulky",
  "«Descargar» baja directamente el archivo de tu sistema": "“下载”会直接获取适合你系统的文件",
- "Se sincroniza solo al volver la conexión": "网络恢复时自动同步"
+ "Se sincroniza solo al volver la conexión": "网络恢复时自动同步",
+ "Idioma, tema, color y texto": "语言、主题、颜色和文字",
+ "Precio de Cardmarket que se muestra": "显示的 Cardmarket 价格",
+ "Cuenta": "账户",
+ "Google Drive y sincronización": "Google Drive 与同步",
+ "Versión y actualizaciones": "版本与更新",
+ "Volver a Ajustes": "返回设置",
+ "Secciones de ajustes": "设置分区",
+ "Hay una versión nueva": "有新版本",
+ "Color de los botones y detalles de la app": "应用按钮和细节的颜色",
+ "Se usa en cartas, colecciones, mazos y listas de venta": "用于卡牌、收藏、卡组和出售清单",
+ "¿Has encontrado un fallo?": "发现问题了吗？",
+ "Cuéntalo en GitHub para que se pueda arreglar": "在 GitHub 上反馈以便修复",
+ "Informar de un fallo": "报告问题"
 }

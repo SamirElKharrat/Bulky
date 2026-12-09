@@ -15,7 +15,7 @@ async function defaultDeviceName(): Promise<string> {
 const fmt = (d: string | number) => new Date(d).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** Ajustes → Cuenta y sincronización. */
-export function SyncSection() {
+export function SyncSection({ heading = true }: { heading?: boolean } = {}) {
   const sync = useStore((s) => s.sync);
   const setSync = useStore((s) => s.setSync);
   const { status, error } = useSync();
@@ -61,7 +61,7 @@ export function SyncSection() {
 
   return (
     <section className="set-sec">
-      <h3 className="lbl">{t("Cuenta y sincronización")}</h3>
+      {heading && <h3 className="lbl">{t("Cuenta y sincronización")}</h3>}
       <div className="set-box">
         {!isTauri() ? (
           <p className="set-msg">{t("La sincronización solo está en la app de escritorio.")}</p>

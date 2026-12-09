@@ -214,7 +214,6 @@
  "Oscuro": "Sombre",
  "Color de la app": "Couleur de l'application",
  "Tamaño del texto": "Taille du texte",
- "Precios de Cardmarket": "Prix Cardmarket",
  "Precio que se muestra": "Prix affiché",
  "Precio de Cardmarket": "Prix Cardmarket",
  "Actualizados": "Mis à jour",
@@ -643,5 +642,18 @@
  "No se pudo actualizar: {err}": "Impossible de mettre à jour : {err}",
  "En el PC, actualiza Bulky desde Ajustes con un clic": "Sur PC, mets à jour Bulky depuis les Réglages en un clic",
  "«Descargar» baja directamente el archivo de tu sistema": "« Télécharger » récupère directement le fichier de ton système",
- "Se sincroniza solo al volver la conexión": "Se synchronise tout seul quand la connexion revient"
+ "Se sincroniza solo al volver la conexión": "Se synchronise tout seul quand la connexion revient",
+ "Idioma, tema, color y texto": "Langue, thème, couleur et texte",
+ "Precio de Cardmarket que se muestra": "Prix Cardmarket affiché",
+ "Cuenta": "Compte",
+ "Google Drive y sincronización": "Google Drive et synchronisation",
+ "Versión y actualizaciones": "Version et mises à jour",
+ "Volver a Ajustes": "Retour aux Réglages",
+ "Secciones de ajustes": "Sections des réglages",
+ "Hay una versión nueva": "Une nouvelle version est disponible",
+ "Color de los botones y detalles de la app": "Couleur des boutons et détails de l'app",
+ "Se usa en cartas, colecciones, mazos y listas de venta": "Utilisé pour les cartes, collections, decks et listes de vente",
+ "¿Has encontrado un fallo?": "Tu as trouvé un bug ?",
+ "Cuéntalo en GitHub para que se pueda arreglar": "Signale-le sur GitHub pour qu'il soit corrigé",
+ "Informar de un fallo": "Signaler un bug"
 }

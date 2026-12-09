@@ -214,7 +214,6 @@
  "Oscuro": "Dark",
  "Color de la app": "App color",
  "Tamaño del texto": "Text size",
- "Precios de Cardmarket": "Cardmarket prices",
  "Precio que se muestra": "Price shown",
  "Precio de Cardmarket": "Cardmarket price",
  "Actualizados": "Updated",
@@ -643,5 +642,18 @@
  "No se pudo actualizar: {err}": "Couldn't update: {err}",
  "En el PC, actualiza Bulky desde Ajustes con un clic": "On PC, update Bulky from Settings in one click",
  "«Descargar» baja directamente el archivo de tu sistema": "“Download” gets the file for your system directly",
- "Se sincroniza solo al volver la conexión": "Syncs on its own when the connection comes back"
+ "Se sincroniza solo al volver la conexión": "Syncs on its own when the connection comes back",
+ "Idioma, tema, color y texto": "Language, theme, color and text",
+ "Precio de Cardmarket que se muestra": "Cardmarket price shown",
+ "Cuenta": "Account",
+ "Google Drive y sincronización": "Google Drive and sync",
+ "Versión y actualizaciones": "Version and updates",
+ "Volver a Ajustes": "Back to Settings",
+ "Secciones de ajustes": "Settings sections",
+ "Hay una versión nueva": "A new version is available",
+ "Color de los botones y detalles de la app": "Color of the app's buttons and accents",
+ "Se usa en cartas, colecciones, mazos y listas de venta": "Used for cards, collections, decks and sale lists",
+ "¿Has encontrado un fallo?": "Found a bug?",
+ "Cuéntalo en GitHub para que se pueda arreglar": "Report it on GitHub so it can be fixed",
+ "Informar de un fallo": "Report a bug"
 }
