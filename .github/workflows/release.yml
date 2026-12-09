@@ -145,6 +145,9 @@ jobs:
 
       - name: Instalar el SDK de Android
         uses: android-actions/setup-android@v3
+        with:
+          # Por defecto intenta instalar el paquete "tools", que ya no existe
+          packages: platform-tools
 
       - name: Instalar el NDK
         run: |
