@@ -4,7 +4,7 @@ dist
 dist-web
 web/public/cards.json
 src-tauri/target
-src-tauri/gen
+src-tauri/gen/schemas
 
 # Herramientas locales
 .claude
@@ -23,3 +23,8 @@ scanner-data/
 
 # Secreto del cliente de Google (se pone al compilar)
 src-tauri/google-secret.txt
+
+# Android: clave de firma y sus contraseñas (nunca en git)
+*.jks
+*.keystore
+src-tauri/gen/android/keystore.properties

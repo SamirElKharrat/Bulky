@@ -1,3 +1,4 @@
+mod cards_pack;
 mod google;
 
 /// Webs de las que la app puede descargar datos. Cualquier otra dirección se rechaza.
@@ -38,53 +39,95 @@ async fn fetch_url(url: String) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || download(url)).await.map_err(|e| e.to_string())?
 }
 
-/// Abre un enlace https en el navegador del sistema.
-pub(crate) fn open_browser(url: &str) -> Result<(), String> {
+/// Solo se abren enlaces https sin espacios ni comillas.
+fn valid_link(url: &str) -> Result<(), String> {
     if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c == '"') {
         return Err("enlace no válido".into());
     }
-    #[cfg(target_os = "windows")]
-    let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url]).spawn();
-    #[cfg(target_os = "macos")]
-    let r = std::process::Command::new("open").arg(url).spawn();
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let r = std::process::Command::new("xdg-open").arg(url).spawn();
-    r.map(|_| ()).map_err(|e| e.to_string())
+    Ok(())
+}
+
+/// Abre un enlace https en el navegador del sistema (PC y Android).
+pub(crate) fn open_browser(app: &tauri::AppHandle, url: &str) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    valid_link(url)?;
+    app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn open_url(url: String) -> Result<(), String> {
-    open_browser(&url)
+fn open_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    open_browser(&app, &url)
 }
 
-/// Abre el diálogo "Guardar como" de Windows y guarda el texto donde elija el usuario.
-/// Devuelve la ruta elegida, o nada si cancela.
+/// Tipo de archivo para el diálogo «Guardar como», según la extensión del nombre.
+fn save_filter(name: &str) -> (&'static str, &'static str) {
+    match name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).as_deref() {
+        Some("json") => ("Copia de Bulky", "json"),
+        Some("csv") => ("CSV", "csv"),
+        Some("txt") => ("Texto", "txt"),
+        _ => ("Archivo", "*"),
+    }
+}
+
+/// Abre «Guardar como» (Windows, Mac, Linux o Android) y guarda el texto donde elija el usuario.
+/// Devuelve dónde se guardó (en Android, que no da rutas, el nombre), o nada si cancela.
 #[tauri::command]
 async fn save_file(app: tauri::AppHandle, name: String, content: String) -> Result<Option<String>, String> {
+    use std::io::Write;
     use tauri_plugin_dialog::DialogExt;
-    let picked = app
-        .dialog()
-        .file()
-        .set_title("Guardar copia de seguridad")
-        .set_file_name(&name)
-        .add_filter("Copia de Bulky", &["json"])
-        .blocking_save_file();
-    let Some(file) = picked else { return Ok(None) };
-    let path = file.into_path().map_err(|e| e.to_string())?;
-    std::fs::write(&path, content).map_err(|e| e.to_string())?;
-    Ok(Some(path.display().to_string()))
+    use tauri_plugin_fs::{FsExt, OpenOptions};
+    let (label, ext) = save_filter(&name);
+    let mut dialog = app.dialog().file().set_title("Guardar").set_file_name(&name);
+    if ext != "*" {
+        dialog = dialog.add_filter(label, &[ext]);
+    }
+    let Some(file) = dialog.blocking_save_file() else { return Ok(None) };
+    let shown = file.clone().into_path().map(|p| p.display().to_string()).unwrap_or_else(|_| name.clone());
+    let mut opts = OpenOptions::new();
+    opts.write(true).create(true).truncate(true);
+    let mut out = app.fs().open(file, opts).map_err(|e| e.to_string())?;
+    out.write_all(content.as_bytes()).map_err(|e| e.to_string())?;
+    Ok(Some(shown))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_fs::init());
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(google::android::plugin());
+    builder
         .invoke_handler(tauri::generate_handler![
             fetch_cardmarket, fetch_url, open_url, save_file,
             google::google_sign_in,
             google::google_sign_in_cancel, google::google_sign_out, google::google_account, google::device_name,
-            google::drive_find, google::drive_list, google::drive_read, google::drive_write, google::drive_copy, google::drive_delete
+            google::drive_find, google::drive_list, google::drive_read, google::drive_write, google::drive_copy, google::drive_delete,
+            cards_pack::cards_pack_status, cards_pack::cards_pack_install
         ])
         .run(tauri::generate_context!())
         .expect("error al arrancar Bulky");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn solo_abre_enlaces_https_limpios() {
+        assert!(valid_link("https://riftbound.leagueoflegends.com/es-es/news/").is_ok());
+        assert!(valid_link("http://ejemplo.com").is_err());
+        assert!(valid_link("file:///C:/Windows").is_err());
+        assert!(valid_link("https://a.com/x y").is_err());
+        assert!(valid_link("https://a.com/\"x").is_err());
+    }
+
+    #[test]
+    fn el_filtro_de_guardar_sale_de_la_extension() {
+        assert_eq!(save_filter("bulky-copia.json"), ("Copia de Bulky", "json"));
+        assert_eq!(save_filter("coleccion-2026.csv"), ("CSV", "csv"));
+        assert_eq!(save_filter("Mi mazo.txt"), ("Texto", "txt"));
+        assert_eq!(save_filter("raro"), ("Archivo", "*"));
+    }
 }

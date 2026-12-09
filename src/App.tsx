@@ -24,6 +24,11 @@ import { useUpdates } from "./core/updates";
 import { startSync } from "./core/sync/engine";
 import { SyncPrompt } from "./ui/SyncPrompt";
 import { SyncBadge } from "./ui/SyncBadge";
+import { isAndroid } from "./core/platform";
+import { backHandler, EXIT_WINDOW_MS } from "./core/back";
+import { ensureCardsPack } from "./core/cardsPack";
+import { CardsPackBanner } from "./ui/CardsPackBanner";
+import { onBackButtonPress, exit as exitApp } from "@tauri-apps/api/app";
 
 type View = { name: "home" } | { name: "set"; id: string } | { name: "add" } | { name: "search" } | { name: "collection" } | { name: "decks" } | { name: "sales" } | { name: "news" } | { name: "soon"; title: string; text: string };
 
@@ -48,16 +53,29 @@ export default function App() {
   const [searchFocus, setSearchFocus] = useState(0);
   // Al cambiar de idioma se vuelve a pintar toda la interfaz
   const uiLang = useUiLang((s) => s.lang);
+  // Pantallas anteriores, para el botón atrás de Android
+  const past = useRef<View[]>([]);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const show = useCallback((v: View) => {
+    const cur = viewRef.current;
+    if (JSON.stringify(cur) !== JSON.stringify(v)) past.current = [...past.current.slice(-29), cur];
+    setView(v);
+  }, []);
   const go = (v: View) => {
     if (view.name === "add" && v.name !== "add" && pending > 0) { setLeaving(v); return; }
-    setView(v);
+    show(v);
   };
   const entries = useStore((s) => s.entries);
   const decks = useStore((s) => s.decks.length);
   const sales = useStore((s) => s.saleLists.length);
   const unreadNews = useNews((s) => s.items.filter((i) => !s.read.has(i.id)).length);
 
-  useEffect(() => { loadCatalog().then(setCat).catch((e) => setError(String(e.message ?? e))); }, []);
+  const reloadCatalog = useCallback(() => { loadCatalog().then(setCat).catch((e) => setError(String(e.message ?? e))); }, []);
+  // Android: al abrir se comprueban (y si hace falta se descargan) las fotos de las cartas.
+  useEffect(() => {
+    loadCatalog().then((c) => { setCat(c); ensureCardsPack().then((nuevas) => nuevas && reloadCatalog()); }).catch((e) => setError(String(e.message ?? e)));
+  }, [reloadCatalog]);
   // Sincronización con Google Drive (solo hace algo si has entrado con tu cuenta)
   useEffect(() => startSync(), []);
   const [hydrated, setHydrated] = useState(() => useStore.persist.hasHydrated());
@@ -93,7 +111,7 @@ export default function App() {
   useEffect(() => { (document.documentElement.style as CSSStyleDeclaration & { zoom: string }).zoom = String(TEXT_SIZES.find((t) => t.id === textSize)?.zoom ?? 1); }, [textSize]);
 
   const copies = useMemo(() => Object.values(entries).reduce((a, b) => a + b, 0), [entries]);
-  const openSet = useCallback((id: string) => { setView({ name: "set", id }); document.querySelector(".main")?.scrollTo(0, 0); }, []);
+  const openSet = useCallback((id: string) => { show({ name: "set", id }); document.querySelector(".main")?.scrollTo(0, 0); }, [show]);
   // Ctrl F (o Cmd F): abre Buscar desde cualquier pantalla.
   const goRef = useRef(go);
   goRef.current = go;
@@ -108,6 +126,28 @@ export default function App() {
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
+  }, []);
+  // Android: atrás cierra ventanas y vuelve a la pantalla anterior; en la primera, pide otra pulsación para salir
+  const pendingRef = useRef(pending);
+  pendingRef.current = pending;
+  const [exitHint, setExitHint] = useState(false);
+  useEffect(() => {
+    if (!isAndroid()) return;
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    const press = backHandler({
+      goBack: () => {
+        const prev = past.current[past.current.length - 1];
+        if (!prev) return false;
+        past.current = past.current.slice(0, -1);
+        if (viewRef.current.name === "add" && prev.name !== "add" && pendingRef.current > 0) setLeaving(prev);
+        else setView(prev);
+        return true;
+      },
+      onExitHint: () => { setExitHint(true); clearTimeout(hide); hide = setTimeout(() => setExitHint(false), EXIT_WINDOW_MS); },
+      exit: () => { exitApp(0).catch(() => undefined); },
+    });
+    const listener = onBackButtonPress(() => press());
+    return () => { listener.then((l) => l.unregister()).catch(() => undefined); clearTimeout(hide); };
   }, []);
   useEffect(() => {
     if (!leaving || leaveSave) return;
@@ -132,6 +172,8 @@ export default function App() {
   return (
     <div className="shell" key={uiLang}>
       <SyncPrompt />
+      <CardsPackBanner onInstalled={reloadCatalog} />
+      {exitHint && <div className="toast" role="status">{t("Pulsa atrás otra vez para salir")}</div>}
       <aside className="side">
         <div className="brand"><BulkyLogo />Bulky</div>
         <nav className="nav" aria-label={t("Secciones")}>
@@ -212,7 +254,7 @@ export default function App() {
             <h2 id="leave-t">{t("¿Seguro que quieres salir?")}</h2>
             <p>{pending === 1 ? t("Tienes {n} copia en la lista sin añadir a ninguna colección. Si sales, se perderá el progreso.", { n: pending }) : t("Tienes {n} copias en la lista sin añadir a ninguna colección. Si sales, se perderá el progreso.", { n: pending })}</p>
             <div className="confirm-actions">
-              <button className="btn btn-danger" onClick={() => { useAddList.setState({ list: [] }); setView(leaving); setLeaving(null); }}>{t("No importa, salir")}</button>
+              <button className="btn btn-danger" onClick={() => { useAddList.setState({ list: [] }); show(leaving); setLeaving(null); }}>{t("No importa, salir")}</button>
               <span style={{ flex: 1 }} />
               <button className="btn" autoFocus onClick={() => setLeaving(null)}>{t("Seguir")}</button>
               <button className="btn btn-primary" onClick={() => setLeaveSave(true)}>{t("Agregar a colección…")}</button>
@@ -222,7 +264,7 @@ export default function App() {
       )}
       {leaving && leaveSave && (
         <DestinationDialog copies={pending} onClose={() => setLeaveSave(false)}
-          onPick={(coll) => { saveAddList(coll); setView(leaving); setLeaving(null); setLeaveSave(false); }} />
+          onPick={(coll) => { saveAddList(coll); show(leaving); setLeaving(null); setLeaveSave(false); }} />
       )}
     </div>
   );

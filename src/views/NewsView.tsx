@@ -31,15 +31,12 @@ export function NewsView() {
   const toggle = (s: SourceId) => setSources((cur) => { const n = new Set(cur); n.has(s) ? n.delete(s) : n.add(s); return n; });
 
   return (
-    <div className="page">
+    <div className="page news-page">
       <div className="page-head">
         <div>
           <h1>{t("Noticias")}</h1>
         </div>
-        <div className="row">
-          {unread > 0 && <button className="btn btn-sm btn-quiet" onClick={() => markRead(items.map((i) => i.id))}>{t("Marcar todo como leído")}</button>}
-          <button className="btn btn-primary" onClick={refresh} disabled={loading}>{loading ? t("Buscando…") : t("Actualizar")}</button>
-        </div>
+        <button className="btn btn-primary" onClick={refresh} disabled={loading}>{loading ? t("Buscando…") : t("Actualizar")}</button>
       </div>
 
       <div className="news-bar">
@@ -53,7 +50,10 @@ export function NewsView() {
           ))}
         </div>
         ) : <span />}
-        <label className="row" style={{ gap: 6, fontSize: ".84rem" }}><input type="checkbox" checked={onlyUnread} onChange={(e) => setOnlyUnread(e.target.checked)} /> {t("Solo sin leer ({n})", { n: unread })}</label>
+        <div className="row news-tools">
+          <label className="row" style={{ gap: 6, fontSize: ".84rem" }}><input type="checkbox" checked={onlyUnread} onChange={(e) => setOnlyUnread(e.target.checked)} /> {t("Solo sin leer ({n})", { n: unread })}</label>
+          {unread > 0 && <button className="btn btn-sm btn-quiet" onClick={() => markRead(items.map((i) => i.id))}>{t("Marcar todo como leído")}</button>}
+        </div>
       </div>
       {fetchedAt && <span className="hint">{t("Actualizado {when}", { when: ago(new Date(fetchedAt).toISOString()) })}{Object.keys(errors).length ? ` · ${t("{n} fuente(s) no respondieron; pasa el ratón por la marca ! para ver por qué", { n: Object.keys(errors).length })}` : ""}</span>}
 

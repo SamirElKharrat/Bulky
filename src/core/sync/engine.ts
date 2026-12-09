@@ -1,3 +1,4 @@
+import { isAndroid, isTauri } from "../platform";
 import { create } from "zustand";
 import { useStore } from "../store";
 import { useProfileStore } from "../prices";
@@ -23,7 +24,6 @@ export const useSync = create<SyncUi>(() => ({ status: "off", prompt: null, bloc
 
 const KEEP_DAYS = 7;
 const OPEN_WAIT_MS = 8000;
-const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 let api: DriveApi | null = null;
 /** Para las pruebas: usar otro Drive (en memoria). */
@@ -285,11 +285,18 @@ export function startSync(): () => void {
   let lastFocus = Date.now();
   const onFocus = () => { if (Date.now() - lastFocus < 30000) return; lastFocus = Date.now(); void syncNow("focus"); };
   window.addEventListener("focus", onFocus);
+  // En el móvil no hay «cerrar ventana»: al salir de la app (pasa a segundo plano) se suben los cambios,
+  // y al volver se mira si hay algo nuevo en Drive (como al enfocar la ventana en el PC).
+  const onVisibility = () => {
+    if (document.visibilityState === "hidden") { if (sync().email && sync().dirty) void syncNow("close"); }
+    else onFocus();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
 
   // Al cerrar con cambios sin subir, se intenta subir (máx. 3 s) antes de cerrar la ventana
   let unClose: (() => void) | undefined;
   let stopped = false;
-  if (isTauri()) {
+  if (isTauri() && !isAndroid()) {
     import("@tauri-apps/api/window").then(({ getCurrentWindow }) => {
       if (stopped) return;
       const w = getCurrentWindow();
@@ -305,5 +312,6 @@ export function startSync(): () => void {
   return () => {
     stopped = true; stopDirty(); onChange = null; clearTimeout(changeTimer); unHydrate?.(); unClose?.();
     window.removeEventListener("focus", onFocus);
+    document.removeEventListener("visibilitychange", onVisibility);
   };
 }

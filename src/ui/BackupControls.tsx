@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { applyBackup, backupFileName, makeBackup, parseBackup, type BackupSummary, type FullBackup } from "../core/backup";
 import { download } from "../core/exporters";
 import { locale, t } from "../core/i18n";
+import { isTauri } from "../core/platform";
 
 
 /** Botones "Hacer copia de seguridad" y "Restaurar copia", con la ventana para elegir cómo restaurar. */
@@ -14,15 +15,14 @@ export function BackupControls({ onDone, small }: { onDone?: (msg: string, bad?:
   /** En la app de escritorio se abre "Guardar como" para elegir carpeta y nombre; en el navegador va a Descargas. */
   const save = async () => {
     const text = JSON.stringify(makeBackup());
-    if (!("__TAURI_INTERNALS__" in window)) {
-      download(backupFileName(), text, "application/json");
+    if (!isTauri()) {
+      await download(backupFileName(), text, "application/json");
       onDone?.(t("Copia de seguridad guardada en tu carpeta de Descargas."));
       return;
     }
     setSaving(true);
     try {
-      const { invoke } = await import("@tauri-apps/api/core");
-      const path = await invoke<string | null>("save_file", { name: backupFileName(), content: text });
+      const path = await download(backupFileName(), text, "application/json");
       if (path) onDone?.(t("Copia de seguridad guardada en {path}", { path }));
     } catch (e) {
       onDone?.(t("No se pudo guardar la copia: {err}", { err: String((e as Error)?.message ?? e) }), true);

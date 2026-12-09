@@ -1,3 +1,4 @@
+import { canAutoFocus } from "../core/platform";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Catalog } from "../core/catalog";
 import type { Card, Lang } from "../core/types";
@@ -64,7 +65,7 @@ export function SearchView({ cat, openCard, focusKey }: { cat: Catalog; openCard
   // Ctrl F: enfoca el cuadro de búsqueda del modo abierto.
   const qRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { (mode === "one" ? qRef.current : listRef.current)?.focus(); (mode === "one" ? qRef.current : null)?.select(); }, [focusKey, mode]);
+  useEffect(() => { if (!canAutoFocus()) return; (mode === "one" ? qRef.current : listRef.current)?.focus(); (mode === "one" ? qRef.current : null)?.select(); }, [focusKey, mode]);
 
   const scopeSelect = (id: string) => (
     <label className="row s-scope" htmlFor={id}>

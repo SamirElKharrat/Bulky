@@ -1,3 +1,4 @@
+import { canAutoFocus } from "../core/platform";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Catalog } from "../core/catalog";
 import { cardImage } from "../core/catalog";
@@ -27,6 +28,8 @@ export function AddView({ cat }: { cat: Catalog }) {
   const [paste, setPaste] = useState("");
   const [picks, setPicks] = useState<Record<number, number>>({});
   const input = useRef<HTMLInputElement>(null);
+  // Vuelve al cuadro de texto para seguir escribiendo (solo con ratón: en el móvil haría saltar el teclado)
+  const refocus = () => { if (canAutoFocus()) input.current?.focus(); };
   const parsed = useMemo(() => parseList(cat, paste), [cat, paste]);
   const ready = parsed.filter((p) => p.card);
   const missing = parsed.filter((p) => !p.card);
@@ -50,7 +53,7 @@ export function AddView({ cat }: { cat: Catalog }) {
     setPicks({}); setDone(null);
   };
 
-  useEffect(() => input.current?.focus(), []);
+  useEffect(() => refocus(), []);
   const { text: query, qty } = splitQty(text);
   const hits = useMemo(() => searchCards(cat, query), [cat, query]);
   const card = hits[Math.min(sel, hits.length - 1)];
@@ -84,7 +87,7 @@ export function AddView({ cat }: { cat: Catalog }) {
   const commit = () => setChoosing(true);
   const saveTo = (coll: string) => {
     setDone(saveAddList(coll));
-    setChoosing(false); input.current?.focus();
+    setChoosing(false); refocus();
   };
   const bump = (i: number, d: number) => setList((l) => l.flatMap((it, j) => (j !== i ? [it] : it.qty + d > 0 ? [{ ...it, qty: it.qty + d }] : [])));
 
@@ -144,9 +147,9 @@ export function AddView({ cat }: { cat: Catalog }) {
           <input ref={input} className="quick" type="text" value={text} placeholder="0704" autoComplete="off" spellCheck={false}
             aria-label={t("Código o nombre de la carta")} onChange={(e) => { setText(e.target.value); setSel(0); }} onKeyDown={onKey} />
           <div className="toggle" role="group" aria-label={t("Idioma")}>
-            {LANGS.map((l) => <button key={l} aria-pressed={lastLang === l} onClick={() => { setLastLang(l); input.current?.focus(); }}>{l}</button>)}
+            {LANGS.map((l) => <button key={l} aria-pressed={lastLang === l} onClick={() => { setLastLang(l); refocus(); }}>{l}</button>)}
           </div>
-          <div className="toggle"><button aria-pressed={foil} onClick={() => { setFoil(!foil); input.current?.focus(); }}>Foil</button></div>
+          <div className="toggle"><button aria-pressed={foil} onClick={() => { setFoil(!foil); refocus(); }}>Foil</button></div>
         </div>
         <div className="qa-prev" aria-live="polite">
           {!query ? (
@@ -174,7 +177,7 @@ export function AddView({ cat }: { cat: Catalog }) {
               {hits.length > 1 && (
                 <div className="alts">
                   {hits.map((h, i) => (
-                    <button key={h.key} aria-pressed={h === card} onClick={() => { setSel(i); input.current?.focus(); }}>
+                    <button key={h.key} aria-pressed={h === card} onClick={() => { setSel(i); refocus(); }}>
                       {h.key} · {h.name}{h.variant !== "normal" && h.variant !== "special" ? ` · ${t(VARIANT_ES[h.variant])}` : ""}
                     </button>
                   ))}
@@ -190,7 +193,7 @@ export function AddView({ cat }: { cat: Catalog }) {
             <div className="row">
               <button className="btn btn-sm" onClick={() => setList([])} disabled={!list.length}>{t("Vaciar")}</button>
               <button className="btn btn-primary" onClick={commit} disabled={!list.length}>{list.length ? (total === 1 ? t("Añadir {n} copia…", { n: total }) : t("Añadir {n} copias…", { n: total })) : t("Añadir…")}</button>
-              {choosing && <DestinationDialog copies={total} onPick={saveTo} onClose={() => { setChoosing(false); input.current?.focus(); }} />}
+              {choosing && <DestinationDialog copies={total} onPick={saveTo} onClose={() => { setChoosing(false); refocus(); }} />}
             </div>
           </div>
           {done && <div className="notice">{done}<button className="btn btn-sm" onClick={() => { undo(); setDone(t("Lote deshecho.")); }}>{t("Deshacer")}</button></div>}

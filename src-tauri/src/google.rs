@@ -145,20 +145,36 @@ pub(crate) fn email_from_id_token(token: &str) -> Option<String> {
 
 /* ---------------- credenciales guardadas ---------------- */
 
+// Escritorio: el almacén de contraseñas del sistema. En Android la sesión la guarda
+// el propio Google (ver la entrada con Google de Android), así que aquí no se guarda nada.
+#[cfg(not(target_os = "android"))]
 fn key(user: &str) -> Result<keyring::Entry, String> {
     keyring::Entry::new(KEY_SERVICE, user).map_err(|e| e.to_string())
 }
+#[cfg(not(target_os = "android"))]
 fn load(user: &str) -> Option<String> {
     key(user).ok()?.get_password().ok()
 }
+#[cfg(not(target_os = "android"))]
 fn save(user: &str, v: &str) -> Result<(), String> {
     key(user)?.set_password(v).map_err(|e| format!("No se pudo guardar la sesión: {e}"))
 }
+#[cfg(not(target_os = "android"))]
 fn forget(user: &str) {
     if let Ok(k) = key(user) {
         let _ = k.delete_credential();
     }
 }
+#[cfg(target_os = "android")]
+fn load(_user: &str) -> Option<String> {
+    None
+}
+#[cfg(target_os = "android")]
+fn save(_user: &str, _v: &str) -> Result<(), String> {
+    Ok(())
+}
+#[cfg(target_os = "android")]
+fn forget(_user: &str) {}
 
 /* ---------------- HTTP ---------------- */
 
@@ -204,14 +220,79 @@ fn remember_access(v: &serde_json::Value) -> Result<String, String> {
     Ok(token)
 }
 
+/// Hace falta un token nuevo si no hay ninguno o le queda menos de un minuto.
+fn needs_new_token(until: Option<Instant>, now: Instant) -> bool {
+    until.map_or(true, |u| u <= now + Duration::from_secs(60))
+}
+
+/// Correo de la respuesta de https://openidconnect.googleapis.com/v1/userinfo (solo Android).
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn email_from_userinfo(body: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(body).ok()?;
+    v.get("email")?.as_str().map(String::from)
+}
+
 fn access_token() -> Result<String, String> {
     if let Some((t, until)) = ACCESS.lock().unwrap().clone() {
-        if until > Instant::now() + Duration::from_secs(60) {
+        if !needs_new_token(Some(until), Instant::now()) {
             return Ok(t);
         }
     }
-    let refresh = load(KEY_REFRESH).ok_or("auth:sin sesión")?;
-    remember_access(&token_request(&[("grant_type", "refresh_token"), ("refresh_token", &refresh)])?)
+    #[cfg(target_os = "android")]
+    {
+        android::authorize(false)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let refresh = load(KEY_REFRESH).ok_or("auth:sin sesión")?;
+        remember_access(&token_request(&[("grant_type", "refresh_token"), ("refresh_token", &refresh)])?)
+    }
+}
+
+/* ---------------- Android: la ventana de cuentas de Google del propio móvil ---------------- */
+
+/// En Android no se usa el navegador: Google Play Services (AuthorizationClient) da el token
+/// directamente y recuerda el permiso. Lo hace GoogleAuthPlugin.kt (src-tauri/gen/android).
+#[cfg(target_os = "android")]
+pub mod android {
+    use super::*;
+    use tauri::plugin::{Builder, PluginHandle, TauriPlugin};
+
+    static HANDLE: OnceLock<PluginHandle<tauri::Wry>> = OnceLock::new();
+    /// Google no dice cuánto dura el token; suele ser una hora.
+    const LIFE: Duration = Duration::from_secs(55 * 60);
+
+    #[derive(Serialize)]
+    struct Args {
+        interactive: bool,
+    }
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Authorized {
+        access_token: String,
+    }
+
+    pub fn plugin() -> TauriPlugin<tauri::Wry> {
+        Builder::new("google-auth")
+            .setup(|_app, api| {
+                let handle = api.register_android_plugin("app.bulksort.mobile", "GoogleAuthPlugin")?;
+                let _ = HANDLE.set(handle);
+                Ok(())
+            })
+            .build()
+    }
+
+    /// Pide un token a Google. Con `interactive` puede enseñar la ventana de cuentas; sin él,
+    /// si Google necesita que el usuario acepte, devuelve "auth:…" (= volver a entrar).
+    pub fn authorize(interactive: bool) -> Result<String, String> {
+        let handle = HANDLE.get().ok_or("Google aún no está listo")?;
+        let r: Authorized = handle.run_mobile_plugin("authorize", Args { interactive }).map_err(|e| match e {
+            tauri::plugin::mobile::PluginInvokeError::InvokeRejected(r) => r.message.unwrap_or_else(|| "auth:".into()),
+            other => other.to_string(),
+        })?;
+        *ACCESS.lock().unwrap() = Some((r.access_token.clone(), Instant::now() + LIFE));
+        Ok(r.access_token)
+    }
 }
 
 fn api(method: &str, url: &str, body: Option<(&str, String)>) -> Result<ureq::Response, String> {
@@ -271,7 +352,21 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Sen
 
 const DONE_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Bulky</title><body style=\"font-family:system-ui;text-align:center;padding:60px\"><h2>Ya puedes volver a Bulky</h2><p>You can go back to Bulky.</p></body>";
 
-fn sign_in() -> Result<String, String> {
+#[cfg(target_os = "android")]
+fn sign_in(_app: &tauri::AppHandle) -> Result<String, String> {
+    let token = android::authorize(true)?;
+    let body = http()
+        .get("https://openidconnect.googleapis.com/v1/userinfo")
+        .set("Authorization", &format!("Bearer {token}"))
+        .call()
+        .map_err(http_err)?
+        .into_string()
+        .map_err(|e| e.to_string())?;
+    email_from_userinfo(&body).ok_or_else(|| "Google no devolvió el correo".into())
+}
+
+#[cfg(not(target_os = "android"))]
+fn sign_in(app: &tauri::AppHandle) -> Result<String, String> {
     if GOOGLE_CLIENT_ID.is_empty() {
         return Err("Falta configurar Google en esta versión.".into());
     }
@@ -283,7 +378,7 @@ fn sign_in() -> Result<String, String> {
         "https://accounts.google.com/o/oauth2/v2/auth?client_id={}&redirect_uri={}&response_type=code&scope={}&code_challenge={}&code_challenge_method=S256&state={}&access_type=offline&prompt=consent",
         enc(GOOGLE_CLIENT_ID), enc(&redirect), enc(SCOPES), pkce_challenge(&verifier), state
     );
-    crate::open_browser(&url)?;
+    crate::open_browser(app, &url)?;
 
     listener.set_nonblocking(true).map_err(|e| e.to_string())?;
     CANCEL.store(false, Ordering::SeqCst);
@@ -328,8 +423,8 @@ fn sign_in() -> Result<String, String> {
 }
 
 #[tauri::command]
-pub async fn google_sign_in() -> Result<String, String> {
-    blocking(sign_in).await
+pub async fn google_sign_in(app: tauri::AppHandle) -> Result<String, String> {
+    blocking(move || sign_in(&app)).await
 }
 
 /// Deja de esperar a Google (el usuario cerró el navegador o se arrepintió).
@@ -338,12 +433,16 @@ pub fn google_sign_in_cancel() {
     CANCEL.store(true, Ordering::SeqCst);
 }
 
+/// Direcciones de Google a las que llama «Salir»: ninguna. Salir solo olvida la sesión
+/// en este aparato; revocar el permiso desconectaría también los demás (el PC, el móvil…).
+fn sign_out_requests() -> Vec<&'static str> {
+    vec![]
+}
+
 #[tauri::command]
 pub async fn google_sign_out() -> Result<(), String> {
     blocking(|| {
-        if let Some(t) = load(KEY_REFRESH) {
-            let _ = http().post("https://oauth2.googleapis.com/revoke").send_form(&[("token", t.as_str())]);
-        }
+        debug_assert!(sign_out_requests().is_empty());
         forget(KEY_REFRESH);
         forget(KEY_EMAIL);
         *ACCESS.lock().unwrap() = None;
@@ -422,6 +521,27 @@ pub async fn drive_delete(id: String) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn email_de_userinfo() {
+        assert_eq!(email_from_userinfo(r#"{"sub":"1","email":"a@b.c","email_verified":true}"#).as_deref(), Some("a@b.c"));
+        assert_eq!(email_from_userinfo("{}"), None);
+        assert_eq!(email_from_userinfo("no es json"), None);
+    }
+
+    #[test]
+    fn token_caducado_pide_otro() {
+        let now = Instant::now();
+        assert!(needs_new_token(Some(now + Duration::from_secs(30)), now));
+        assert!(!needs_new_token(Some(now + Duration::from_secs(600)), now));
+        assert!(needs_new_token(None, now));
+    }
+
+    #[test]
+    fn salir_no_llama_a_google() {
+        // «Salir» solo olvida la sesión en este aparato: los demás siguen sincronizando.
+        assert!(sign_out_requests().is_empty());
+    }
+
     use super::*;
 
     #[test]

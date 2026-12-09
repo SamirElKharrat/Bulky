@@ -1,3 +1,4 @@
+import { isTauri } from "./platform";
 import { create } from "zustand";
 import { GITHUB_REPO } from "./web";
 import { N, t } from "./i18n";
@@ -13,6 +14,15 @@ export const UPDATE_REPO = GITHUB_REPO;
 
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
+  {
+    version: "0.5.0",
+    items: [
+      N("Bulky en Android: tu colección en el móvil"),
+      N("Entra con Google en el móvil y sincroniza con el PC"),
+      N("Fotos de las cartas sin internet"),
+      N("Salir solo desconecta ese aparato"),
+    ],
+  },
   {
     version: "0.4.0",
     items: [
@@ -69,7 +79,6 @@ export const CHANGELOG: { version: string; items: string[] }[] = [
   },
 ];
 
-const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 /** Compara versiones tipo 1.2.3. Positivo si a es más nueva que b. */
 export function compareVersions(a: string, b: string): number {

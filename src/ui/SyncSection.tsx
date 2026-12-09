@@ -1,10 +1,17 @@
+import { isAndroid, isTauri } from "../core/platform";
 import { useEffect, useState } from "react";
 import { useStore } from "../core/store";
 import { locale, t } from "../core/i18n";
 import { getDriveApi, restoreOld, signedIn, syncNow, useSync } from "../core/sync/engine";
 import type { OldVersion } from "../core/sync/drive";
 
-const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+/** Nombre que se propone para este aparato: «Móvil» en Android y el nombre del equipo en el PC. */
+async function defaultDeviceName(): Promise<string> {
+  if (isAndroid()) return t("Móvil");
+  const { invoke } = await import("@tauri-apps/api/core");
+  return invoke<string>("device_name");
+}
+
 const fmt = (d: string | number) => new Date(d).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** Ajustes → Cuenta y sincronización. */
@@ -17,10 +24,11 @@ export function SyncSection() {
   const [msg, setMsg] = useState<string | null>(null);
   const [olds, setOlds] = useState<OldVersion[] | null>(null);
 
+  // Solo al abrir, si aún no tiene nombre. Mientras lo editas puede quedarse vacío sin que se rellene solo.
   useEffect(() => {
-    if (!isTauri() || sync.deviceName) return;
-    import("@tauri-apps/api/core").then(({ invoke }) => invoke<string>("device_name")).then((n) => setSync({ deviceName: n })).catch(() => undefined);
-  }, [sync.deviceName, setSync]);
+    if (!isTauri() || useStore.getState().sync.deviceName) return;
+    defaultDeviceName().then((n) => setSync({ deviceName: n })).catch(() => undefined);
+  }, [setSync]);
 
   const run = async (f: () => Promise<void>) => {
     setBusy(true); setMsg(null);
@@ -65,7 +73,8 @@ export function SyncSection() {
         ) : (
           <>
             <div className="set-line">
-              <span className="set-name">{sync.email}<small>{sync.lastSyncAt ? t("Última sincronización: {fecha}", { fecha: fmt(sync.lastSyncAt) }) : t("Aún no se ha sincronizado")}</small></span>
+              <span className="set-name">{sync.email}<small>{sync.lastSyncAt ? t("Última sincronización: {fecha}", { fecha: fmt(sync.lastSyncAt) }) : t("Aún no se ha sincronizado")}</small>
+                <small>{t("«Salir» solo desconecta este aparato. Para quitarle el permiso a Bulky en todos: myaccount.google.com/permissions")}</small></span>
               <div className="row" style={{ gap: 6 }}>
                 {status === "auth" ? (
                   signIn_(true)
@@ -77,7 +86,8 @@ export function SyncSection() {
             </div>
             <div className="set-line">
               <span className="set-name">{t("Nombre de este aparato")}<small>{t("Así lo verás en los avisos del otro aparato.")}</small></span>
-              <input className="sync-name" value={sync.deviceName} maxLength={40} onChange={(e) => setSync({ deviceName: e.target.value })} aria-label={t("Nombre de este aparato")} />
+              <input className="sync-name" value={sync.deviceName} maxLength={40} onChange={(e) => setSync({ deviceName: e.target.value })}
+                onBlur={() => { if (!sync.deviceName.trim() && isTauri()) defaultDeviceName().then((n) => setSync({ deviceName: n })).catch(() => undefined); }} aria-label={t("Nombre de este aparato")} />
             </div>
             <div className="set-line">
               <span className="set-name">{t("Versiones anteriores")}<small>{t("Las que se sustituyen se guardan 7 días en tu Drive.")}</small></span>

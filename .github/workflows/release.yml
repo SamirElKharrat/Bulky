@@ -8,6 +8,7 @@
 #   4. Cuando termine (unos 15-20 min), en Releases aparece un borrador "Bulky v0.3.0" con:
 #        - Bulky_x.y.z_x64-setup.exe y .msi  → Windows
 #        - Bulky_x.y.z_universal.dmg         → Mac (chip Apple e Intel)
+#        - Bulky_x.y.z_android.apk           → Android (firmada con bulky-android.jks)
 #        - cards-pack.zip y cards-pack.json  → fotos de las cartas para el móvil
 #      Revísalo y pulsa "Publish release".
 #
@@ -78,6 +79,8 @@ jobs:
             **Mac:** descarga `Bulky_…_universal.dmg`, ábrelo y arrastra Bulky a Aplicaciones. La primera vez, haz clic derecho en Bulky → *Abrir*. Si dice que "está dañado", abre Terminal y ejecuta:
             `xattr -cr /Applications/Bulky.app`
 
+            **Android:** descarga `Bulky_…_android.apk` en el móvil y ábrelo. Si pide permiso para instalar aplicaciones de fuentes desconocidas, dáselo al navegador o a Archivos. La primera vez descarga las fotos de las cartas (unos 130 MB; mejor con wifi).
+
             Haz copias de seguridad desde Ajustes → Tus datos antes de actualizar.
           releaseDraft: true
           prerelease: false
@@ -102,8 +105,11 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           cd public
-          # -0: las fotos webp ya van comprimidas
-          zip -q -r -0 ../cards-pack.zip cards data/local-images.json
+          # El zip tiene que salir idéntico si las fotos no cambian: si no, su huella cambiaría en cada
+          # versión y todos los móviles volverían a bajar 130 MB. Por eso: fechas fijas, orden fijo y sin
+          # datos extra (-X). -0: las fotos webp ya van comprimidas.
+          find cards data/local-images.json -exec touch -d "2025-01-01 00:00:00 UTC" {} +
+          { ls cards | LC_ALL=C sort | sed 's|^|cards/|'; echo data/local-images.json; } | TZ=UTC zip -q -0 -X -D ../cards-pack.zip -@
           cd ..
           COUNT=$(ls public/cards | wc -l)
           BYTES=$(stat -c %s cards-pack.zip)
@@ -111,3 +117,74 @@ jobs:
           echo "{\"version\":\"$VERSION\",\"count\":$COUNT,\"bytes\":$BYTES,\"sha256\":\"$SHA\"}" > cards-pack.json
           cat cards-pack.json
           gh release upload "v$VERSION" cards-pack.zip cards-pack.json --clobber
+
+  # App de Android (.apk firmada). Sin las fotos dentro: las baja la primera vez (paquete de arriba).
+  # Necesita estos secretos en GitHub (Settings → Secrets and variables → Actions), ver docs/google-cloud.md:
+  #   ANDROID_KEYSTORE_BASE64    → bulky-android.jks en base64
+  #   ANDROID_KEYSTORE_PASSWORD  → su contraseña
+  #   ANDROID_KEY_ALIAS          → bulky
+  android:
+    name: Android
+    needs: compilar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Instalar Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar el SDK de Android
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar el NDK
+        run: |
+          sdkmanager "ndk;27.2.12479018"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Instalar Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Reutilizar lo compilado en otras versiones
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Preparar la firma
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          KS="$RUNNER_TEMP/bulky-android.jks"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KS"
+          {
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "password=$ANDROID_KEYSTORE_PASSWORD"
+            echo "storeFile=$KS"
+          } > src-tauri/gen/android/keystore.properties
+
+      - name: Compilar y subir a la Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BULKY_GOOGLE_SECRET: ${{ secrets.BULKY_GOOGLE_SECRET }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          npx tauri android build --apk --target aarch64
+          APK=$(ls src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk | head -1)
+          cp "$APK" "Bulky_${VERSION}_android.apk"
+          gh release upload "v$VERSION" "Bulky_${VERSION}_android.apk" --clobber

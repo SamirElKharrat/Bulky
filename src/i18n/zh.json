@@ -627,5 +627,15 @@
  "No hay versiones anteriores.": "没有以前的版本。",
  "Entra con Google y ten tu colección igual en varios ordenadores": "使用 Google 登录，让多台电脑上的收藏保持一致",
  "Aviso al abrir si otro aparato tiene cambios": "打开时提示另一台设备是否有更改",
- "Versiones anteriores guardadas 7 días en tu Drive": "以前的版本会在你的 Drive 中保留 7 天"
+ "Versiones anteriores guardadas 7 días en tu Drive": "以前的版本会在你的 Drive 中保留 7 天",
+ "Pulsa atrás otra vez para salir": "再按一次返回键退出",
+ "«Salir» solo desconecta este aparato. Para quitarle el permiso a Bulky en todos: myaccount.google.com/permissions": "「退出登录」只会断开这台设备。要在所有设备上取消 Bulky 的权限：myaccount.google.com/permissions",
+ "Móvil": "手机",
+ "No se pudieron descargar las fotos.": "无法下载卡牌图片。",
+ "Descargando fotos de las cartas… {pct}%": "正在下载卡牌图片… {pct}%",
+ "Reintentar": "重试",
+ "Bulky en Android: tu colección en el móvil": "Bulky 安卓版：把收藏带在手机上",
+ "Entra con Google en el móvil y sincroniza con el PC": "在手机上用 Google 登录并与电脑同步",
+ "Fotos de las cartas sin internet": "无网络也能显示卡牌图片",
+ "Salir solo desconecta ese aparato": "退出登录只会断开该设备"
 }

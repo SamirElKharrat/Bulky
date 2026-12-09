@@ -1,3 +1,4 @@
+import { isTauri } from "./platform";
 import { create } from "zustand";
 import { get as idbGet, set as idbSet } from "idb-keyval";
 import { t, N } from "./i18n";
@@ -21,7 +22,6 @@ export interface NewsItem {
   topic: string | null;
 }
 
-const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 async function getText(url: string): Promise<string> {
   if (isTauri()) {

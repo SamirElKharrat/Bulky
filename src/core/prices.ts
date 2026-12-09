@@ -1,3 +1,4 @@
+import { isTauri } from "./platform";
 import { create } from "zustand";
 import { get as idbGet, set as idbSet } from "idb-keyval";
 import type { Card } from "./types";
@@ -118,7 +119,6 @@ interface PriceState {
   refresh: (cat: Catalog) => Promise<void>;
 }
 
-const isTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export const canRefreshPrices = isTauri;
 
 export const usePrices = create<PriceState>()((set) => ({

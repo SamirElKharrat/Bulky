@@ -1,3 +1,4 @@
+import { isTauri } from "./platform";
 import type { Catalog } from "./catalog";
 import { parseEntryKey } from "./store";
 import { t } from "./i18n";
@@ -26,13 +27,22 @@ const csvCell = (v: string | number | boolean) => {
 export const toCsv = (rows: Row[]) =>
   ["cantidad,codigo,nombre,expansion,numero,idioma,foil", ...rows.map((r) => [r.qty, r.key, r.name, r.set, r.number, r.lang, r.foil ? "si" : "no"].map(csvCell).join(","))].join("\n");
 
-export function download(filename: string, content: string, type: string) {
+/**
+ * Guarda un archivo. En la app (PC y Android) abre «Guardar como» y devuelve dónde
+ * se guardó, o null si se canceló. En el navegador va a Descargas y devuelve null.
+ */
+export async function download(filename: string, content: string, type: string): Promise<string | null> {
+  if (isTauri()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return invoke<string | null>("save_file", { name: filename, content });
+  }
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return null;
 }
 
 /** Reduce una imagen elegida por el usuario para guardarla como portada. */

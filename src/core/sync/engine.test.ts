@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_COLLECTION, EMPTY_SYNC, useStore, type SyncState } from "../store";
 import { t } from "../i18n";
 import { memoryDrive } from "./drive";
-import { markDirtyWatcher, resolvePrompt, restoreOld, setDriveApi, signedIn, syncNow, useSync } from "./engine";
+import { markDirtyWatcher, resolvePrompt, restoreOld, setDriveApi, signedIn, startSync, syncNow, useSync } from "./engine";
 import { applySyncData, syncHash, type SyncData, type SyncFile } from "./snapshot";
 
 const main = [{ id: DEFAULT_COLLECTION, name: "Mi bulk", color: "#4558C9", createdAt: 0 }];
@@ -340,5 +340,48 @@ describe("cambios pendientes", () => {
     useStore.setState({ decks: [{ id: "d", name: "M", zones: { legend: {}, champion: {}, battlefields: {}, main: {}, runes: {}, side: {} }, updatedAt: 1 }] });
     expect(sync().dirty).toBe(true);
     stop();
+  });
+});
+
+describe("al salir y volver a la app (móvil)", () => {
+  let stop: (() => void) | undefined;
+  const visibility = (v: "hidden" | "visible") => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => v });
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+  // Espera a que termine la sincronización en curso (al empezar el estado aún es "off")
+  const idle = () => vi.waitFor(() => expect(["off", "checking", "uploading", "downloading"]).not.toContain(useSync.getState().status));
+  afterEach(() => { stop?.(); stop = undefined; vi.useRealTimers(); });
+
+  it("al pasar a segundo plano con cambios, los sube", async () => {
+    await drive.write(null, await file(3, data({})));
+    setLocal({}, { rev: 3, hash: datos(drive)!.props.hash });
+    stop = startSync();
+    await idle();
+    useStore.setState({ entries: { "OGN-001|EN|0|main": 1 }, sync: { ...sync(), dirty: true } });
+    visibility("hidden");
+    await vi.waitFor(() => expect(JSON.parse(datos(drive)!.content).rev).toBe(4));
+    expect(sync().dirty).toBe(false);
+  });
+
+  it("si se corta al pasar a segundo plano, no se pierde nada", async () => {
+    setDriveApi(memoryDrive({ failWith: "network: x" }));
+    setLocal({ "OGN-001|EN|0|main": 1 }, { rev: 3, dirty: true });
+    stop = startSync();
+    await idle();
+    visibility("hidden");
+    await idle();
+    expect(sync().dirty).toBe(true);
+    expect(useStore.getState().entries).toEqual({ "OGN-001|EN|0|main": 1 });
+  });
+
+  it("al volver a la app, comprueba Drive", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    stop = startSync();
+    await idle();
+    const meta = vi.spyOn(drive, "meta");
+    vi.setSystemTime(Date.now() + 31000);
+    visibility("visible");
+    await vi.waitFor(() => expect(meta).toHaveBeenCalled());
   });
 });

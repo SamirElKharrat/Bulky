@@ -627,5 +627,15 @@
  "No hay versiones anteriores.": "Aucune version précédente.",
  "Entra con Google y ten tu colección igual en varios ordenadores": "Connecte-toi avec Google et garde la même collection sur plusieurs ordinateurs",
  "Aviso al abrir si otro aparato tiene cambios": "Avis à l'ouverture si un autre appareil a des modifications",
- "Versiones anteriores guardadas 7 días en tu Drive": "Versions précédentes gardées 7 jours dans ton Drive"
+ "Versiones anteriores guardadas 7 días en tu Drive": "Versions précédentes gardées 7 jours dans ton Drive",
+ "Pulsa atrás otra vez para salir": "Appuyez à nouveau sur retour pour quitter",
+ "«Salir» solo desconecta este aparato. Para quitarle el permiso a Bulky en todos: myaccount.google.com/permissions": "«Se déconnecter» ne déconnecte que cet appareil. Pour retirer l'accès de Bulky partout : myaccount.google.com/permissions",
+ "Móvil": "Téléphone",
+ "No se pudieron descargar las fotos.": "Impossible de télécharger les photos des cartes.",
+ "Descargando fotos de las cartas… {pct}%": "Téléchargement des photos des cartes… {pct}%",
+ "Reintentar": "Réessayer",
+ "Bulky en Android: tu colección en el móvil": "Bulky sur Android : ta collection sur ton téléphone",
+ "Entra con Google en el móvil y sincroniza con el PC": "Connecte-toi avec Google sur ton téléphone et synchronise avec ton PC",
+ "Fotos de las cartas sin internet": "Photos des cartes sans internet",
+ "Salir solo desconecta ese aparato": "Se déconnecter ne déconnecte que cet appareil"
 }

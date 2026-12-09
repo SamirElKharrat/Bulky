@@ -1,3 +1,4 @@
+import { canAutoFocus } from "../core/platform";
 import { usePhone } from "../ui/usePhone";
 import { useEffect, useMemo, useState } from "react";
 import type { Catalog } from "../core/catalog";
@@ -361,7 +362,7 @@ export function AddFromCollection({ cat, listId, onClose, preselect }: { cat: Ca
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="modal" style={{ width: "min(720px, 100%)" }} role="dialog" aria-modal="true" aria-labelledby="afc-t" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head"><h2 id="afc-t">{t("Añadir a la lista")}</h2><button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label={t("Cerrar")}>✕</button></div>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Buscar en tus colecciones")} aria-label={t("Buscar en tus colecciones")} autoFocus />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Buscar en tus colecciones")} aria-label={t("Buscar en tus colecciones")} autoFocus={canAutoFocus()} />
         <div className="afc-list">
           {!rows.length && <div className="empty" style={{ padding: 12 }}>{t("No hay cartas que coincidan.")}</div>}
           {rows.map((r) => {

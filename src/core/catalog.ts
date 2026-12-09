@@ -1,6 +1,7 @@
 import type { Card, Domain, SetMeta, Variant } from "./types";
 import { EXPANSIONS, SPECIAL_LOOK } from "./sets";
 import { t } from "./i18n";
+import { installedImageMap } from "./cardsPack";
 
 export const norm = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -35,8 +36,8 @@ export async function loadCatalog(): Promise<Catalog> {
   if (!catRes.ok) throw new Error(t("No se encontró public/data/catalog.json. Ejecuta: npm run import:cards"));
   const raw: { fetchedAt: string; cards: RawCard[] } = await catRes.json();
   const sp: { products: RawSpecial[] } = spRes.ok ? await spRes.json() : { products: [] };
-  // Fotos guardadas dentro de la app (public/cards). Si falta alguna, se usa la de internet.
-  const local: Record<string, string> = locRes.ok ? await locRes.json().catch(() => ({})) : {};
+  // Fotos guardadas dentro de la app (public/cards; en Android, el paquete descargado). Si falta alguna, se usa la de internet.
+  const local: Record<string, string> = { ...(locRes.ok ? await locRes.json().catch(() => ({})) : {}), ...(await installedImageMap()) };
 
   const cards: Card[] = [];
   const byKey = new Map<string, Card>();
