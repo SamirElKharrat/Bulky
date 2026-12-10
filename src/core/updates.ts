@@ -15,6 +15,14 @@ export const UPDATE_REPO = GITHUB_REPO;
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
   {
+    version: "0.6.0",
+    items: [
+      N("Escáner de cartas en Android: apunta la cámara y la carta entra en la lista"),
+      N("Reconoce la carta por el código impreso y también por su ilustración"),
+      N("Elige qué cartas de la lista guardar y en qué colección"),
+    ],
+  },
+  {
     version: "0.5.1",
     items: [
       N("En el PC, actualiza Bulky desde Ajustes con un clic"),

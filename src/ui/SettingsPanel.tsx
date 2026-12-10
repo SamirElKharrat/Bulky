@@ -9,6 +9,8 @@ import { openExternal } from "../core/news";
 import { BackupControls } from "./BackupControls";
 import { SyncSection } from "./SyncSection";
 import { usePhone } from "./usePhone";
+import { isAndroid } from "../core/platform";
+import { useScanPrefs } from "../core/scan/prefs";
 import { N, UI_LANGS, locale, setUiLang, t, useUiLang } from "../core/i18n";
 
 export type TextSize = "normal" | "large" | "xlarge";
@@ -197,6 +199,7 @@ function AboutSection({ cat }: { cat: Catalog | null }) {
         )}
         {installErr && <p className="set-msg">{installErr}</p>}
       </div>
+      {isAndroid() && <ScanDebugRow />}
       <div className="set-box">
         <div className="set-line">
           <span className="set-name">{t("¿Has encontrado un fallo?")}<small>{t("Cuéntalo en GitHub para que se pueda arreglar")}</small></span>
@@ -205,6 +208,23 @@ function AboutSection({ cat }: { cat: Catalog | null }) {
       </div>
       {showLog && <ChangelogDialog onClose={() => setShowLog(false)} />}
     </>
+  );
+}
+
+/** Modo pruebas del escáner: enseña lo que lee la cámara y cuenta aciertos y correcciones. */
+function ScanDebugRow() {
+  const debug = useScanPrefs((s) => s.debug);
+  const set = useScanPrefs((s) => s.set);
+  return (
+    <div className="set-box">
+      <div className="set-line">
+        <span className="set-name">{t("Modo pruebas del escáner")}<small>{t("Enseña lo que lee la cámara y cuenta aciertos y correcciones")}</small></span>
+        <div className="toggle" role="group" aria-label={t("Modo pruebas del escáner")}>
+          <button aria-pressed={!debug} onClick={() => set({ debug: false })}>{t("No")}</button>
+          <button aria-pressed={debug} onClick={() => set({ debug: true })}>{t("Sí")}</button>
+        </div>
+      </div>
+    </div>
   );
 }
 

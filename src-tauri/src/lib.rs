@@ -1,5 +1,6 @@
 mod cards_pack;
 mod google;
+mod scanner;
 
 /// Webs de las que la app puede descargar datos. Cualquier otra dirección se rechaza.
 const ALLOWED: &[&str] = &[
@@ -97,7 +98,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_fs::init());
     #[cfg(target_os = "android")]
-    let builder = builder.plugin(google::android::plugin());
+    let builder = builder.plugin(google::android::plugin()).plugin(scanner::plugin());
     // Actualizar desde Ajustes (solo escritorio; en Android se instala la .apk nueva)
     #[cfg(not(target_os = "android"))]
     let builder = builder.plugin(tauri_plugin_updater::Builder::new().build()).plugin(tauri_plugin_process::init());
@@ -107,7 +108,9 @@ pub fn run() {
             google::google_sign_in,
             google::google_sign_in_cancel, google::google_sign_out, google::google_account, google::device_name,
             google::drive_find, google::drive_list, google::drive_read, google::drive_write, google::drive_copy, google::drive_delete,
-            cards_pack::cards_pack_status, cards_pack::cards_pack_install
+            cards_pack::cards_pack_status, cards_pack::cards_pack_install,
+            scanner::scanner_permission, scanner::scanner_request, scanner::scanner_start, scanner::scanner_stop,
+            scanner::scanner_torch, scanner::scanner_settings
         ])
         .run(tauri::generate_context!())
         .expect("error al arrancar Bulky");

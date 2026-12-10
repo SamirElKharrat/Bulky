@@ -22,3 +22,11 @@
 # Entrar con Google: Tauri carga el plugin por su nombre
 -keep class app.bulksort.mobile.GoogleAuthPlugin { *; }
 -keep class app.bulksort.mobile.AuthorizeArgs { *; }
+
+# Escáner fase B: MediaPipe usa JNI y protobuf por reflexión; R8 no debe quitar nada
+-keep class com.google.mediapipe.** { *; }
+-keep class com.google.protobuf.** { *; }
+-dontwarn com.google.mediapipe.**
+-dontwarn com.google.protobuf.**
+-keep class com.google.common.flogger.** { *; }
+-dontwarn com.google.common.flogger.**

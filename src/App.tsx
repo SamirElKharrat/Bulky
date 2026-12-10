@@ -5,6 +5,7 @@ import { useStore } from "./core/store";
 import { Home } from "./views/Home";
 import { SetView } from "./views/SetView";
 import { AddView } from "./views/AddView";
+import { ScannerView } from "./views/ScannerView";
 import { CollectionView } from "./views/CollectionView";
 import { DecksView } from "./views/DecksView";
 import { SalesView } from "./views/SalesView";
@@ -15,8 +16,7 @@ import { CardDialog } from "./ui/CardDialog";
 import { AskCollection } from "./ui/CardTile";
 import { SettingsPanel, TEXT_SIZES } from "./ui/SettingsPanel";
 import { usePrices } from "./core/prices";
-import { saveAddList, useAddList } from "./core/addList";
-import { DestinationDialog } from "./ui/CollectionDialog";
+import { restoreAddList, useAddList } from "./core/addList";
 import { BulkyLogo } from "./ui/icons";
 import { SEARCH_SHORTCUT } from "./core/web";
 import { t, useUiLang } from "./core/i18n";
@@ -30,7 +30,7 @@ import { ensureCardsPack } from "./core/cardsPack";
 import { CardsPackBanner } from "./ui/CardsPackBanner";
 import { onBackButtonPress, exit as exitApp } from "@tauri-apps/api/app";
 
-type View = { name: "home" } | { name: "set"; id: string } | { name: "add" } | { name: "search" } | { name: "collection" } | { name: "decks" } | { name: "sales" } | { name: "news" } | { name: "soon"; title: string; text: string };
+type View = { name: "home" } | { name: "set"; id: string } | { name: "add" } | { name: "scan" } | { name: "search" } | { name: "collection" } | { name: "decks" } | { name: "sales" } | { name: "news" } | { name: "soon"; title: string; text: string };
 
 const SOON: Record<string, string> = {};
 /** Secciones que en el móvil van juntas bajo un mismo botón de abajo. */
@@ -47,9 +47,6 @@ export default function App() {
   const accent = useStore((s) => s.accent);
   const [settings, setSettings] = useState(false);
   const pending = useAddList((s) => s.list.reduce((a, it) => a + it.qty, 0));
-  /** Sección a la que quiere ir el usuario mientras tiene cartas sin guardar en "Añadir cartas". */
-  const [leaving, setLeaving] = useState<View | null>(null);
-  const [leaveSave, setLeaveSave] = useState(false);
   const [searchFocus, setSearchFocus] = useState(0);
   // Al cambiar de idioma se vuelve a pintar toda la interfaz
   const uiLang = useUiLang((s) => s.lang);
@@ -62,10 +59,8 @@ export default function App() {
     if (JSON.stringify(cur) !== JSON.stringify(v)) past.current = [...past.current.slice(-29), cur];
     setView(v);
   }, []);
-  const go = (v: View) => {
-    if (view.name === "add" && v.name !== "add" && pending > 0) { setLeaving(v); return; }
-    show(v);
-  };
+  // La lista de «Añadir cartas» se guarda sola: se puede salir sin perderla
+  const go = show;
   const entries = useStore((s) => s.entries);
   const decks = useStore((s) => s.decks.length);
   const sales = useStore((s) => s.saleLists.length);
@@ -128,8 +123,6 @@ export default function App() {
     return () => window.removeEventListener("keydown", k);
   }, []);
   // Android: atrás cierra ventanas y vuelve a la pantalla anterior; en la primera, pide otra pulsación para salir
-  const pendingRef = useRef(pending);
-  pendingRef.current = pending;
   const [exitHint, setExitHint] = useState(false);
   useEffect(() => {
     if (!isAndroid()) return;
@@ -139,8 +132,7 @@ export default function App() {
         const prev = past.current[past.current.length - 1];
         if (!prev) return false;
         past.current = past.current.slice(0, -1);
-        if (viewRef.current.name === "add" && prev.name !== "add" && pendingRef.current > 0) setLeaving(prev);
-        else setView(prev);
+        setView(prev);
         return true;
       },
       onExitHint: () => { setExitHint(true); clearTimeout(hide); hide = setTimeout(() => setExitHint(false), EXIT_WINDOW_MS); },
@@ -149,12 +141,8 @@ export default function App() {
     const listener = onBackButtonPress(() => press());
     return () => { listener.then((l) => l.unregister()).catch(() => undefined); clearTimeout(hide); };
   }, []);
-  useEffect(() => {
-    if (!leaving || leaveSave) return;
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setLeaving(null); };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [leaving, leaveSave]);
+  // La lista sin guardar de «Añadir cartas» / escáner vuelve al abrir la app
+  useEffect(() => { if (cat) void restoreAddList(cat); }, [cat]);
   // list: las cartas que se veían, para pasar de una a otra en el móvil
   const [cardList, setCardList] = useState<Card[] | undefined>();
   // coll: colección abierta al pulsar la carta (Añadir y Quitar van ahí)
@@ -169,6 +157,11 @@ export default function App() {
   const switchTabs: [View["name"], string][] | null = HOME.includes(view.name) ? [["home", t("Expansiones")], ["news", t("Noticias")]]
     : COLLS.includes(view.name) ? [["collection", t("Colecciones")], ["decks", t("Mazos")], ["sales", t("Ventas")]] : null;
 
+  // Escáner: la cámara está detrás de la app, así que no se pinta nada más
+  if (view.name === "scan" && cat) {
+    return <ScannerView key={uiLang} cat={cat} onClose={() => { const prev = past.current.pop(); setView(prev ?? { name: "home" }); }} />;
+  }
+
   return (
     <div className="shell" key={uiLang}>
       <SyncPrompt />
@@ -178,7 +171,7 @@ export default function App() {
         <div className="brand"><BulkyLogo />Bulky</div>
         <nav className="nav" aria-label={t("Secciones")}>
           {nav(t("Expansiones"), { name: "home" }, view.name === "home" || view.name === "set")}
-          {nav(t("Añadir cartas"), { name: "add" }, view.name === "add")}
+          {nav(t("Añadir cartas"), { name: "add" }, view.name === "add", pending > 0 ? <span className="nav-count">{pending}</span> : undefined)}
           {nav(t("Buscar"), { name: "search" }, view.name === "search", <span className="kbd">{SEARCH_SHORTCUT}</span>)}
           {nav(t("Colecciones"), { name: "collection" }, view.name === "collection", <span className="count">{copies}</span>)}
           {nav(t("Mazos"), { name: "decks" }, view.name === "decks", <span className="count">{decks}</span>)}
@@ -197,18 +190,19 @@ export default function App() {
         </div>
       </aside>
       {/* Móvil: barra fija abajo. Inicio agrupa expansiones y noticias; Colecciones, también mazos y ventas.
-          Escáner abre por ahora Añadir cartas, hasta que exista el escáner. */}
+          Escáner abre la cámara en Android (en el navegador, Añadir cartas); el número son las copias sin guardar. */}
       <nav className="tabbar" aria-label={t("Secciones")}>
         {([
           ["home", t("Inicio"), HOME.includes(view.name), "M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"],
           ["search", t("Buscar"), view.name === "search", "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 20 20"],
           ["collection", t("Colecciones"), COLLS.includes(view.name), "M4 6h6l2 2h8v11H4z"],
-          ["add", t("Escáner"), view.name === "add", "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 8h6v8H9z"],
+          [isAndroid() ? "scan" : "add", t("Escáner"), view.name === "add" || view.name === "scan", "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 8h6v8H9z"],
         ] as const).map(([name, label, on, d]) => (
           <button key={name} aria-current={on ? "page" : undefined} onClick={() => go({ name } as View)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
             <span>{label}</span>
             {name === "home" && unreadNews > 0 && <i className="tab-dot" />}
+            {(name === "scan" || name === "add") && pending > 0 && <i className="tab-count">{pending > 99 ? "99+" : pending}</i>}
           </button>
         ))}
       </nav>
@@ -242,30 +236,12 @@ export default function App() {
           <SalesView cat={cat} openCard={openCard} />
         ) : view.name === "news" ? (
           <NewsView />
-        ) : (
+        ) : view.name === "soon" ? (
           <div className="page"><h1>{view.title}</h1><div className="soon-page">{view.text}<br /><br />{t("Esta sección llegará en las siguientes fases.")}</div></div>
-        )}
+        ) : null}
       </main>
       {card && <CardDialog key={card.key} card={card} list={cardList} coll={cardColl} onNav={setCard} onClose={() => setCard(null)} />}
       <AskCollection />
-      {leaving && !leaveSave && (
-        <div className="overlay" onClick={() => setLeaving(null)} role="presentation">
-          <div className="confirm" role="alertdialog" aria-modal="true" aria-labelledby="leave-t" onClick={(e) => e.stopPropagation()}>
-            <h2 id="leave-t">{t("¿Seguro que quieres salir?")}</h2>
-            <p>{pending === 1 ? t("Tienes {n} copia en la lista sin añadir a ninguna colección. Si sales, se perderá el progreso.", { n: pending }) : t("Tienes {n} copias en la lista sin añadir a ninguna colección. Si sales, se perderá el progreso.", { n: pending })}</p>
-            <div className="confirm-actions">
-              <button className="btn btn-danger" onClick={() => { useAddList.setState({ list: [] }); show(leaving); setLeaving(null); }}>{t("No importa, salir")}</button>
-              <span style={{ flex: 1 }} />
-              <button className="btn" autoFocus onClick={() => setLeaving(null)}>{t("Seguir")}</button>
-              <button className="btn btn-primary" onClick={() => setLeaveSave(true)}>{t("Agregar a colección…")}</button>
-            </div>
-          </div>
-        </div>
-      )}
-      {leaving && leaveSave && (
-        <DestinationDialog copies={pending} onClose={() => setLeaveSave(false)}
-          onPick={(coll) => { saveAddList(coll); show(leaving); setLeaving(null); setLeaveSave(false); }} />
-      )}
     </div>
   );
 }
