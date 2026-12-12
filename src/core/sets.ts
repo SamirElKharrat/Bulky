@@ -13,6 +13,7 @@ export const EXPANSIONS: SetMeta[] = [
 // Colores e imágenes de las ediciones especiales (el contenido está en public/data/specials.json).
 export const SPECIAL_LOOK: Record<string, { color: string; art: string | null }> = {
   KDA: { color: "#D6336C", art: "/assets/specials/kda.jpg" },
+  SGN: { color: "#4F8A3C", art: "/assets/specials/cards/SGN-002.webp" },
   T1S: { color: "#D7263D", art: "/assets/specials/t1.jpg" },
   T1A: { color: "#9E1B32", art: "/assets/specials/t1.jpg" },
   W26: { color: "#2D5BFF", art: "/assets/specials/w26.jpg" },

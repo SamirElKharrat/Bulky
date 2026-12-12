@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "../core/store";
 import { locale, t } from "../core/i18n";
 import { getDriveApi, restoreOld, signedIn, syncNow, useSync } from "../core/sync/engine";
-import type { OldVersion } from "../core/sync/drive";
+import { recentOlds, type OldVersion } from "../core/sync/drive";
 
 /** Nombre que se propone para este aparato: «Móvil» en Android y el nombre del equipo en el PC. */
 async function defaultDeviceName(): Promise<string> {
@@ -56,7 +56,7 @@ export function SyncSection({ heading = true }: { heading?: boolean } = {}) {
   });
   const showOld = () => run(async () => {
     const a = getDriveApi();
-    if (a) setOlds((await a.listOld()).sort((x, y) => y.rev - x.rev));
+    if (a) setOlds(recentOlds(await a.listOld()));
   });
 
   return (
@@ -90,19 +90,19 @@ export function SyncSection({ heading = true }: { heading?: boolean } = {}) {
                 onBlur={() => { if (!sync.deviceName.trim() && isTauri()) defaultDeviceName().then((n) => setSync({ deviceName: n })).catch(() => undefined); }} aria-label={t("Nombre de este aparato")} />
             </div>
             <div className="set-line">
-              <span className="set-name">{t("Versiones anteriores")}<small>{t("Las que se sustituyen se guardan 7 días en tu Drive.")}</small></span>
-              <button className="btn btn-sm" disabled={busy} onClick={showOld}>{t("Ver")}</button>
+              <span className="set-name">{t("Versiones anteriores")}<small>{t("Las de los últimos 5 días, guardadas en tu Drive.")}</small></span>
+              <button className="btn btn-sm" disabled={busy} aria-expanded={!!olds} onClick={() => (olds ? setOlds(null) : showOld())}>{olds ? t("Ocultar") : t("Ver")}</button>
             </div>
             {olds && (olds.length ? (
               <div className="sync-olds">
                 {olds.map((o) => (
                   <div key={o.id} className="sync-old">
-                    <span>{fmt(o.savedAt)} · {o.deviceName || "—"}</span>
+                    <span><b>{fmt(o.savedAt)}</b><small>{o.deviceName || t("Aparato sin nombre")}</small></span>
                     <button className="btn btn-sm" disabled={busy} onClick={() => run(async () => { await restoreOld(o.id); setOlds(null); setMsg(t("Versión recuperada.")); })}>{t("Recuperar")}</button>
                   </div>
                 ))}
               </div>
-            ) : <p className="set-msg">{t("No hay versiones anteriores.")}</p>)}
+            ) : <p className="set-msg">{t("No hay versiones de los últimos 5 días.")}</p>)}
             {(error || sync.lastError) && (status === "error" || status === "auth" || status === "pending") && <p className={`set-msg${status === "pending" ? "" : " bad"}`}>{error ?? sync.lastError}</p>}
           </>
         )}

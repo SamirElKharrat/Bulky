@@ -241,6 +241,46 @@
    }
   },
   {
+   "id": "extra-ogn-007b",
+   "code": "OGN-007B",
+   "set": "OGN",
+   "setNumber": 1,
+   "number": 7,
+   "printed": null,
+   "setTotal": 298,
+   "variant": "alt",
+   "type": [
+    "rune"
+   ],
+   "supertype": [
+    "basic"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "fury"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Fairfoul",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/662900_in_1000x1000.jpg",
+   "orientation": "portrait",
+   "name": {
+    "en": "Fury Rune",
+    "fr": "Fury Rune",
+    "ko": "분노 룬",
+    "zh": "炽烈符文"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "",
+    "fr": "",
+    "ko": "",
+    "zh": ""
+   }
+  },
+  {
    "id": "ogn-007-298",
    "code": "OGN-007/298",
    "set": "OGN",
@@ -1919,6 +1959,46 @@
     "fr": "[Deflect 2] (Opponents must pay :rb_rune_rainbow::rb_rune_rainbow: to choose me with a spell or ability.)\nWhen I attack, deal 5 damage split among any number of enemy units here.",
     "ko": "[굴절 2] (상대가 이 카드를 주문 또는 스킬의 대상으로 선택하려면 :rb_rune_rainbow::rb_rune_rainbow:을 지불해야 합니다.)\n이 카드가 공격하면, 이곳에 있는 원하는 수만큼의 적 유닛에게 5의 피해를 나누어 입힙니다.",
     "zh": "[法盾2]（对手必须支付:rb_rune_rainbow::rb_rune_rainbow:才能将我选作法术或技能的目标。）\n当我进攻时，对此处的敌方单位造成共计5点伤害，可在多名敌方单位之间分摊。"
+   }
+  },
+  {
+   "id": "extra-ogn-042b",
+   "code": "OGN-042B",
+   "set": "OGN",
+   "setNumber": 1,
+   "number": 42,
+   "printed": null,
+   "setTotal": 298,
+   "variant": "alt",
+   "type": [
+    "rune"
+   ],
+   "supertype": [
+    "basic"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "calm"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Zhongqi Li",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/662902_in_1000x1000.jpg",
+   "orientation": "portrait",
+   "name": {
+    "en": "Calm Rune",
+    "fr": "Calm Rune",
+    "ko": "평정 룬",
+    "zh": "翠意符文"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "",
+    "fr": "",
+    "ko": "",
+    "zh": ""
    }
   },
   {
@@ -4064,6 +4144,46 @@
    }
   },
   {
+   "id": "extra-ogn-089b",
+   "code": "OGN-089B",
+   "set": "OGN",
+   "setNumber": 1,
+   "number": 89,
+   "printed": null,
+   "setTotal": 298,
+   "variant": "alt",
+   "type": [
+    "rune"
+   ],
+   "supertype": [
+    "basic"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "mind"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Fairfoul",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/662899_in_1000x1000.jpg",
+   "orientation": "portrait",
+   "name": {
+    "en": "Mind Rune",
+    "fr": "Mind Rune",
+    "ko": "정신 룬",
+    "zh": "灵光符文"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "",
+    "fr": "",
+    "ko": "",
+    "zh": ""
+   }
+  },
+  {
    "id": "ogn-089-298",
    "code": "OGN-089/298",
    "set": "OGN",
@@ -5809,6 +5929,46 @@
     "fr": "While I'm buffed, I have [Ganking]. (I can move from battlefield to battlefield.)",
     "ko": "이 카드가 버프된 동안, 이 카드가 [개입]을 가집니다. (이 카드는 전장에서 전장으로 이동할 수 있습니다.)",
     "zh": "如果我拥有增益，则我获得[游走]。（我可以向其他战场进行移动。）"
+   }
+  },
+  {
+   "id": "extra-ogn-126b",
+   "code": "OGN-126B",
+   "set": "OGN",
+   "setNumber": 1,
+   "number": 126,
+   "printed": null,
+   "setTotal": 298,
+   "variant": "alt",
+   "type": [
+    "rune"
+   ],
+   "supertype": [
+    "basic"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "body"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Fairfoul",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/662903_in_1000x1000.jpg",
+   "orientation": "portrait",
+   "name": {
+    "en": "Body Rune",
+    "fr": "Body Rune",
+    "ko": "신체 룬",
+    "zh": "摧破符文"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "",
+    "fr": "",
+    "ko": "",
+    "zh": ""
    }
   },
   {
@@ -7684,6 +7844,46 @@
     "fr": "When you play me, return a unit from your trash to your hand.",
     "ko": "이 카드를 사용하면, 유닛 1명을 내 폐기장에서 내 손으로 되돌립니다.",
     "zh": "当你打出我时，让一名单位从你的废牌堆返回手牌。"
+   }
+  },
+  {
+   "id": "extra-ogn-166b",
+   "code": "OGN-166B",
+   "set": "OGN",
+   "setNumber": 1,
+   "number": 166,
+   "printed": null,
+   "setTotal": 298,
+   "variant": "alt",
+   "type": [
+    "rune"
+   ],
+   "supertype": [
+    "basic"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "chaos"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Fairfoul",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/662904_in_1000x1000.jpg",
+   "orientation": "portrait",
+   "name": {
+    "en": "Chaos Rune",
+    "fr": "Chaos Rune",
+    "ko": "혼돈 룬",
+    "zh": "混沌符文"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "",
+    "fr": "",
+    "ko": "",
+    "zh": ""
    }
   },
   {
@@ -9900,6 +10100,46 @@
     "fr": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\n[Action] (Play on your turn or in showdowns.)\nKill a unit at a battlefield. Its controller draws 2.",
     "ko": "[숨겨짐] (지금 :rb_rune_rainbow:을 지불해 숨긴 후 나중에 :rb_energy_0:의 비용으로 반응합니다.)\n[행동] (내 턴 또는 결전 시 사용합니다.)\n전장에 있는 유닛 1명을 처치합니다. 해당 유닛의 통제자는 카드 2장을 뽑습니다.",
     "zh": "[待命]（支付:rb_rune_rainbow:正面朝下放置此牌，之后可支付:rb_energy_0:将其当作反应牌打出。）\n[迅捷]（可在你的回合或法术对决中打出。）\n摧毁战场中的一名单位，然后让其控制者抽两张牌。"
+   }
+  },
+  {
+   "id": "extra-ogn-214b",
+   "code": "OGN-214B",
+   "set": "OGN",
+   "setNumber": 1,
+   "number": 214,
+   "printed": null,
+   "setTotal": 298,
+   "variant": "alt",
+   "type": [
+    "rune"
+   ],
+   "supertype": [
+    "basic"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "order"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Fairfoul",
+   "image": "https://rifthunt.com/img/cards/ogn-214b.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Order Rune",
+    "fr": "Order Rune",
+    "ko": "질서 룬",
+    "zh": "序理符文"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "",
+    "fr": "",
+    "ko": "",
+    "zh": ""
    }
   },
   {
@@ -57050,6 +57290,47 @@
    }
   },
   {
+   "id": "extra-rad-168-star",
+   "code": "RAD-168*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 168,
+   "printed": "168*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "showcase",
+   "domains": [
+    "fury",
+    "mind"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "Ekko"
+   ],
+   "artist": "Blaine Burgos",
+   "image": "https://rifthunt.com/img/cards/rad-168-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Boy Who Shattered Time",
+    "fr": "Boy Who Shattered Time",
+    "ko": "Boy Who Shattered Time",
+    "zh": "时间刺客"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "[Empower] —  :rb_energy_1:, :rb_exhaust:\nDisempower me, :rb_exhaust:: Reduce the cost of the next unit you play this turn by :rb_energy_2::rb_rune_rainbow: and give it &quot;Kill me at end of turn.&quot;",
+    "fr": "[Empower] —  :rb_energy_1:, :rb_exhaust:\nDisempower me, :rb_exhaust:: Reduce the cost of the next unit you play this turn by :rb_energy_2::rb_rune_rainbow: and give it &quot;Kill me at end of turn.&quot;",
+    "ko": "[Empower] —  :rb_energy_1:, :rb_exhaust:\nDisempower me, :rb_exhaust:: Reduce the cost of the next unit you play this turn by :rb_energy_2::rb_rune_rainbow: and give it &quot;Kill me at end of turn.&quot;",
+    "zh": "[强化] — 支付:rb_energy_1:，:rb_exhaust:\n解除我的强化，:rb_exhaust:：你在本回合内打出的下一名单位的费用减少:rb_energy_2:和:rb_rune_rainbow:，并给予其“在回合结束时，将我摧毁。”"
+   }
+  },
+  {
    "id": "rad-168-167",
    "code": "RAD-168/167",
    "set": "RAD",
@@ -57088,6 +57369,48 @@
     "fr": "[Empower] —  :rb_energy_1:, :rb_exhaust:\nDisempower me, :rb_exhaust:: Reduce the cost of the next unit you play this turn by :rb_energy_2::rb_rune_rainbow: and give it &quot;Kill me at end of turn.&quot;",
     "ko": "[Empower] —  :rb_energy_1:, :rb_exhaust:\nDisempower me, :rb_exhaust:: Reduce the cost of the next unit you play this turn by :rb_energy_2::rb_rune_rainbow: and give it &quot;Kill me at end of turn.&quot;",
     "zh": "[强化] — 支付:rb_energy_1:，:rb_exhaust:\n解除我的强化，:rb_exhaust:：你在本回合内打出的下一名单位的费用减少:rb_energy_2:和:rb_rune_rainbow:，并给予其“在回合结束时，将我摧毁。”"
+   }
+  },
+  {
+   "id": "extra-rad-169-star",
+   "code": "RAD-169*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 169,
+   "printed": "169*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "showcase",
+   "domains": [
+    "fury",
+    "chaos"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "Yordle",
+    "Ziggs"
+   ],
+   "artist": "Kindlejack",
+   "image": "https://rifthunt.com/img/cards/rad-169-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Hexplosives Expert",
+    "fr": "Hexplosives Expert",
+    "ko": "Hexplosives Expert",
+    "zh": "爆破鬼才"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ":rb_energy_1::rb_rune_rainbow:, :rb_exhaust:: Play a Bomb gear token to a battlefield.",
+    "fr": ":rb_energy_1::rb_rune_rainbow:, :rb_exhaust:: Play a Bomb gear token to a battlefield.",
+    "ko": ":rb_energy_1::rb_rune_rainbow:, :rb_exhaust:: Play a Bomb gear token to a battlefield.",
+    "zh": "支付:rb_energy_1:和:rb_rune_rainbow:，:rb_exhaust:：将一个“炸弹”装备指示物打出到一处战场。"
    }
   },
   {
@@ -57133,6 +57456,47 @@
    }
   },
   {
+   "id": "extra-rad-170-star",
+   "code": "RAD-170*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 170,
+   "printed": "170*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "showcase",
+   "domains": [
+    "fury",
+    "order"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "Mordekaiser"
+   ],
+   "artist": "",
+   "image": "https://rifthunt.com/img/cards/rad-170-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Iron Revenant",
+    "fr": "Iron Revenant",
+    "ko": "Iron Revenant",
+    "zh": "铁铠冥魂"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "[Reaction][&gt;] Banish a unit or gear from your trash, :rb_exhaust:: [Add] :rb_rune_rainbow:. Spend this Power only to play units or gear.",
+    "fr": "[Reaction][&gt;] Banish a unit or gear from your trash, :rb_exhaust:: [Add] :rb_rune_rainbow:. Spend this Power only to play units or gear.",
+    "ko": "[Reaction][&gt;] Banish a unit or gear from your trash, :rb_exhaust:: [Add] :rb_rune_rainbow:. Spend this Power only to play units or gear.",
+    "zh": "[反应][&gt;] 从你的废牌堆中放逐一个单位或装备，:rb_exhaust:：[获得]:rb_rune_rainbow:。此符能仅可用于打出单位或装备。"
+   }
+  },
+  {
    "id": "rad-170-167",
    "code": "RAD-170/167",
    "set": "RAD",
@@ -57171,6 +57535,47 @@
     "fr": "[Reaction][&gt;] Banish a unit or gear from your trash, :rb_exhaust:: [Add] :rb_rune_rainbow:. Spend this Power only to play units or gear.",
     "ko": "[Reaction][&gt;] Banish a unit or gear from your trash, :rb_exhaust:: [Add] :rb_rune_rainbow:. Spend this Power only to play units or gear.",
     "zh": "[反应][&gt;] 从你的废牌堆中放逐一个单位或装备，:rb_exhaust:：[获得]:rb_rune_rainbow:。此符能仅可用于打出单位或装备。"
+   }
+  },
+  {
+   "id": "extra-rad-171-star",
+   "code": "RAD-171*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 171,
+   "printed": "171*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "showcase",
+   "domains": [
+    "calm",
+    "mind"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "Orianna"
+   ],
+   "artist": "",
+   "image": "https://rifthunt.com/img/cards/rad-171-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Lady of Clockwork",
+    "fr": "Lady of Clockwork",
+    "ko": "Lady of Clockwork",
+    "zh": "发条魔灵"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "At the start of your Main Phase, you may pay :rb_energy_1: to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me.",
+    "fr": "At the start of your Main Phase, you may pay :rb_energy_1: to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me.",
+    "ko": "At the start of your Main Phase, you may pay :rb_energy_1: to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me.",
+    "zh": "在你的主阶段开始时，你可以选择支付:rb_energy_1:，以此选择一件友方装备。该友方装备变为一名战力等同于其法力费用的单位装备，直到你用我选择另一件友方装备为止。"
    }
   },
   {
@@ -57215,6 +57620,47 @@
    }
   },
   {
+   "id": "extra-rad-172-star",
+   "code": "RAD-172*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 172,
+   "printed": "172*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "showcase",
+   "domains": [
+    "calm",
+    "body"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "K'Sante"
+   ],
+   "artist": "Valentine Tran",
+   "image": "https://rifthunt.com/img/cards/rad-172-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Pride of Nazumah",
+    "fr": "Pride of Nazumah",
+    "ko": "Pride of Nazumah",
+    "zh": "纳祖芒荣耀"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ":rb_energy_1:, :rb_exhaust:: Give a friendly unit &quot;I have [Assault] equal to my [Shield]&quot; this turn.",
+    "fr": ":rb_energy_1:, :rb_exhaust:: Give a friendly unit &quot;I have [Assault] equal to my [Shield]&quot; this turn.",
+    "ko": ":rb_energy_1:, :rb_exhaust:: Give a friendly unit &quot;I have [Assault] equal to my [Shield]&quot; this turn.",
+    "zh": "支付:rb_energy_1:，:rb_exhaust:：给予一名友方单位在本回合内“我具有等同于自身[坚守]的[强攻]。”"
+   }
+  },
+  {
    "id": "rad-172-167",
    "code": "RAD-172/167",
    "set": "RAD",
@@ -57253,6 +57699,47 @@
     "fr": ":rb_energy_1:, :rb_exhaust:: Give a friendly unit &quot;I have [Assault] equal to my [Shield]&quot; this turn.",
     "ko": ":rb_energy_1:, :rb_exhaust:: Give a friendly unit &quot;I have [Assault] equal to my [Shield]&quot; this turn.",
     "zh": "支付:rb_energy_1:，:rb_exhaust:：给予一名友方单位在本回合内“我具有等同于自身[坚守]的[强攻]。”"
+   }
+  },
+  {
+   "id": "extra-rad-173-star",
+   "code": "RAD-173*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 173,
+   "printed": "173*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "showcase",
+   "domains": [
+    "calm",
+    "chaos"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "Riven"
+   ],
+   "artist": "",
+   "image": "https://rifthunt.com/img/cards/rad-173-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "The Exile",
+    "fr": "The Exile",
+    "ko": "The Exile",
+    "zh": "放逐之刃"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "Units you play to battlefields you control enter ready.",
+    "fr": "Units you play to battlefields you control enter ready.",
+    "ko": "Units you play to battlefields you control enter ready.",
+    "zh": "你打出到你所控制战场的单位以活跃状态进场。"
    }
   },
   {
@@ -57297,6 +57784,47 @@
    }
   },
   {
+   "id": "extra-rad-174-star",
+   "code": "RAD-174*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 174,
+   "printed": "174*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "showcase",
+   "domains": [
+    "mind",
+    "order"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "Seraphine"
+   ],
+   "artist": "",
+   "image": "https://rifthunt.com/img/cards/rad-174-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Starry-Eyed Songstress",
+    "fr": "Starry-Eyed Songstress",
+    "ko": "Starry-Eyed Songstress",
+    "zh": "星籁歌姬"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "As an additional cost to play a spell, you may exhaust me and three friendly units to reduce the cost of that spell by :rb_energy_2:.",
+    "fr": "As an additional cost to play a spell, you may exhaust me and three friendly units to reduce the cost of that spell by :rb_energy_2:.",
+    "ko": "As an additional cost to play a spell, you may exhaust me and three friendly units to reduce the cost of that spell by :rb_energy_2:.",
+    "zh": "你可以选择让我及三名友方单位变为休眠状态，作为打出一个法术的额外费用，以此让该法术的费用减少:rb_energy_2:。"
+   }
+  },
+  {
    "id": "rad-174-167",
    "code": "RAD-174/167",
    "set": "RAD",
@@ -57338,6 +57866,47 @@
    }
   },
   {
+   "id": "extra-rad-175-star",
+   "code": "RAD-175*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 175,
+   "printed": "175*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "showcase",
+   "domains": [
+    "body",
+    "chaos"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "Evelynn"
+   ],
+   "artist": "Suzaki",
+   "image": "https://rifthunt.com/img/cards/rad-175-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Agony's Embrace",
+    "fr": "Agony's Embrace",
+    "ko": "Agony's Embrace",
+    "zh": "痛苦之拥"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "Once each turn, when you play a card from face down, draw 1. Then, if it's not your turn, discard 1.",
+    "fr": "Once each turn, when you play a card from face down, draw 1. Then, if it's not your turn, discard 1.",
+    "ko": "Once each turn, when you play a card from face down, draw 1. Then, if it's not your turn, discard 1.",
+    "zh": "每回合限一次，当你将一张牌从正面朝下的状态打出时，抽一张牌。然后，如果不是你的回合，则弃置一张手牌。"
+   }
+  },
+  {
    "id": "rad-175-167",
    "code": "RAD-175/167",
    "set": "RAD",
@@ -57376,6 +57945,47 @@
     "fr": "Once each turn, when you play a card from face down, draw 1. Then, if it's not your turn, discard 1.",
     "ko": "Once each turn, when you play a card from face down, draw 1. Then, if it's not your turn, discard 1.",
     "zh": "每回合限一次，当你将一张牌从正面朝下的状态打出时，抽一张牌。然后，如果不是你的回合，则弃置一张手牌。"
+   }
+  },
+  {
+   "id": "extra-rad-176-star",
+   "code": "RAD-176*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 176,
+   "printed": "176*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "showcase",
+   "domains": [
+    "body",
+    "order"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "Jarvan IV"
+   ],
+   "artist": "",
+   "image": "https://rifthunt.com/img/cards/rad-176-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Exemplar of Demacia",
+    "fr": "Exemplar of Demacia",
+    "ko": "Exemplar of Demacia",
+    "zh": "德玛西亚皇子"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "When you play a gear with [Deploy], you may exhaust me and pay :rb_rune_rainbow: to move a friendly unit to that battlefield.",
+    "fr": "When you play a gear with [Deploy], you may exhaust me and pay :rb_rune_rainbow: to move a friendly unit to that battlefield.",
+    "ko": "When you play a gear with [Deploy], you may exhaust me and pay :rb_rune_rainbow: to move a friendly unit to that battlefield.",
+    "zh": "当你打出一件拥有[部署]的装备时，你可以选择让我变为休眠状态并支付:rb_rune_rainbow:，以此将一名友方单位移动到该战场。"
    }
   },
   {
@@ -57468,6 +58078,54 @@
    }
   },
   {
+   "id": "extra-rad-178-star",
+   "code": "RAD-178*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 178,
+   "printed": "178*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "body"
+   ],
+   "energy": 5,
+   "might": 4,
+   "power": null,
+   "tags": [
+    "Shurima",
+    "K'Sante"
+   ],
+   "artist": "Luscinia Studio",
+   "image": "https://rifthunt.com/img/cards/rad-178-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "K'Sante",
+    "fr": "K'Sante",
+    "ko": "K'Sante",
+    "zh": "奎桑提"
+   },
+   "subtitle": {
+    "en": "Courageous",
+    "fr": "Courageous",
+    "ko": "Courageous",
+    "zh": "骄勇无敌"
+   },
+   "text": {
+    "en": "[Accelerate]\n[Shield 2]\nWhen I hold, channel 1 rune.",
+    "fr": "[Accelerate]\n[Shield 2]\nWhen I hold, channel 1 rune.",
+    "ko": "[Accelerate]\n[Shield 2]\nWhen I hold, channel 1 rune.",
+    "zh": "[急速]\n[坚守2]\n当我据守一处战场时，召出一枚符文。"
+   }
+  },
+  {
    "id": "rad-178-167",
    "code": "RAD-178/167",
    "set": "RAD",
@@ -57513,6 +58171,54 @@
     "fr": "[Accelerate]\n[Shield 2]\nWhen I hold, channel 1 rune.",
     "ko": "[Accelerate]\n[Shield 2]\nWhen I hold, channel 1 rune.",
     "zh": "[急速]\n[坚守2]\n当我据守一处战场时，召出一枚符文。"
+   }
+  },
+  {
+   "id": "extra-rad-179-star",
+   "code": "RAD-179*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 179,
+   "printed": "179*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "calm"
+   ],
+   "energy": 4,
+   "might": 4,
+   "power": 1,
+   "tags": [
+    "Aphelios",
+    "Mount Targon"
+   ],
+   "artist": "Luscinia Studio",
+   "image": "https://rifthunt.com/img/cards/rad-179-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Aphelios",
+    "fr": "Aphelios",
+    "ko": "Aphelios",
+    "zh": "厄斐琉斯"
+   },
+   "subtitle": {
+    "en": "Exalted",
+    "fr": "Exalted",
+    "ko": "Exalted",
+    "zh": "出尘"
+   },
+   "text": {
+    "en": "When you attach an Equipment to me, choose one that hasn't been chosen this turn —Ready 2 runes.Channel 1 rune exhausted.[Buff] a friendly unit.",
+    "fr": "When you attach an Equipment to me, choose one that hasn't been chosen this turn —Ready 2 runes.Channel 1 rune exhausted.[Buff] a friendly unit.",
+    "ko": "When you attach an Equipment to me, choose one that hasn't been chosen this turn —Ready 2 runes.Channel 1 rune exhausted.[Buff] a friendly unit.",
+    "zh": "当你为我贴附一件武装时，选择一个在本回合内未选过的效果 —让两枚符文变为活跃状态。召出一枚休眠的符文。给予一名友方单位[增益]。"
    }
   },
   {
@@ -57564,6 +58270,54 @@
    }
   },
   {
+   "id": "extra-rad-180-star",
+   "code": "RAD-180*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 180,
+   "printed": "180*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "mind"
+   ],
+   "energy": 4,
+   "might": 3,
+   "power": 1,
+   "tags": [
+    "Ezreal",
+    "Piltover"
+   ],
+   "artist": "Luscinia Studio",
+   "image": "https://rifthunt.com/img/cards/rad-180-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Ezreal",
+    "fr": "Ezreal",
+    "ko": "Ezreal",
+    "zh": "伊泽瑞尔"
+   },
+   "subtitle": {
+    "en": "Dashing",
+    "fr": "Dashing",
+    "ko": "Dashing",
+    "zh": "翩然俊朗"
+   },
+   "text": {
+    "en": "When I attack or defend, deal damage equal to my Might to an enemy unit here.\nI don't deal combat damage.\n:rb_rune_mind:: [Action] — Move me to your base.",
+    "fr": "When I attack or defend, deal damage equal to my Might to an enemy unit here.\nI don't deal combat damage.\n:rb_rune_mind:: [Action] — Move me to your base.",
+    "ko": "When I attack or defend, deal damage equal to my Might to an enemy unit here.\nI don't deal combat damage.\n:rb_rune_mind:: [Action] — Move me to your base.",
+    "zh": "当我进攻或防守时，对此处的一名敌方单位造成等同于我战力的伤害。\n我无法造成战斗伤害。\n支付:rb_rune_mind:：[迅捷] — 将我移动到你的基地。"
+   }
+  },
+  {
    "id": "rad-180-167",
    "code": "RAD-180/167",
    "set": "RAD",
@@ -57609,6 +58363,55 @@
     "fr": "When I attack or defend, deal damage equal to my Might to an enemy unit here.\nI don't deal combat damage.\n:rb_rune_mind:: [Action] — Move me to your base.",
     "ko": "When I attack or defend, deal damage equal to my Might to an enemy unit here.\nI don't deal combat damage.\n:rb_rune_mind:: [Action] — Move me to your base.",
     "zh": "当我进攻或防守时，对此处的一名敌方单位造成等同于我战力的伤害。\n我无法造成战斗伤害。\n支付:rb_rune_mind:：[迅捷] — 将我移动到你的基地。"
+   }
+  },
+  {
+   "id": "extra-rad-181-star",
+   "code": "RAD-181*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 181,
+   "printed": "181*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "body"
+   ],
+   "energy": 5,
+   "might": 5,
+   "power": 1,
+   "tags": [
+    "Yone",
+    "Ionia",
+    "Demon"
+   ],
+   "artist": "Luscinia Studio",
+   "image": "https://rifthunt.com/img/cards/rad-181-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Yone",
+    "fr": "Yone",
+    "ko": "Yone",
+    "zh": "永恩"
+   },
+   "subtitle": {
+    "en": "Blademaster",
+    "fr": "Blademaster",
+    "ko": "Blademaster",
+    "zh": "一剑封尘"
+   },
+   "text": {
+    "en": "[Weaponmaster]\nWhen I conquer a battlefield that was uncontrolled, deal damage equal to my Might to an enemy unit in a base.",
+    "fr": "[Weaponmaster]\nWhen I conquer a battlefield that was uncontrolled, deal damage equal to my Might to an enemy unit in a base.",
+    "ko": "[Weaponmaster]\nWhen I conquer a battlefield that was uncontrolled, deal damage equal to my Might to an enemy unit in a base.",
+    "zh": "[百炼]\n当我征服一处未受控制的战场时，对基地中的一名敌方单位造成等同于我战力的伤害。"
    }
   },
   {
@@ -57661,6 +58464,54 @@
    }
   },
   {
+   "id": "extra-rad-182-star",
+   "code": "RAD-182*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 182,
+   "printed": "182*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "chaos"
+   ],
+   "energy": 6,
+   "might": 6,
+   "power": 1,
+   "tags": [
+    "Kayn",
+    "Ionia"
+   ],
+   "artist": "Luscinia Studio",
+   "image": "https://rifthunt.com/img/cards/rad-182-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Kayn",
+    "fr": "Kayn",
+    "ko": "Kayn",
+    "zh": "凯隐"
+   },
+   "subtitle": {
+    "en": "Unleashed",
+    "fr": "Unleashed",
+    "ko": "Unleashed",
+    "zh": "巨镰奔扬"
+   },
+   "text": {
+    "en": "[Ganking]\nIf I have moved twice this turn, I don't take damage.",
+    "fr": "[Ganking]\nIf I have moved twice this turn, I don't take damage.",
+    "ko": "[Ganking]\nIf I have moved twice this turn, I don't take damage.",
+    "zh": "[游走]\n如果我已在本回合内移动了两次，则我无法受到伤害。"
+   }
+  },
+  {
    "id": "rad-182-167",
    "code": "RAD-182/167",
    "set": "RAD",
@@ -57706,6 +58557,54 @@
     "fr": "[Ganking]\nIf I have moved twice this turn, I don't take damage.",
     "ko": "[Ganking]\nIf I have moved twice this turn, I don't take damage.",
     "zh": "[游走]\n如果我已在本回合内移动了两次，则我无法受到伤害。"
+   }
+  },
+  {
+   "id": "extra-rad-183-star",
+   "code": "RAD-183*/167",
+   "set": "RAD",
+   "setNumber": 5,
+   "number": 183,
+   "printed": "183*",
+   "setTotal": 167,
+   "variant": "signature",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "showcase",
+   "domains": [
+    "order"
+   ],
+   "energy": 4,
+   "might": 5,
+   "power": 1,
+   "tags": [
+    "Sett",
+    "Ionia"
+   ],
+   "artist": "Luscinia Studio",
+   "image": "https://rifthunt.com/img/cards/rad-183-star.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Sett",
+    "fr": "Sett",
+    "ko": "Sett",
+    "zh": "瑟提"
+   },
+   "subtitle": {
+    "en": "Kingpin",
+    "fr": "Kingpin",
+    "ko": "Kingpin",
+    "zh": "魁首"
+   },
+   "text": {
+    "en": "[Tank]\nI get +1 :rb_might: for each buffed friendly unit at my battlefield.",
+    "fr": "[Tank]\nI get +1 :rb_might: for each buffed friendly unit at my battlefield.",
+    "ko": "[Tank]\nI get +1 :rb_might: for each buffed friendly unit at my battlefield.",
+    "zh": "[壁垒]\n我所处的战场每有一名拥有增益的友方单位，我便获得:rb_might:+1。"
    }
   },
   {
@@ -59479,7 +60378,7 @@
     "Ahri"
    ],
    "artist": null,
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/662891_in_1000x1000.jpg",
+   "image": "https://rifthunt.com/img/cards/ogn-255-p.webp",
    "orientation": "portrait",
    "name": {
     "en": "Ahri, Nine-Tailed Fox"
@@ -59872,6 +60771,47 @@
    "subtitle": {},
    "text": {
     "en": "When you stun one or more enemy units, buff a friendly unit. (If it doesn't have a buff, it gets a +1 Might buff.)"
+   }
+  },
+  {
+   "id": "extra-ogn-p263a",
+   "code": "OGN-P263A",
+   "set": "OGN",
+   "setNumber": null,
+   "number": 263,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "legend"
+   ],
+   "supertype": [],
+   "rarity": "promo",
+   "domains": [
+    "mind",
+    "chaos"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [
+    "Teemo"
+   ],
+   "artist": "Shawn Lee",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/670598_in_1000x1000.jpg",
+   "orientation": "portrait",
+   "name": {
+    "en": "Swift Scout",
+    "fr": "Swift Scout",
+    "ko": "날쌘 정찰병",
+    "zh": "迅捷斥候"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "You may pay :rb_energy_1: to hide a card with [Hidden] instead of :rb_rune_rainbow:.\n:rb_energy_1:, :rb_exhaust:: Put a Teemo unit you own into your hand from your Champion Zone or the board.",
+    "fr": "You may pay :rb_energy_1: to hide a card with [Hidden] instead of :rb_rune_rainbow:.\n:rb_energy_1:, :rb_exhaust:: Put a Teemo unit you own into your hand from your Champion Zone or the board.",
+    "ko": ":rb_rune_rainbow: 대신 :rb_energy_1:을 지불하고 [숨겨짐] 카드를 숨길 수 있습니다.\n:rb_energy_1:, :rb_exhaust:: 내가 소유한 티모 유닛 1명을 내 챔피언 구역 또는 게임판에서 내 손에 놓습니다.",
+    "zh": "你可以选择支付:rb_energy_1:来正面朝下放置一张带有[待命]属性的卡牌，而不是支付:rb_rune_rainbow:。\n支付:rb_energy_1:，:rb_exhaust:：将你拥有的一张位于英雄区域或场上的提莫单位牌放入你的手牌。"
    }
   },
   {
@@ -60294,6 +61234,120 @@
    "subtitle": {},
    "text": {
     "en": "When a buffed unit you control would die, you may pay rune and exhaust me to spend its buff and recall it exhausted instead. (Send it to base. This isn't a move.)\n\nWhen you conquer, ready me."
+   }
+  },
+  {
+   "id": "extra-ogn-p276a",
+   "code": "OGN-P276A",
+   "set": "OGN",
+   "setNumber": null,
+   "number": 276,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "battlefield"
+   ],
+   "supertype": [],
+   "rarity": "promo",
+   "domains": [
+    "colorless"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Polar Engine Studio",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672088_in_1000x1000.jpg",
+   "orientation": "portrait",
+   "name": {
+    "en": "Aspirant's Climb",
+    "fr": "Aspirant's Climb",
+    "ko": "수행자의 오르막",
+    "zh": "攀圣长阶"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "Increase the points needed to win the game by 1.",
+    "fr": "Increase the points needed to win the game by 1.",
+    "ko": "게임 승리에 필요한 점수가 1점 증가합니다.",
+    "zh": "使赢得游戏所需的分数+1。"
+   }
+  },
+  {
+   "id": "extra-ogn-p278a",
+   "code": "OGN-P278A",
+   "set": "OGN",
+   "setNumber": null,
+   "number": 278,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "battlefield"
+   ],
+   "supertype": [],
+   "rarity": "promo",
+   "domains": [
+    "colorless"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Kudos Productions",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672073_in_1000x1000.jpg",
+   "orientation": "portrait",
+   "name": {
+    "en": "Bandle Tree",
+    "fr": "Bandle Tree",
+    "ko": "밴들 나무",
+    "zh": "班德尔树"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "You may hide an additional card here.",
+    "fr": "You may hide an additional card here.",
+    "ko": "이곳에 카드 1장을 추가로 숨길 수 있습니다.",
+    "zh": "你可以选择在此处额外布置一张[待命]卡牌。"
+   }
+  },
+  {
+   "id": "extra-ogn-p293a",
+   "code": "OGN-P293A",
+   "set": "OGN",
+   "setNumber": null,
+   "number": 293,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "battlefield"
+   ],
+   "supertype": [],
+   "rarity": "promo",
+   "domains": [
+    "colorless"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Six More Vodka",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672083_in_1000x1000.jpg",
+   "orientation": "portrait",
+   "name": {
+    "en": "The Grand Plaza",
+    "fr": "The Grand Plaza",
+    "ko": "대광장",
+    "zh": "宏伟广场"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "When you hold here, if you have 7+ units here, you win the game.",
+    "fr": "When you hold here, if you have 7+ units here, you win the game.",
+    "ko": "이곳에 내 유닛이 7명 이상 있을 경우, 이곳을 점거하면 게임에서 승리합니다.",
+    "zh": "当你据守此处时，如果你在此处拥有至少七名单位，则你赢得游戏胜利。"
    }
   },
   {
@@ -62567,6 +63621,49 @@
    }
   },
   {
+   "id": "extra-rad-p015t",
+   "code": "RAD-P015T",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 15,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "fury"
+   ],
+   "energy": 5,
+   "might": 5,
+   "power": 1,
+   "tags": [
+    "Ionia",
+    "Akali"
+   ],
+   "artist": "Luscinia Studio",
+   "image": "https://rifthunt.com/img/cards/rad-015-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Akali, Brash (Top 8)",
+    "fr": "Akali",
+    "ko": "Akali",
+    "zh": "阿卡丽"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "The first time I move each turn, [Add] :rb_energy_1::rb_rune_rainbow:.\nThe second time I move each turn, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)",
+    "fr": "The first time I move each turn, [Add] :rb_energy_1::rb_rune_rainbow:.\nThe second time I move each turn, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)",
+    "ko": "The first time I move each turn, [Add] :rb_energy_1::rb_rune_rainbow:.\nThe second time I move each turn, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)",
+    "zh": "当我每回合首次移动时，[获得]:rb_energy_1:和:rb_rune_rainbow:。\n当我每回合第二次移动时，放逐你主牌堆顶部的一张牌。直到你的下一个回合结束阶段，你可以选择打出该牌。（仍须支付卡牌费用。）"
+   }
+  },
+  {
    "id": "tcg-735446",
    "code": "RAD-P015C",
    "set": "RAD",
@@ -62736,6 +63833,92 @@
    "subtitle": {},
    "text": {
     "en": "Your gear have [Deflect]. (Opponents must pay 1 Rune to choose each with a spell or ability.)"
+   }
+  },
+  {
+   "id": "extra-rad-p038c",
+   "code": "RAD-P038C",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 38,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "calm"
+   ],
+   "energy": 4,
+   "might": 4,
+   "power": 1,
+   "tags": [
+    "Ahri",
+    "Ionia"
+   ],
+   "artist": "Naifan Zhang",
+   "image": "https://rifthunt.com/img/cards/rad-038-p2.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Ahri, Confident (Champion)",
+    "fr": "Ahri",
+    "ko": "Ahri",
+    "zh": "阿狸"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1 :rb_might: this turn.",
+    "fr": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1 :rb_might: this turn.",
+    "ko": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1 :rb_might: this turn.",
+    "zh": "[缴械]（当我进攻时，给予此处的一名敌方单位在本回合内:rb_might:-1。）\n当你让此处的一名敌方单位战力降低至少1点时，给予我在本回合内:rb_might:+1。"
+   }
+  },
+  {
+   "id": "extra-rad-p038t",
+   "code": "RAD-P038T",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 38,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "calm"
+   ],
+   "energy": 4,
+   "might": 4,
+   "power": 1,
+   "tags": [
+    "Ahri",
+    "Ionia"
+   ],
+   "artist": "Naifan Zhang",
+   "image": "https://rifthunt.com/img/cards/rad-038-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Ahri, Confident (Top 8)",
+    "fr": "Ahri",
+    "ko": "Ahri",
+    "zh": "阿狸"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1 :rb_might: this turn.",
+    "fr": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1 :rb_might: this turn.",
+    "ko": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1 :rb_might: this turn.",
+    "zh": "[缴械]（当我进攻时，给予此处的一名敌方单位在本回合内:rb_might:-1。）\n当你让此处的一名敌方单位战力降低至少1点时，给予我在本回合内:rb_might:+1。"
    }
   },
   {
@@ -63006,6 +64189,54 @@
    }
   },
   {
+   "id": "extra-rad-p085",
+   "code": "RAD-P085",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 85,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "body"
+   ],
+   "energy": 5,
+   "might": 4,
+   "power": 1,
+   "tags": [
+    "Bilgewater",
+    "Graves"
+   ],
+   "artist": "",
+   "image": "https://rifthunt.com/img/cards/rad-085-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Graves",
+    "fr": "Graves",
+    "ko": "Graves",
+    "zh": "格雷福斯"
+   },
+   "subtitle": {
+    "en": "Blasting Through",
+    "fr": "Blasting Through",
+    "ko": "Blasting Through",
+    "zh": "强行突破"
+   },
+   "text": {
+    "en": "When I attack or defend, deal damage equal to my Might to all enemy units here.\nI don't deal combat damage.",
+    "fr": "When I attack or defend, deal damage equal to my Might to all enemy units here.\nI don't deal combat damage.",
+    "ko": "When I attack or defend, deal damage equal to my Might to all enemy units here.\nI don't deal combat damage.",
+    "zh": "当我进攻或防守时，对此处的所有敌方单位各造成等同于我战力的伤害。\n我无法造成战斗伤害。"
+   }
+  },
+  {
    "id": "tcg-726186",
    "code": "RAD-P087",
    "set": "RAD",
@@ -63170,6 +64401,55 @@
    "subtitle": {},
    "text": {
     "en": "[Hidden] (Hide now for Rune to react with later for 0.)\n\nWhen you play me, choose a battlefield. If there are 4 or more units there, you may return an enemy unit there to its owner's hand."
+   }
+  },
+  {
+   "id": "extra-rad-p110",
+   "code": "RAD-P110",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 110,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "chaos"
+   ],
+   "energy": 3,
+   "might": 3,
+   "power": null,
+   "tags": [
+    "Yordle",
+    "Bandle City",
+    "Lulu"
+   ],
+   "artist": "Polar Engine Studio",
+   "image": "https://rifthunt.com/img/cards/rad-110-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Lulu",
+    "fr": "Lulu",
+    "ko": "Lulu",
+    "zh": "璐璐"
+   },
+   "subtitle": {
+    "en": "Whimsical",
+    "fr": "Whimsical",
+    "ko": "Whimsical",
+    "zh": "古灵精怪"
+   },
+   "text": {
+    "en": "When I move, you may have another unit's base Might become 4 this turn.",
+    "fr": "When I move, you may have another unit's base Might become 4 this turn.",
+    "ko": "When I move, you may have another unit's base Might become 4 this turn.",
+    "zh": "当我移动时，你可以选择让另一名单位的基础战力在本回合内变为4。"
    }
   },
   {
@@ -63384,6 +64664,70 @@
    }
   },
   {
+   "id": "extra-rad-t01-t03",
+   "code": "RAD-T01-T03",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 901,
+   "printed": null,
+   "setTotal": null,
+   "variant": "normal",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "token"
+   ],
+   "rarity": null,
+   "domains": [],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://rifthunt.com/img/cards/rad-t01b.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Bird // Buff"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "Bird\n\n[DEFLECT] (Opponents must pay 1 Rune to choose me with a spell or ability.)\n\n\n\nBomb\n\n[DEPLOY] (Play this only to a battlefield. When an opponent holds here, kill this.)\n\n[DEATHKNELL] Deal 2 to an enemy unit here and kill all other Bombs you control here."
+   }
+  },
+  {
+   "id": "extra-rad-t01-t07",
+   "code": "RAD-T01-T07",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 901,
+   "printed": null,
+   "setTotal": null,
+   "variant": "normal",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "token"
+   ],
+   "rarity": null,
+   "domains": [],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://rifthunt.com/img/cards/rad-t01r.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Bird // Recruit"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "Bird\n\n[DEFLECT] (Opponents must pay 1 Rune to choose me with a spell or ability.)\n\n\n\nBomb\n\n[DEPLOY] (Play this only to a battlefield. When an opponent holds here, kill this.)\n\n[DEATHKNELL] Deal 2 to an enemy unit here and kill all other Bombs you control here."
+   }
+  },
+  {
    "id": "tcg-728162",
    "code": "RAD-T01-T02",
    "set": "RAD",
@@ -63413,6 +64757,70 @@
    "subtitle": {},
    "text": {
     "en": "Bird\n\n[DEFLECT] (Opponents must pay 1 Rune to choose me with a spell or ability.)\n\n\n\nBomb\n\n[DEPLOY] (Play this only to a battlefield. When an opponent holds here, kill this.)\n\n[DEATHKNELL] Deal 2 to an enemy unit here and kill all other Bombs you control here."
+   }
+  },
+  {
+   "id": "extra-rad-pt02",
+   "code": "RAD-PT02",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 902,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "token"
+   ],
+   "rarity": "promo",
+   "domains": [],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://rifthunt.com/img/cards/rad-t02-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Bomb // Gold"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "Bomb\n\n[DEPLOY] (Play this only to a battlefield. When an opponent holds here, kill this.)\n\n[DEATHKNELL] Deal 2 to an enemy unit here and kill all other Bombs you control here.\n\n\n\nGold\n\n[REACTION] Kill this, Exhaust: [ADD] 1 Rune. (Abilities that add resources can't be reacted to.)"
+   }
+  },
+  {
+   "id": "extra-rad-t02",
+   "code": "RAD-T02",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 902,
+   "printed": null,
+   "setTotal": null,
+   "variant": "normal",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "token"
+   ],
+   "rarity": null,
+   "domains": [],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://rifthunt.com/img/cards/rad-t02.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Bomb"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "Bomb\n\n[DEPLOY] (Play this only to a battlefield. When an opponent holds here, kill this.)\n\n[DEATHKNELL] Deal 2 to an enemy unit here and kill all other Bombs you control here.\n\n\n\nGold\n\n[REACTION] Kill this, Exhaust: [ADD] 1 Rune. (Abilities that add resources can't be reacted to.)"
    }
   },
   {
@@ -63512,6 +64920,38 @@
    }
   },
   {
+   "id": "extra-rad-t05-t03",
+   "code": "RAD-T05-T03",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 905,
+   "printed": null,
+   "setTotal": null,
+   "variant": "normal",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "token"
+   ],
+   "rarity": null,
+   "domains": [],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://rifthunt.com/img/cards/rad-t05b.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Gold // Buff"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "Gold\n\n[REACTION] Kill this, Exhaust: [ADD] 1 Rune. (Abilities that add resources can't be reacted to.)"
+   }
+  },
+  {
    "id": "tcg-728169",
    "code": "RAD-T05-T06",
    "set": "RAD",
@@ -63541,6 +64981,70 @@
    "subtitle": {},
    "text": {
     "en": "Gold\n\n[REACTION] Kill this, Exhaust: [ADD] 1 Rune. (Abilities that add resources can't be reacted to.)"
+   }
+  },
+  {
+   "id": "extra-rad-t06",
+   "code": "RAD-T06",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 906,
+   "printed": null,
+   "setTotal": null,
+   "variant": "normal",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "token"
+   ],
+   "rarity": null,
+   "domains": [],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://rifthunt.com/img/cards/rad-t06.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Mech"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ""
+   }
+  },
+  {
+   "id": "extra-rad-t06-t04",
+   "code": "RAD-T06-T04",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 906,
+   "printed": null,
+   "setTotal": null,
+   "variant": "normal",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "token"
+   ],
+   "rarity": null,
+   "domains": [],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://rifthunt.com/img/cards/rad-t06e.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Mech // Empowered"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ""
    }
   },
   {
@@ -64445,7 +65949,7 @@
     "Equipment"
    ],
    "artist": null,
-   "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/d09a797345659a1853d6d12910cf3c634990ea0c-744x1039.png?accountingTag=RB",
+   "image": "https://rifthunt.com/img/cards/sfd-051-p2.webp",
    "orientation": "portrait",
    "name": {
     "en": "Guardian Angel (Champion)"
@@ -66391,7 +67895,7 @@
    "power": null,
    "tags": [],
    "artist": null,
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692934_in_1000x1000.jpg",
+   "image": "https://rifthunt.com/img/cards/unl-r03b-p.webp",
    "orientation": "portrait",
    "name": {
     "en": "Mind Rune"
@@ -66455,7 +67959,7 @@
    "power": null,
    "tags": [],
    "artist": null,
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692934_in_1000x1000.jpg",
+   "image": "https://rifthunt.com/img/cards/unl-r03c-p.webp",
    "orientation": "portrait",
    "name": {
     "en": "Mind Rune"
@@ -66775,7 +68279,7 @@
    "power": null,
    "tags": [],
    "artist": null,
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692937_in_1000x1000.jpg",
+   "image": "https://rifthunt.com/img/cards/unl-r06b-p.webp",
    "orientation": "portrait",
    "name": {
     "en": "Order Rune"
@@ -66839,7 +68343,7 @@
    "power": null,
    "tags": [],
    "artist": null,
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/692937_in_1000x1000.jpg",
+   "image": "https://rifthunt.com/img/cards/unl-r06c-p.webp",
    "orientation": "portrait",
    "name": {
     "en": "Order Rune"
@@ -68406,7 +69910,7 @@
    "power": null,
    "tags": [],
    "artist": null,
-   "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/33df1c56c6e76f9cb783c19161f16fcdbdc20f98-744x1039.png?accountingTag=RB",
+   "image": "https://rifthunt.com/img/cards/ven-r03a.webp",
    "orientation": "portrait",
    "name": {
     "en": "Mind Rune"
@@ -68536,7 +70040,7 @@
    "power": null,
    "tags": [],
    "artist": null,
-   "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3313c73c5b31daa482073bfefbf4d2255a89d7d0-744x1039.png?accountingTag=RB",
+   "image": "https://rifthunt.com/img/cards/ven-r04b-p.webp",
    "orientation": "portrait",
    "name": {
     "en": "Body Rune"
@@ -68600,7 +70104,7 @@
    "power": null,
    "tags": [],
    "artist": null,
-   "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/3861fc566891a70c21cf3d3075adec716deb7080-744x1039.png?accountingTag=RB",
+   "image": "https://rifthunt.com/img/cards/ven-r05b-p.webp",
    "orientation": "portrait",
    "name": {
     "en": "Chaos Rune"
@@ -68632,7 +70136,7 @@
    "power": null,
    "tags": [],
    "artist": null,
-   "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/71e7d71ebadb81ccad7ca4cb8b3fb85d2f5fd4bf-744x1039.png?accountingTag=RB",
+   "image": "https://rifthunt.com/img/cards/ven-r06a.webp",
    "orientation": "portrait",
    "name": {
     "en": "Order Rune"
@@ -69408,7 +70912,7 @@
     "Illaoi"
    ],
    "artist": null,
-   "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/86fccf469e67fb89312e0c860842e2801a8b12e7-744x1039.png?accountingTag=RB",
+   "image": "https://rifthunt.com/img/cards/ven-109-p.webp",
    "orientation": "portrait",
    "name": {
     "en": "Illaoi, Prophet of the Great Kraken (Top 8)"
@@ -69445,7 +70949,7 @@
     "Illaoi"
    ],
    "artist": null,
-   "image": "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/86fccf469e67fb89312e0c860842e2801a8b12e7-744x1039.png?accountingTag=RB",
+   "image": "https://rifthunt.com/img/cards/ven-109-p2.webp",
    "orientation": "portrait",
    "name": {
     "en": "Illaoi, Prophet of the Great Kraken (Champion)"

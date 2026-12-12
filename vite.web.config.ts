@@ -8,7 +8,8 @@ import pkg from "./package.json";
 export default defineConfig({
   root: resolve(__dirname, "web"),
   publicDir: resolve(__dirname, "web/public"),
-  plugins: [react()],
+  // %APP_VERSION% en el HTML: la landing enseña siempre la versión de package.json
+  plugins: [react(), { name: "app-version", transformIndexHtml: { order: "pre", handler: (html: string) => html.replaceAll("%APP_VERSION%", pkg.version) } }],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   server: { port: 5174, strictPort: true },
   build: {

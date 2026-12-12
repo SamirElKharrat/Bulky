@@ -13,6 +13,15 @@ const setup = (goBack: () => boolean) => {
 beforeEach(() => { document.body.innerHTML = ""; });
 
 describe("botón atrás de Android", () => {
+  it("seleccionando cartas sale de la selección y no cambia de pantalla", () => {
+    document.body.innerHTML = `<button class="selbar-x"></button>`;
+    const close = vi.fn();
+    document.querySelector(".selbar-x")!.addEventListener("click", close);
+    const goBack = vi.fn(() => true);
+    setup(goBack).press();
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(goBack).not.toHaveBeenCalled();
+  });
   it("con una ventana abierta la cierra y no cambia de pantalla", () => {
     document.body.innerHTML = `<div class="overlay"></div>`;
     const esc = vi.fn();

@@ -3,13 +3,17 @@ import { resizeImage } from "../core/exporters";
 import { useStore, type Collection } from "../core/store";
 import { t } from "../core/i18n";
 
-export const COLL_COLORS = ["#C8324A", "#E8761C", "#C99A00", "#2D7A4B", "#127F78", "#2C72D6", "#4558C9", "#8445D6", "#B83C74", "#5F636B"];
+export const COLL_COLORS = [
+  "#C8324A", "#E5484D", "#F2725C", "#E8761C", "#F0A03C", "#C99A00", "#E3C01F", "#93B52E", "#4F8A3C", "#2D7A4B", "#1FA66A", "#127F78",
+  "#16A5B8", "#4BA3E8", "#2C72D6", "#24478F", "#4558C9", "#7A78E6", "#8445D6", "#B072E0", "#B83C74", "#E56BA5", "#8A5A3C", "#5F636B",
+];
+const DEFAULT_COLOR = "#4558C9";
 
 /** Ventana para crear o editar una colección: nombre, color e imagen opcional. */
 export function CollectionDialog({ initial, onClose, onSaved }: { initial?: Collection; onClose: () => void; onSaved?: (c: Collection) => void }) {
   const saveCollection = useStore((s) => s.saveCollection);
   const [name, setName] = useState(initial?.name ?? "");
-  const [color, setColor] = useState(initial?.color ?? COLL_COLORS[6]);
+  const [color, setColor] = useState(initial?.color ?? DEFAULT_COLOR);
   const [image, setImage] = useState<string | null>(initial?.image ?? null);
   const [error, setError] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);

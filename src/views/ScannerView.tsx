@@ -13,6 +13,7 @@ import { OnceGate } from "../core/scan/once";
 import { scanner, type CameraPermission } from "../core/scan/native";
 import { useScanPrefs, useScanSession } from "../core/scan/prefs";
 import { DestinationDialog } from "../ui/CollectionDialog";
+import { useLongPress } from "../ui/longPress";
 import { VARIANT_ES } from "../ui/icons";
 import { t } from "../core/i18n";
 
@@ -66,6 +67,8 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
   const [sheet, setSheet] = useState(false);
   const [cleared, setCleared] = useState<AddItem[] | null>(null);
   const [removed, setRemoved] = useState<{ item: AddItem; index: number } | null>(null);
+  // Copias que se están añadiendo con la carta de ahora (no las que ya llevaba en la lista)
+  const [adding, setAdding] = useState(1);
   const firstPending = useRef<HTMLDivElement>(null);
   // Cartas marcadas para guardar solo esas. Se marcan por lo que son, no por su sitio:
   // al seguir escaneando, una carta repetida sube arriba y las posiciones cambian
@@ -102,6 +105,7 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
     let i = l.length - 1;
     while (i >= 0 && !(l[i].card.key === ok.card.key && l[i].lang === ctx.current.lang && l[i].foil === foil)) i--;
     setCur(i >= 0 ? i : null);
+    setAdding(1);
     navigator.vibrate?.(ok.kind === "add" ? 40 : [40, 60, 40]);
     // Un sonido según lo que vale: menos de 1 €, de 1 € a 49,99 €, de 50 € en adelante
     if (useScanPrefs.getState().sound) playTier(tierOf(priceOf(ctx.current.prices.get(ok.card.key), ctx.current.profile, foil)));
@@ -156,6 +160,8 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
   const markedCopies = marked.reduce((a, it) => a + it.qty, 0);
   const markedTotal = marked.reduce((a, it) => a + (price(it) ?? 0) * it.qty, 0);
   const toggle = (it: AddItem) => setSel((s) => { const n = new Set(s); const k = rowKey(it); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+  // Mantener pulsada una carta también la marca
+  const hold = useLongPress<string>((k) => setSel((s) => new Set(s).add(k)));
   const allMarked = list.length > 0 && marked.length === list.length;
 
   const bump = (i: number, d: number) => {
@@ -167,6 +173,13 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
     useScanSession.getState().count("removed");
     if (open === i) setOpen(null);
     setCur((c) => (c == null || c === i ? null : c > i ? c - 1 : c));
+  };
+  const addingNow = cur != null && list[cur] ? Math.min(adding, list[cur].qty) : 0;
+  /** + y − del panel: solo cambian lo que se añade ahora; al bajar de 1 se quita esta lectura y el panel se cierra. */
+  const addNow = (d: number) => {
+    if (cur == null) return;
+    bump(cur, d);
+    if (addingNow + d > 0) setAdding(addingNow + d); else setCur(null);
   };
   const undo = () => {
     if (!removed) return;
@@ -235,9 +248,9 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
                 <b>{now.card.name}</b>
                 <small>{now.card.key} · <span className="scan-price">{eur(price(now))}</span></small>
               </div>
-              <button className="scan-step" onClick={() => bump(cur, -1)} aria-label={t("Una copia menos")}>−</button>
-              <span className="scan-qty">{now.qty}</span>
-              <button className="scan-step" onClick={() => bump(cur, 1)} aria-label={t("Una copia más")}>+</button>
+              <button className="scan-step" onClick={() => addNow(-1)} aria-label={t("Una copia menos")}>−</button>
+              <span className="scan-qty" aria-label={t("Añadiendo {n}", { n: addingNow })}>+{addingNow}</span>
+              <button className="scan-step" onClick={() => addNow(1)} aria-label={t("Una copia más")}>+</button>
             </div>
             {now.options ? (
               <div className="scan-opts">
@@ -295,7 +308,7 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
               <div key={`${it.card.key}-${it.lang}-${it.foil}-${i}`} id={`scan-row-${i}`} ref={isFirst ? firstPending : undefined} className={`scan-row${pend ? " pend" : ""}`}>
                 <div className="scan-row-main">
                   <button className="scan-pick" aria-pressed={sel.has(rowKey(it))} onClick={() => toggle(it)} aria-label={t("Seleccionar")} />
-                  <button className="scan-row-info" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
+                  <button className="scan-row-info" {...hold(rowKey(it))} onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
                     {it.card.image && <img src={cardImage(it.card, 80) ?? undefined} alt="" />}
                     <span><b>{it.card.name}</b><em>{it.card.key} · {it.lang}{it.foil ? " · Foil" : ""}</em></span>
                   </button>

@@ -15,6 +15,16 @@ export const UPDATE_REPO = GITHUB_REPO;
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
   {
+    version: "0.7.0",
+    items: [
+      N("Más cartas: firmadas de Radiance, K/DA, Secret Garden, runas y promos que faltaban"),
+      N("Los precios de Cardmarket se actualizan solos al entrar"),
+      N("En el móvil, mantén pulsada una carta para seleccionar varias"),
+      N("El escáner muestra solo las copias que estás añadiendo"),
+      N("Más colores para la app y tus colecciones"),
+    ],
+  },
+  {
     version: "0.6.0",
     items: [
       N("Escáner de cartas en Android: apunta la cámara y la carta entra en la lista"),

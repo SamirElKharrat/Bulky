@@ -8,6 +8,13 @@ export const OLD_PREFIX = "bulky-anterior-";
 /** replacedAt: cuándo dejó de ser la actual (los 7 días cuentan desde ahí). */
 export interface OldVersion { id: string; rev: number; savedAt: string; replacedAt: string; deviceName: string }
 
+/** Cuántos días atrás se enseñan en «Versiones anteriores». */
+export const SHOW_OLD_DAYS = 5;
+
+/** Las que se sustituyeron en los últimos días, de la más nueva a la más vieja. */
+export const recentOlds = (olds: OldVersion[], now = Date.now()) =>
+  olds.filter((o) => Date.parse(o.replacedAt) >= now - SHOW_OLD_DAYS * 86400000).sort((a, b) => b.rev - a.rev);
+
 /** Lo que el motor necesita de Drive. En la app lo hace Rust; en las pruebas, un Drive en memoria. */
 export interface DriveApi {
   meta(): Promise<RemoteMeta | null>;

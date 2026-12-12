@@ -128,6 +128,9 @@ def main() -> int:
         urllib.request.urlretrieve(MODEL_URL, model)
 
     images = json.loads((ROOT / "public/data/local-images.json").read_text(encoding="utf8"))
+    # Ediciones especiales (K/DA, T1…): sus fotos van en public/assets
+    for p in json.loads((ROOT / "public/data/specials.json").read_text(encoding="utf8"))["products"]:
+        images.update({f"{p['code']}-{c['n']:03d}": c["image"] for c in p["cards"] if c.get("image", "").startswith("/")})
     opts = vision.ImageEmbedderOptions(base_options=BaseOptions(model_asset_path=str(model)), l2_normalize=True, quantize=False)
     keys, kinds, rows, missing, dim = [], [], bytearray(), 0, None
     with vision.ImageEmbedder.create_from_options(opts) as embedder:

@@ -40,7 +40,7 @@ function body(raw: string): { code: string; fixed: boolean; showcase: boolean } 
   if (m) { const d = fix(m[1], TO_DIGIT); return { code: `R${d}${m[2] ?? ""}`, fixed: d !== m[1], showcase: false }; }
   m = raw.match(/^P([0-9OQDILSBZG|!]{3})([A-Z]{0,2})$/);
   if (m) { const d = fix(m[1], TO_DIGIT); return { code: `P${d}${m[2]}`, fixed: d !== m[1], showcase: false }; }
-  m = raw.match(/^([0-9OQDILSBZG|!]{3})([A*])?$/);
+  m = raw.match(/^([0-9OQDILSBZG|!]{3})([AB*])?$/);
   if (m) { const d = fix(m[1], TO_DIGIT); return { code: `${d}${m[2] ?? ""}`, fixed: d !== m[1], showcase: false }; }
   return null;
 }
@@ -51,7 +51,7 @@ function scan(text: string, sets: Set<string>, out: Map<string, Printed>) {
     const set = sets.has(rawSet) ? rawSet : sets.has(fix(rawSet, TO_LETTER)) ? fix(rawSet, TO_LETTER) : null;
     if (!set) continue;
     const b = body(m[2]);
-    if (!b || !/^(SP\d|R\d\d[ABC]?|P\d{3}[A-Z]{0,2}|\d{3}[A*]?)$/.test(b.code)) continue;
+    if (!b || !/^(SP\d|R\d\d[ABC]?|P\d{3}[A-Z]{0,2}|\d{3}[AB*]?)$/.test(b.code)) continue;
     const totalRaw = m[3];
     const totalFix = totalRaw ? fix(totalRaw, TO_DIGIT) : null;
     const total = b.showcase || !totalFix || !/^\d{3}$/.test(totalFix) ? null : Number(totalFix);
@@ -89,7 +89,8 @@ export function groupOf(key: string): string {
 
 /** La carta del catálogo con ese código, y las otras de su mismo número. null si no existe o el total no cuadra. */
 export function resolvePrinted(cat: ScanCatalog, p: Printed): { card: Card; siblings: Card[] } | null {
-  const card = cat.byKey.get(p.key);
+  // Las ediciones especiales solo tienen una versión: en K/DA va impresa con asterisco («001*/005»)
+  const card = cat.byKey.get(p.key) ?? (cat.specials.some((s) => p.key.startsWith(`${s.id}-`)) ? cat.byKey.get(p.key.replace("*", "")) : undefined);
   if (!card) return null;
   if (p.total != null) {
     const base = [...cat.sets, ...cat.specials].find((s) => s.id === card.set)?.base;

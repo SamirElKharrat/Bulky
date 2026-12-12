@@ -84,7 +84,15 @@ export default function App() {
     const t = setTimeout(() => el.remove(), 400);
     return () => clearTimeout(t);
   }, [cat, hydrated, error]);
-  useEffect(() => { if (cat) usePrices.getState().load(cat); }, [cat]);
+  // Al entrar (o volver) a la app, si los precios de Cardmarket no son de hoy se actualizan solos
+  useEffect(() => {
+    if (!cat) return;
+    const p = usePrices.getState();
+    void p.load(cat).then(() => p.freshen(cat));
+    const vis = () => { if (!document.hidden) void p.freshen(cat); };
+    document.addEventListener("visibilitychange", vis);
+    return () => document.removeEventListener("visibilitychange", vis);
+  }, [cat]);
   useEffect(() => { useNews.getState().load(); }, []);
   // Al abrir, mira en GitHub si hay una versión nueva (sin molestar si no hay conexión)
   useEffect(() => { const id = setTimeout(() => useUpdates.getState().check(true), 3000); return () => clearTimeout(id); }, []);

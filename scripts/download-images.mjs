@@ -43,7 +43,9 @@ for (const c of cat) {
   const s = sourceFor(c);
   if (!s || seen.has(s.key)) continue;
   seen.add(s.key);
-  const path = `${DIR}/${fileName(s.key)}.${s.ext}`;
+  // Si ya hay una foto en webp se queda (algunas están elegidas a mano: scripts/photo-fixes.json)
+  const webp = `${DIR}/${fileName(s.key)}.webp`;
+  const path = existsSync(webp) ? webp : `${DIR}/${fileName(s.key)}.${s.ext}`;
   map[s.key] = "/" + path.replace(/^public\//, "");
   if (!existsSync(path)) jobs.push({ ...s, path });
 }

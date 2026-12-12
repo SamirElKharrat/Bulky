@@ -19,7 +19,7 @@ export function keyFromCode(raw: string, specials: Set<string>): string | null {
     const set = SET_BY_NUMBER[Number(m[2])];
     return set ? `${set}-${m[1]}` : null;
   }
-  m = t.match(/^([A-Z0-9]{3})-?(\d{1,3})([A*]?)$/);
+  m = t.match(/^([A-Z0-9]{3})-?(\d{1,3})([AB*]?)$/);
   if (!m) return null;
   if (specials.has(m[1])) return `${m[1]}-${m[2].padStart(3, "0")}`;
   return `${m[1]}-${m[2].padStart(3, "0")}${m[3]}`;

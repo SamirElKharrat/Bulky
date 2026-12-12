@@ -8,6 +8,7 @@ import { useStore, type Collection } from "../core/store";
 import { collectionRows, download, toCsv, toText } from "../core/exporters";
 import { CardFace, CardTile, HoverName } from "../ui/CardTile";
 import { usePhone } from "../ui/usePhone";
+import { useLongPress } from "../ui/longPress";
 import { CollectionDialog, binderStyle } from "../ui/CollectionDialog";
 import { BackupControls } from "../ui/BackupControls";
 import { MultiSelect } from "../ui/MultiSelect";
@@ -54,6 +55,11 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   const [dialog, setDialog] = useState<{ edit?: Collection } | null>(null);
   const [selecting, setSelecting] = useState(false);
   const [sel, setSel] = useState<Set<string>>(new Set());
+  // Móvil: mantener pulsada una carta empieza a seleccionar con esa ya marcada; se sale con la ✕
+  const hold = useLongPress<string>((key) => {
+    if (selecting) { setSel((s) => new Set(s).add(key)); return; }
+    setSelecting(true); setSel(new Set([key]));
+  });
   const [view, setView] = useState<"grid" | "list">(() => { try { return (localStorage.getItem("bs-coll-view") as "grid" | "list") ?? "grid"; } catch { return "grid"; } });
   useEffect(() => { try { localStorage.setItem("bs-coll-view", view); } catch { /* sin almacenamiento */ } }, [view]);
   useEffect(() => { setSel(new Set()); }, [active]);
@@ -319,7 +325,6 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
             </button>
             {mMenu && (
               <div className="menu" role="menu">
-                <button role="menuitem" disabled={!rows.length} onClick={act(() => { setSelecting(true); setSel(new Set()); })}><span>{t("Seleccionar")}</span></button>
                 <button role="menuitem" disabled={!rows.length} onClick={act(copy)}><span>{t("Copiar")}</span><small>{t("Lista en texto")}</small></button>
                 <button role="menuitem" disabled={!rows.length} onClick={act(() => download(`${fileName}-${stamp}.txt`, toText(rows), "text/plain"))}><span>TXT</span></button>
                 <button role="menuitem" disabled={!rows.length} onClick={act(() => download(`${fileName}-${stamp}.csv`, toCsv(rows), "text/csv"))}><span>CSV</span></button>
@@ -363,7 +368,7 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
               const val = shown.filter((r) => r.key === card.key).reduce((a, r) => a + (unit(r) ?? 0) * r.qty, 0);
               const on = selecting && sel.has(card.key);
               return (
-                <button key={card.key} className={`m-tile${on ? " sel" : ""}`} onClick={() => selecting ? toggle(card.key) : openCard(card, grid.map((g) => g.card), active === ALL ? undefined : active)}>
+                <button key={card.key} className={`m-tile${on ? " sel" : ""}`} {...hold(card.key)} onClick={() => selecting ? toggle(card.key) : openCard(card, grid.map((g) => g.card), active === ALL ? undefined : active)}>
                   <span className="m-img">
                     <CardFace card={card} />
                     <b className="m-q">{qty}</b>

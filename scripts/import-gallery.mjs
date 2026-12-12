@@ -5,6 +5,7 @@
 // se guarda la URL del CDN de Riot y la app las cachea en local cuando se ven.
 
 import { writeFile, mkdir, readFile } from "node:fs/promises";
+import { addExtras, sortCards } from "./extras.mjs";
 
 const LOCALES = { en: "en-us", fr: "fr-fr", ko: "ko-kr", zh: "zh-cn" };
 // Número de expansión que usa el código rápido (0704 = carta 070 de la expansión 4)
@@ -226,9 +227,11 @@ for (const set of EXPANSION_IDS) {
 }
 console.log(`\nDe TCGplayer (tcgcsv): ${added.promo} promos, ${added.rune} runas y ${added.token} fichas`);
 
-cards.sort(
-  (a, b) => (a.setNumber ?? 99) - (b.setNumber ?? 99) || a.set.localeCompare(b.set) || a.number - b.number || a.id.localeCompare(b.id)
-);
+console.log(`De scripts/extra-cards.json: ${addExtras(cards)} cartas`);
+// Fotos que TCGplayer o Riot traen de otra versión (runas con otro dibujo, promos en chino…)
+const photoFixes = JSON.parse(await readFile("scripts/photo-fixes.json", "utf8"));
+for (const c of cards) c.image = photoFixes[c.code.split("/")[0].toUpperCase()] ?? c.image;
+sortCards(cards);
 
 const sets = {};
 for (const c of cards) {
