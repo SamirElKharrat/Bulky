@@ -145,11 +145,11 @@ export function CardRowCells({ card }: { card: Card }) {
     <>
       <td className="n">{card.key}</td>
       <td><HoverName card={card} /></td>
-      <td><Runes ds={card.domains} /></td>
-      <td><Energy value={card.energy} /></td>
-      <td className="n">{card.power ?? "–"}</td>
-      <td className="n">{card.might ?? "–"}</td>
-      <td><Rarity r={card.rarity} /></td>
+      <td className="wide"><Runes ds={card.domains} /></td>
+      <td className="wide"><Energy value={card.energy} /></td>
+      <td className="n wide">{card.power ?? "–"}</td>
+      <td className="n wide">{card.might ?? "–"}</td>
+      <td className="wide"><Rarity r={card.rarity} /></td>
     </>
   );
 }

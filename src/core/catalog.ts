@@ -17,6 +17,12 @@ interface RawSpecial {
   cards: {
     n: number; name: string; type?: string; player?: string; image?: string; orientation?: string;
     domains?: string[]; energy?: number; might?: number; power?: number;
+    /** Clave propia si la carta lleva el código de otra expansión (OGN-P263A); si no, CÓDIGO-001. */
+    key?: string;
+    /** Otro código con el que también se encuentra (el impreso en la carta). */
+    printed?: string;
+    /** Número de producto de Cardmarket, si está en una expansión que no es la suya. */
+    cm?: number;
   }[];
 }
 
@@ -71,22 +77,24 @@ export async function loadCatalog(): Promise<Catalog> {
 
   const specials: SetMeta[] = [];
   for (const p of sp.products) {
-    const look = SPECIAL_LOOK[p.code] ?? { color: "var(--ink)", art: null };
+    const look = SPECIAL_LOOK[p.code] ?? { color: "var(--ink)", art: null, short: undefined };
     specials.push({
-      id: p.code, number: null, name: p.name, color: look.color, art: look.art, base: p.cards.length,
+      id: p.code, number: null, name: p.name, color: look.color, art: look.art, short: look.short, base: p.cards.length,
       release: p.released, kind: "special", note: p.notes, serialMax: p.serialMax,
     });
     for (const c of p.cards) {
-      const key = `${p.code}-${String(c.n).padStart(3, "0")}`;
+      const key = c.key ?? `${p.code}-${String(c.n).padStart(3, "0")}`;
       const card: Card = {
         key, set: p.code, setNumber: null, number: c.n, variant: "special", type: c.type ?? "unit", supertype: null,
         tags: [], champion: !!c.player, signature: false, token: false,
         rarity: null, domains: (c.domains ?? []) as Domain[], energy: c.energy ?? null, might: c.might ?? null, power: c.power ?? null,
         artist: null, image: c.image ?? null, landscape: c.orientation === "landscape",
-        name: c.name, nameZh: null, text: "", search: norm(`${c.name} ${key} ${p.name} ${c.player ?? ""}`), player: c.player,
+        name: c.name, nameZh: null, text: "", search: norm(`${c.name} ${key} ${c.printed ?? ""} ${p.name} ${c.player ?? ""}`), player: c.player,
+        ...(c.cm ? { cm: c.cm } : {}),
       };
       cards.push(card);
       byKey.set(key, card);
+      if (c.printed) byKey.set(c.printed, card);
     }
   }
 

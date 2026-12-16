@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCatalog, type Catalog } from "./catalog";
-import { matchPrices, newestRaw, pricesStale } from "./prices";
+import { matchPrices, newestRaw, pricesStale, sortByPrice } from "./prices";
 
 const json = (u: string) => JSON.parse(readFileSync(`public${u}`, "utf8"));
 
@@ -19,6 +19,9 @@ describe("precios con los datos de verdad", () => {
     expect(map.has("OGN-007A")).toBe(true);
     expect(map.has("RAD-168*")).toBe(true); // con la firmada ya cuadran las versiones
     expect(map.has("SGN-003")).toBe(true);
+    expect(map.get("W26-001")?.idProduct).toBe(922967);
+    expect(map.get("SFD-P195A")?.idProduct).toBe(873230); // en otra expansión de Cardmarket: va por su número de producto
+    expect(map.get("OGN-P263A")?.idProduct).toBe(862802);
   });
 });
 
@@ -39,4 +42,13 @@ describe("precios al día", () => {
     expect(newestRaw(b, a)).toBe(b);
     expect(newestRaw(undefined, a)).toBe(a);
   });
+});
+
+describe("ordenar por precio", () => {
+  const price: Record<string, number | null> = { a: 2, b: null, c: 10, d: 2, e: 0.02 };
+  const of = (k: string) => price[k];
+  const list = ["a", "b", "c", "d", "e"];
+  it("mas_caras_primero_y_sin_precio_al_final", () => expect(sortByPrice(list, of, "desc")).toEqual(["c", "a", "d", "e", "b"]));
+  it("mas_baratas_primero_y_sin_precio_al_final", () => expect(sortByPrice(list, of, "asc")).toEqual(["e", "a", "d", "c", "b"]));
+  it("no_toca_la_lista_original", () => { sortByPrice(list, of, "asc"); expect(list).toEqual(["a", "b", "c", "d", "e"]); });
 });

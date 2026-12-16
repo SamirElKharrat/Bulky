@@ -4,31 +4,140 @@
     {
       "code": "KDA",
       "name": "Riftbound x K/DA: Couture Collection",
-      "released": "2026-11",
+      "released": "2026-10-27",
       "source": "https://merch.riotgames.com/en-us/product/riftbound-kda-couture-collection/",
       "notes": "Arte de Fortiche",
       "cards": [
-        { "n": 1, "name": "Ahri, Nine-Tailed Fox", "type": "legend", "domains": [ "calm", "mind" ], "image": "/assets/specials/cards/KDA-001.webp", "verified": true },
-        { "n": 2, "name": "Evelynn, Agony's Embrace", "type": "legend", "domains": [ "body", "chaos" ], "image": "/assets/specials/cards/KDA-002.webp", "verified": true },
-        { "n": 3, "name": "Kai'Sa, Daughter of the Void", "type": "legend", "domains": [ "fury", "mind" ], "image": "/assets/specials/cards/KDA-003.webp", "verified": true },
-        { "n": 4, "name": "Akali, Rogue Assassin", "type": "legend", "domains": [ "fury", "calm" ], "image": "/assets/specials/cards/KDA-004.webp", "verified": true },
-        { "n": 5, "name": "Packed Amphitheater", "type": "battlefield", "image": "/assets/specials/cards/KDA-005.webp", "verified": true }
+        {
+          "n": 1,
+          "name": "Ahri, Nine-Tailed Fox",
+          "type": "legend",
+          "domains": [
+            "calm",
+            "mind"
+          ],
+          "image": "/assets/specials/cards/KDA-001.webp",
+          "verified": true
+        },
+        {
+          "n": 2,
+          "name": "Evelynn, Agony's Embrace",
+          "type": "legend",
+          "domains": [
+            "body",
+            "chaos"
+          ],
+          "image": "/assets/specials/cards/KDA-002.webp",
+          "verified": true
+        },
+        {
+          "n": 3,
+          "name": "Kai'Sa, Daughter of the Void",
+          "type": "legend",
+          "domains": [
+            "fury",
+            "mind"
+          ],
+          "image": "/assets/specials/cards/KDA-003.webp",
+          "verified": true
+        },
+        {
+          "n": 4,
+          "name": "Akali, Rogue Assassin",
+          "type": "legend",
+          "domains": [
+            "fury",
+            "calm"
+          ],
+          "image": "/assets/specials/cards/KDA-004.webp",
+          "verified": true
+        },
+        {
+          "n": 5,
+          "name": "Packed Amphitheater",
+          "type": "battlefield",
+          "image": "/assets/specials/cards/KDA-005.webp",
+          "verified": true
+        }
       ]
     },
     {
       "code": "SGN",
       "name": "Riftbound Secret Garden",
-      "released": "2026-07",
+      "released": "2026-07-10",
       "cards": [
-        { "n": 1, "name": "Lillia, Bashful Bloom", "type": "legend", "domains": [ "calm", "mind" ], "image": "/assets/specials/cards/SGN-001.webp", "verified": true },
-        { "n": 2, "name": "Ivern, Green Father", "type": "legend", "domains": [ "calm", "order" ], "image": "/assets/specials/cards/SGN-002.webp", "verified": true },
-        { "n": 3, "name": "Ultrasoft Poro", "type": "unit", "domains": [ "order" ], "energy": 5, "might": 5, "image": "/assets/specials/cards/SGN-003.webp", "verified": true }
+        {
+          "n": 1,
+          "name": "Lillia, Bashful Bloom",
+          "type": "legend",
+          "domains": [
+            "calm",
+            "mind"
+          ],
+          "image": "/assets/specials/cards/SGN-001.webp",
+          "verified": true
+        },
+        {
+          "n": 2,
+          "name": "Ivern, Green Father",
+          "type": "legend",
+          "domains": [
+            "calm",
+            "order"
+          ],
+          "image": "/assets/specials/cards/SGN-002.webp",
+          "verified": true
+        },
+        {
+          "n": 3,
+          "name": "Ultrasoft Poro",
+          "type": "unit",
+          "domains": [
+            "order"
+          ],
+          "energy": 5,
+          "might": 5,
+          "image": "/assets/specials/cards/SGN-003.webp",
+          "verified": true
+        },
+        {
+          "n": 4,
+          "name": "Bird // Gold",
+          "type": "token",
+          "image": "/assets/specials/cards/SGN-004.webp"
+        },
+        {
+          "n": 5,
+          "name": "Bird // Sprite",
+          "type": "token",
+          "image": "/assets/specials/cards/SGN-005.webp"
+        },
+        {
+          "n": 6,
+          "name": "Brush // Bird",
+          "type": "token",
+          "image": "/assets/specials/cards/SGN-006.webp",
+          "orientation": "landscape"
+        },
+        {
+          "n": 7,
+          "name": "Brush // Gold",
+          "type": "token",
+          "image": "/assets/specials/cards/SGN-007.webp",
+          "orientation": "landscape"
+        },
+        {
+          "n": 8,
+          "name": "Sprite // Bird",
+          "type": "token",
+          "image": "/assets/specials/cards/SGN-008.webp"
+        }
       ]
     },
     {
       "code": "T1S",
       "name": "Riftbound x T1 2025 Worlds Champion · Signature Edition",
-      "released": "2026-11",
+      "released": "2026-08-14",
       "serialMax": 2025,
       "languages": [
         "en",
@@ -38,42 +147,284 @@
       "source": "https://riftbound.leagueoflegends.com/en-us/news/announcements/the-riftbound-x-t1-2025-worlds-champion-collection/",
       "notes": "Serializada 1–2025",
       "cards": [
-        { "n": 1, "name": "Ambessa, The Wolf", "player": "Doran", "type": "unit", "domains": [ "body" ], "energy": 4, "might": 4, "image": "/assets/specials/cards/T1S-001.jpg", "verified": true },
-        { "n": 2, "name": "Xin Zhao, Vigilant", "player": "Oner", "type": "unit", "domains": [ "order" ], "energy": 3, "might": 4, "image": "/assets/specials/cards/T1S-002.jpg", "verified": true },
-        { "n": 3, "name": "Galio, Indefatigable", "player": "Faker", "type": "unit", "domains": [ "order" ], "energy": 3, "might": 6, "image": "/assets/specials/cards/T1S-003.jpg", "verified": true },
-        { "n": 4, "name": "Miss Fortune, Buccaneer", "player": "Gumayusi", "type": "unit", "domains": [ "chaos" ], "energy": 4, "might": 4, "image": "/assets/specials/cards/T1S-004.jpg", "verified": true },
-        { "n": 5, "name": "Seraphine, Not Alone", "player": "Keria", "type": "unit", "domains": [ "order" ], "energy": 5, "might": 1, "image": "/assets/specials/cards/T1S-005.jpg", "verified": true }
+        {
+          "n": 1,
+          "name": "Ambessa, The Wolf",
+          "player": "Doran",
+          "type": "unit",
+          "domains": [
+            "body"
+          ],
+          "energy": 4,
+          "might": 4,
+          "image": "/assets/specials/cards/T1S-001.jpg",
+          "verified": true
+        },
+        {
+          "n": 2,
+          "name": "Xin Zhao, Vigilant",
+          "player": "Oner",
+          "type": "unit",
+          "domains": [
+            "order"
+          ],
+          "energy": 3,
+          "might": 4,
+          "image": "/assets/specials/cards/T1S-002.jpg",
+          "verified": true
+        },
+        {
+          "n": 3,
+          "name": "Galio, Indefatigable",
+          "player": "Faker",
+          "type": "unit",
+          "domains": [
+            "order"
+          ],
+          "energy": 3,
+          "might": 6,
+          "image": "/assets/specials/cards/T1S-003.jpg",
+          "verified": true
+        },
+        {
+          "n": 4,
+          "name": "Miss Fortune, Buccaneer",
+          "player": "Gumayusi",
+          "type": "unit",
+          "domains": [
+            "chaos"
+          ],
+          "energy": 4,
+          "might": 4,
+          "image": "/assets/specials/cards/T1S-004.jpg",
+          "verified": true
+        },
+        {
+          "n": 5,
+          "name": "Seraphine, Not Alone",
+          "player": "Keria",
+          "type": "unit",
+          "domains": [
+            "order"
+          ],
+          "energy": 5,
+          "might": 1,
+          "image": "/assets/specials/cards/T1S-005.jpg",
+          "verified": true
+        }
       ]
     },
     {
       "code": "T1A",
       "name": "Riftbound x T1 2025 Worlds Champion · Player Bundle",
-      "released": "2026-11",
+      "released": "2026-11-13",
       "source": "https://riftbound.leagueoflegends.com/en-us/news/announcements/the-riftbound-x-t1-2025-worlds-champion-collection/",
       "notes": "Alt art de League Splash Team",
       "cards": [
-        { "n": 1, "name": "Ambessa, The Wolf", "player": "Doran", "type": "unit", "domains": [ "body" ], "energy": 4, "might": 4, "image": "/assets/specials/cards/T1A-001.jpg", "verified": true },
-        { "n": 2, "name": "Xin Zhao, Vigilant", "player": "Oner", "type": "unit", "domains": [ "order" ], "energy": 3, "might": 4, "image": "/assets/specials/cards/T1A-002.jpg", "verified": true },
-        { "n": 3, "name": "Galio, Indefatigable", "player": "Faker", "type": "unit", "domains": [ "order" ], "energy": 3, "might": 6, "image": "/assets/specials/cards/T1A-003.jpg", "verified": true },
-        { "n": 4, "name": "Miss Fortune, Buccaneer", "player": "Gumayusi", "type": "unit", "domains": [ "chaos" ], "energy": 4, "might": 4, "image": "/assets/specials/cards/T1A-004.jpg", "verified": true },
-        { "n": 5, "name": "Seraphine, Not Alone", "player": "Keria", "type": "unit", "domains": [ "order" ], "energy": 5, "might": 1, "image": "/assets/specials/cards/T1A-005.jpg", "verified": true }
+        {
+          "n": 1,
+          "name": "Ambessa, The Wolf",
+          "player": "Doran",
+          "type": "unit",
+          "domains": [
+            "body"
+          ],
+          "energy": 4,
+          "might": 4,
+          "image": "/assets/specials/cards/T1A-001.jpg",
+          "verified": true
+        },
+        {
+          "n": 2,
+          "name": "Xin Zhao, Vigilant",
+          "player": "Oner",
+          "type": "unit",
+          "domains": [
+            "order"
+          ],
+          "energy": 3,
+          "might": 4,
+          "image": "/assets/specials/cards/T1A-002.jpg",
+          "verified": true
+        },
+        {
+          "n": 3,
+          "name": "Galio, Indefatigable",
+          "player": "Faker",
+          "type": "unit",
+          "domains": [
+            "order"
+          ],
+          "energy": 3,
+          "might": 6,
+          "image": "/assets/specials/cards/T1A-003.jpg",
+          "verified": true
+        },
+        {
+          "n": 4,
+          "name": "Miss Fortune, Buccaneer",
+          "player": "Gumayusi",
+          "type": "unit",
+          "domains": [
+            "chaos"
+          ],
+          "energy": 4,
+          "might": 4,
+          "image": "/assets/specials/cards/T1A-004.jpg",
+          "verified": true
+        },
+        {
+          "n": 5,
+          "name": "Seraphine, Not Alone",
+          "player": "Keria",
+          "type": "unit",
+          "domains": [
+            "order"
+          ],
+          "energy": 5,
+          "might": 1,
+          "image": "/assets/specials/cards/T1A-005.jpg",
+          "verified": true
+        }
       ]
     },
     {
       "code": "W26",
       "name": "Riftbound x Worlds 2026",
-      "released": "2026-11",
+      "released": "2026-11-13",
       "source": "https://playriftbound.com/en-us/news/announcements/riftbounds-2026-drawings",
-      "notes": "Contenido por confirmar",
-      "cards": []
+      "notes": "Yasuo y los campos de batalla de las sedes",
+      "cards": [
+        {
+          "n": 1,
+          "name": "Yasuo, Unforgiven",
+          "type": "legend",
+          "image": "/assets/specials/cards/W26-001.webp",
+          "domains": [
+            "calm",
+            "chaos"
+          ]
+        },
+        {
+          "n": 2,
+          "name": "Black Market",
+          "type": "battlefield",
+          "image": "/assets/specials/cards/W26-002.webp",
+          "orientation": "landscape"
+        },
+        {
+          "n": 3,
+          "name": "Cosmic Vista",
+          "type": "battlefield",
+          "image": "/assets/specials/cards/W26-003.webp",
+          "orientation": "landscape"
+        },
+        {
+          "n": 4,
+          "name": "Hunters' Circle",
+          "type": "battlefield",
+          "image": "/assets/specials/cards/W26-004.webp",
+          "orientation": "landscape"
+        }
+      ]
+    },
+    {
+      "code": "W25",
+      "name": "Riftbound Worlds Bundle 2025",
+      "released": "2025-12",
+      "source": "https://riftbound.leagueoflegends.com/en-us/news/announcements/how-to-buy-riftbound-worlds-bundle-2025-and-origins-restock-news",
+      "notes": "Teemo panda y los campos de batalla de las sedes",
+      "cards": [
+        {
+          "n": 1,
+          "name": "Teemo, Swift Scout",
+          "type": "legend",
+          "key": "OGN-P263A",
+          "cm": 862802,
+          "image": "/assets/specials/cards/OGN-P263A.webp",
+          "domains": [
+            "mind",
+            "chaos"
+          ]
+        },
+        {
+          "n": 2,
+          "name": "Aspirant's Climb",
+          "type": "battlefield",
+          "key": "OGN-P276A",
+          "cm": 865382,
+          "image": "/assets/specials/cards/OGN-P276A.webp",
+          "orientation": "landscape"
+        },
+        {
+          "n": 3,
+          "name": "Bandle Tree",
+          "type": "battlefield",
+          "key": "OGN-P278A",
+          "cm": 865381,
+          "image": "/assets/specials/cards/OGN-P278A.webp",
+          "orientation": "landscape"
+        },
+        {
+          "n": 4,
+          "name": "The Grand Plaza",
+          "type": "battlefield",
+          "key": "OGN-P293A",
+          "cm": 865383,
+          "image": "/assets/specials/cards/OGN-P293A.webp",
+          "orientation": "landscape"
+        }
+      ]
+    },
+    {
+      "code": "LNY",
+      "name": "Lunar New Year 2026: Irelia",
+      "released": "2026-02",
+      "notes": "Caja exclusiva de China",
+      "cards": [
+        {
+          "n": 1,
+          "name": "Irelia, Blade Dancer",
+          "type": "legend",
+          "key": "SFD-P195A",
+          "cm": 873230,
+          "image": "/assets/specials/cards/SFD-P195A.webp",
+          "domains": [
+            "calm",
+            "chaos"
+          ]
+        }
+      ]
     },
     {
       "code": "GOR",
       "name": "Gift of the Rift",
       "released": "2026-12-04",
       "cards": [
-        { "n": 1, "name": "Akali (promo)", "type": "unit", "domains": [], "languages": [ "en" ], "verified": false }
-      ]
+        {
+          "n": 1,
+          "name": "Akali, Rogue Assassin (Ramen)",
+          "type": "legend",
+          "printed": "VEN-P139A",
+          "cm": 917165,
+          "image": "/assets/specials/cards/GOR-001.webp",
+          "domains": [
+            "fury",
+            "calm"
+          ]
+        },
+        {
+          "n": 2,
+          "name": "Kennen, Heart of the Tempest (China)",
+          "type": "legend",
+          "cm": 916943,
+          "domains": [
+            "order",
+            "chaos"
+          ]
+        }
+      ],
+      "notes": "Caja del primer aniversario"
     }
   ]
 }

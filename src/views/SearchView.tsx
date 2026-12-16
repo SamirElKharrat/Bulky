@@ -5,7 +5,9 @@ import type { Card, Lang } from "../core/types";
 import { parseList, searchCards } from "../core/codes";
 import { parseEntryKey, useStore, type Collection } from "../core/store";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
-import { CardFace, domainColor } from "../ui/CardTile";
+import { matches, sortItems } from "../core/cardFilter";
+import { CardFace, domainColor, quickAdd } from "../ui/CardTile";
+import { FilterBox, useCardFilter } from "../ui/CardFilters";
 import { TYPE_ES, VARIANT_ES } from "../ui/icons";
 import { isBanned } from "../core/bans";
 import { t, q } from "../core/i18n";
@@ -60,7 +62,6 @@ export function SearchView({ cat, openCard, focusKey }: { cat: Catalog; openCard
   const [scope, setScope] = useState(ALL);
   useEffect(() => { if (scope !== ALL && !collections.some((c) => c.id === scope)) setScope(ALL); }, [collections, scope]);
   const owned = useOwned(scope);
-  const total = (key: string) => (owned.get(key) ?? []).reduce((a, c) => a + c.qty, 0);
 
   // Ctrl F: enfoca el cuadro de búsqueda del modo abierto.
   const qRef = useRef<HTMLInputElement>(null);
@@ -89,52 +90,61 @@ export function SearchView({ cat, openCard, focusKey }: { cat: Catalog; openCard
         </div>
       </div>
       {mode === "one"
-        ? <OneCard cat={cat} qRef={qRef} owned={owned} total={total} inColl={scope === ALL ? null : collections.find((c) => c.id === scope)?.name ?? null} collections={collections} openCard={openCard} scopeSelect={scopeSelect("s-scope1")} price={(c) => priceOf(priceMap.get(c.key), profile)} />
+        ? <OneCard cat={cat} qRef={qRef} collections={collections} openCard={openCard} price={(c) => priceOf(priceMap.get(c.key), profile)} />
         : <ListSearch cat={cat} listRef={listRef} owned={owned} collections={collections} openCard={openCard} scopeSelect={scopeSelect("s-scope2")} price={(c, foil) => priceOf(priceMap.get(c.key), profile, foil)} />}
     </div>
   );
 }
 
 /* ------------------------------ Una carta ------------------------------ */
-function OneCard({ cat, qRef, owned, total, inColl, collections, openCard, scopeSelect, price }: {
-  cat: Catalog; qRef: React.RefObject<HTMLInputElement>; owned: Map<string, Copy[]>; total: (k: string) => number; inColl: string | null;
-  collections: Collection[]; openCard: (c: Card, list?: Card[], coll?: string) => void; scopeSelect: React.ReactNode; price: (c: Card) => number | null;
+const PAGE = 60;
+/** Busca en todas las cartas de Riftbound: dice cuáles tienes y deja sumar o quitar copias. */
+function OneCard({ cat, qRef, collections, openCard, price }: {
+  cat: Catalog; qRef: React.RefObject<HTMLInputElement>;
+  collections: Collection[]; openCard: (c: Card, list?: Card[], coll?: string) => void; price: (c: Card) => number | null;
 }) {
+  const owned = useOwned(ALL);
+  const total = (key: string) => (owned.get(key) ?? []).reduce((a, c) => a + c.qty, 0);
   const [q, setQ] = useState("");
-  const [onlyMine, setOnlyMine] = useState(false);
-  const hits = useMemo(() => searchCards(cat, q, 60), [cat, q]);
-  // Las que tienes, primero; el resto en el orden de la búsqueda.
-  const shown = (onlyMine ? hits.filter((c) => total(c.key) > 0) : hits).map((c, i) => ({ c, i, t: total(c.key) > 0 ? 0 : 1 })).sort((a, b) => a.t - b.t || a.i - b.i).map((x) => x.c);
+  const [limit, setLimit] = useState(PAGE);
+  const items = useMemo(() => cat.cards.map((card) => ({ card, owned: owned.has(card.key) })), [cat, owned]);
+  const ctl = useCardFilter(items);
+  useEffect(() => { setLimit(PAGE); }, [q, ctl.f.sort, ctl.n]);
+  // Sin texto también se puede mirar el catálogo solo con filtros
+  const base = useMemo(() => (q.trim() ? searchCards(cat, q, Infinity) : ctl.n ? cat.cards : []), [cat, q, ctl.n]);
+  const shown = sortItems(base.filter((card) => matches(ctl.f, { card, owned: owned.has(card.key) })), ctl.f.sort, { name: (c) => c.name, price, qty: (c) => total(c.key) });
   const setName = (c: Card) => [...cat.sets, ...cat.specials].find((s) => s.id === c.set)?.name;
 
   return (
     <>
-      <div className="toolbar s-bar">
-        <input ref={qRef} className="quick s-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Nombre o código, por ejemplo jinx o 0704")} aria-label={t("Buscar carta")} autoComplete="off" spellCheck={false} />
-        {scopeSelect}
-        <label className="row s-check"><input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} /> {t("Solo las que tengo")}</label>
-      </div>
-      {!q.trim() ? (
-        <div className="empty">{t("Escribe un nombre o un código. Verás cada versión de la carta y dónde tienes sus copias.")}</div>
+      <FilterBox ctl={ctl} cat={cat} q={q} onQ={setQ} inputRef={qRef} placeholder={t("Nombre o código, por ejemplo jinx o 0704")} />
+      {!q.trim() && !ctl.n ? (
+        <div className="empty">{t("Busca en todas las cartas de Riftbound. Verás cuáles tienes y podrás añadir copias.")}</div>
       ) : !shown.length ? (
-        <div className="empty">{hits.length ? t("No tienes ninguna de estas cartas aquí.") : t("No hay ninguna carta con ese nombre o código.")}</div>
+        <div className="empty">{base.length ? t("Ninguna carta coincide con los filtros.") : t("No hay ninguna carta con ese nombre o código.")}</div>
       ) : (
         <div className="s-hits">
-          {shown.map((c) => {
+          {shown.slice(0, limit).map((c) => {
             const tot = total(c.key);
-            const copies = owned.get(c.key) ?? [];
             return (
-              <button key={c.key} className={`s-hit${tot ? "" : " none"}`} style={{ ["--c" as string]: domainColor(c) }} onClick={() => openCard(c)}>
-                <Thumb card={c} />
-                <span className="s-body">
-                  <span className="s-nm">{c.name}{isBanned(c) && <span className="ban-tag inline">{t("Prohibida")}</span>}</span>
-                  <span className="s-sub mono">{c.key} · {setName(c)} · {TYPE_ES[c.type] ? t(TYPE_ES[c.type]) : c.type}{c.variant !== "normal" && c.variant !== "special" ? ` · ${t(VARIANT_ES[c.variant])}` : ""} · {eur(price(c))}</span>
-                  {tot ? <Where copies={copies} collections={collections} /> : <span className="muted s-none">{inColl ? t("No la tienes en {coll}.", { coll: inColl }) : t("No la tienes.")}</span>}
+              <div key={c.key} className={`s-hit${tot ? "" : " none"}`} style={{ ["--c" as string]: domainColor(c) }}>
+                <button className="s-open" onClick={() => openCard(c, shown)}>
+                  <Thumb card={c} />
+                  <span className="s-body">
+                    <span className="s-nm">{c.name}{isBanned(c) && <span className="ban-tag inline">{t("Prohibida")}</span>}</span>
+                    <span className="s-sub mono">{c.key} · {setName(c)} · {TYPE_ES[c.type] ? t(TYPE_ES[c.type]) : c.type}{c.variant !== "normal" && c.variant !== "special" ? ` · ${t(VARIANT_ES[c.variant])}` : ""} · {eur(price(c))}</span>
+                    {tot ? <Where copies={owned.get(c.key)!} collections={collections} /> : <span className="muted s-none">{t("No la tienes.")}</span>}
+                  </span>
+                </button>
+                <span className="s-step">
+                  <button onClick={() => quickAdd(c, -1)} disabled={!tot} aria-label={t("Quitar una copia de {name}", { name: c.name })}>−</button>
+                  <b className={tot ? "" : "zero"} aria-label={tot === 1 ? t("{n} copia", { n: tot }) : t("{n} copias", { n: tot })}>{tot}</b>
+                  <button onClick={() => quickAdd(c, 1)} aria-label={t("Añadir una copia de {name}", { name: c.name })}>+</button>
                 </span>
-                <span className={`s-total mono${tot ? "" : " zero"}`}>{tot === 1 ? t("{n} copia", { n: tot }) : t("{n} copias", { n: tot })}</span>
-              </button>
+              </div>
             );
           })}
+          {shown.length > limit && <button className="btn" onClick={() => setLimit(limit + PAGE)}>{t("Ver más ({n})", { n: shown.length - limit })}</button>}
         </div>
       )}
     </>

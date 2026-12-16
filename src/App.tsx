@@ -189,7 +189,7 @@ export default function App() {
         </nav>
         <div className="side-foot">
           {settings && <SettingsPanel cat={cat} onClose={() => setSettings(false)} />}
-          <SyncBadge onClick={() => setSettings(true)} />
+          <SyncBadge onSignIn={() => setSettings(true)} />
           <button className={`settings-btn${settings ? " on" : ""}`} onClick={() => setSettings(!settings)} aria-expanded={settings}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.3 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.3 2.6h4l.3-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
             {t("Ajustes")}

@@ -27,6 +27,20 @@ beforeEach(() => {
   setLocal({});
 });
 
+describe("botón de la nube", () => {
+  it("sincroniza sin tapar la pantalla", async () => {
+    setLocal({ "OGN-001|EN|0|main": 2 });
+    const seen: boolean[] = [];
+    const off = useSync.subscribe((s) => seen.push(s.blocking));
+    await syncNow("button");
+    off();
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen).not.toContain(true);
+    expect(useSync.getState().status).toBe("ok");
+    expect(sync()).toMatchObject({ rev: 1, dirty: false });
+  });
+});
+
 describe("primera vez", () => {
   it("Drive vacío: sube lo de este aparato como rev 1", async () => {
     setLocal({ "OGN-001|EN|0|main": 2 });

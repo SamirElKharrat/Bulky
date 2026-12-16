@@ -1,12 +1,14 @@
 import { canAutoFocus } from "../core/platform";
 import { usePhone } from "../ui/usePhone";
+import { FilterBox, useCardFilter } from "../ui/CardFilters";
+import { matches, sortItems } from "../core/cardFilter";
 import { useEffect, useMemo, useState } from "react";
 import type { Catalog } from "../core/catalog";
 import { norm } from "../core/catalog";
 import type { Card } from "../core/types";
 import { parseEntryKey, useStore } from "../core/store";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
-import { encodeShare, imageId, roundUp, toShort, type SaleItem, type SaleList, type SharePayload } from "../core/sales";
+import { encodeShare, roundUp, shareImage, toShort, type SaleItem, type SaleList, type SharePayload } from "../core/sales";
 import { shareUrl } from "../core/web";
 import { HoverName, useCardSrc } from "../ui/CardTile";
 import { SharePage } from "../ui/SharePage";
@@ -91,6 +93,16 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
     return () => document.removeEventListener("pointerdown", close);
   }, [mMenu]);
 
+  // Filtros: solo cambian lo que se ve; el total y el enlace siguen siendo de la lista entera
+  const [q, setQ] = useState("");
+  const items = useMemo(() => list.items.map((it) => ({ it, card: cat.byKey.get(it.cardKey), lang: it.lang, foil: it.foil })), [list.items, cat]);
+  const ctl = useCardFilter(items);
+  const nq = norm(q);
+  const shown = sortItems(items.filter((x) => matches(ctl.f, x) && (!nq || norm(`${x.card?.name ?? ""} ${x.it.cardKey}`).includes(nq))), ctl.f.sort,
+    { name: (x) => x.card?.name ?? x.it.cardKey, price: (x) => final(x.it, list.round) || null, qty: (x) => x.it.qty }).map((x) => x.it);
+  const filterEl = list.items.length > 0 && <FilterBox ctl={ctl} cat={cat} q={q} onQ={setQ} placeholder={t("Buscar en esta lista")} />;
+  const noneEl = list.items.length > 0 && !shown.length && <div className="empty">{t("No hay cartas que coincidan.")}</div>;
+
   const total = list.items.reduce((a, it) => a + final(it, list.round) * it.qty, 0);
   const copies = list.items.reduce((a, it) => a + it.qty, 0);
   const setItem = (id: string, patch: Partial<SaleItem>) => saveSaleList({ ...list, items: list.items.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
@@ -100,7 +112,7 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
     v: 1, n: list.name, d: new Date().toISOString(),
     r: list.items.map((it) => {
       const c = cat.byKey.get(it.cardKey);
-      return [it.cardKey, c?.name ?? it.cardKey, imageId(c?.image ?? null), it.lang, it.foil ? 1 : 0, it.qty, final(it, list.round)];
+      return [it.cardKey, c?.name ?? it.cardKey, shareImage(c?.image ?? null), it.lang, it.foil ? 1 : 0, it.qty, final(it, list.round)];
     }),
   });
   // El enlace se regenera cuando cambia la lista: siempre comparte la versión actual.
@@ -119,7 +131,7 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
 
   const rowsEl = !list.items.length ? <div className="empty">{t("La lista está vacía. Añade cartas de tus colecciones.")}</div> : (
             <div className="sale-rows">
-              {list.items.map((it) => {
+              {shown.map((it) => {
                 const c = cat.byKey.get(it.cardKey);
                 const coll = collections.find((x) => x.id === it.fromColl);
                 const m = market(it);
@@ -162,8 +174,8 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
     const act = (f: () => void) => () => { setMMenu(false); f(); };
     // Secciones por colección de origen, como en ManaBox
     const groups = new Map<string, SaleItem[]>();
-    for (const it of list.items) groups.set(it.fromColl ?? "", [...(groups.get(it.fromColl ?? "") ?? []), it]);
-    const allCards = list.items.map((it) => cat.byKey.get(it.cardKey)).filter((c): c is Card => !!c);
+    for (const it of shown) groups.set(it.fromColl ?? "", [...(groups.get(it.fromColl ?? "") ?? []), it]);
+    const allCards = shown.map((it) => cat.byKey.get(it.cardKey)).filter((c): c is Card => !!c);
     return (
       <div className="page m-sale">
         <div className="m-head m-deck-head">
@@ -196,6 +208,8 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
           {t("Añade cartas de tus colecciones")}
         </button>
         {!list.items.length && <div className="empty">{t("La lista está vacía. Añade cartas de tus colecciones.")}</div>}
+        {filterEl}
+        {noneEl}
         <div className="m-deck-list">
           {[...groups].map(([cid, items]) => {
             const coll = collections.find((x) => x.id === cid);
@@ -271,7 +285,8 @@ function SaleEditor({ cat, list, openCard, onBack }: { cat: Catalog; list: SaleL
           <div className="row">
             <button className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>+ {t("Añadir cartas de mis colecciones")}</button>
           </div>
-          {rowsEl}
+          {filterEl}
+          {noneEl || rowsEl}
         </div>
 
         <aside className="panel-box sale-panel">
@@ -347,14 +362,18 @@ export function AddFromCollection({ cat, listId, onClose, preselect }: { cat: Ca
   const [picked, setPicked] = useState<Record<string, number>>(() => Object.fromEntries((preselect ?? []).map((p) => [p.entry, p.qty])));
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
 
+  const items = useMemo(() => Object.entries(entries).map(([entry, qty]) => {
+    const p = parseEntryKey(entry);
+    return { entry, qty, ...p, card: cat.byKey.get(p.cardKey) };
+  }).filter((r) => r.card), [entries, cat]);
+  const ctl = useCardFilter(items);
+  const priceMap = usePrices((s) => s.map);
+  const profile = usePriceProfile();
   const rows = useMemo(() => {
     const nq = norm(q);
-    return Object.entries(entries)
-      .map(([entry, qty]) => ({ entry, qty, ...parseEntryKey(entry), card: cat.byKey.get(parseEntryKey(entry).cardKey) }))
-      .filter((r) => r.card && (!nq || norm(`${r.card.name} ${r.cardKey}`).includes(nq)))
-      .sort((a, b) => a.card!.name.localeCompare(b.card!.name))
-      .slice(0, 200);
-  }, [entries, q, cat]);
+    const found = items.filter((r) => matches(ctl.f, r) && (!nq || norm(`${r.card!.name} ${r.cardKey}`).includes(nq)));
+    return sortItems(found, ctl.f.sort || "name", { name: (r) => r.card!.name, price: (r) => priceOf(priceMap.get(r.cardKey), profile, r.foil), qty: (r) => r.qty }).slice(0, 200);
+  }, [items, q, ctl.f, priceMap, profile]);
   const n = Object.values(picked).reduce((a, b) => a + b, 0);
   const confirm = () => { addToSale(listId, Object.entries(picked).filter(([, v]) => v > 0).map(([entry, qty]) => ({ entry, qty }))); onClose(); };
 
@@ -362,7 +381,7 @@ export function AddFromCollection({ cat, listId, onClose, preselect }: { cat: Ca
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="modal" style={{ width: "min(720px, 100%)" }} role="dialog" aria-modal="true" aria-labelledby="afc-t" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head"><h2 id="afc-t">{t("Añadir a la lista")}</h2><button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label={t("Cerrar")}>✕</button></div>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Buscar en tus colecciones")} aria-label={t("Buscar en tus colecciones")} autoFocus={canAutoFocus()} />
+        <FilterBox ctl={ctl} cat={cat} q={q} onQ={setQ} placeholder={t("Buscar en tus colecciones")} autoFocus={canAutoFocus()} />
         <div className="afc-list">
           {!rows.length && <div className="empty" style={{ padding: 12 }}>{t("No hay cartas que coincidan.")}</div>}
           {rows.map((r) => {

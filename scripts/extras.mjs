@@ -20,7 +20,7 @@ export function addExtras(cards, extras = JSON.parse(readFileSync("scripts/extra
     const c = {
       ...structuredClone(base), id: `extra-${x.key.toLowerCase().replace("*", "-star")}`,
       code: sign && base.setTotal ? `${x.key}/${base.setTotal}` : x.key,
-      variant: x.variant, image: x.image, orientation: "portrait",
+      variant: x.variant, image: x.image, orientation: x.orientation ?? "portrait",
       printed: sign ? `${base.printed}*` : null, ...(promo ? { rarity: "promo", setNumber: null, setTotal: null } : {}),
       ...(x.number ? { number: x.number } : {}),
       ...(x.name ? { name: { en: x.name }, subtitle: {} } : {}),

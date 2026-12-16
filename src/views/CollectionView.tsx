@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Catalog } from "../core/catalog";
 import { norm } from "../core/catalog";
-import type { Card, Domain } from "../core/types";
-import { DOMAINS } from "../core/types";
-import { DOMAIN_ES, RARITY_ES } from "../ui/icons";
+import type { Card } from "../core/types";
+import { matches, sortItems } from "../core/cardFilter";
+import { ViewToggle } from "../ui/ViewToggle";
 import { useStore, type Collection } from "../core/store";
 import { collectionRows, download, toCsv, toText } from "../core/exporters";
 import { CardFace, CardTile, HoverName } from "../ui/CardTile";
@@ -11,15 +11,11 @@ import { usePhone } from "../ui/usePhone";
 import { useLongPress } from "../ui/longPress";
 import { CollectionDialog, binderStyle } from "../ui/CollectionDialog";
 import { BackupControls } from "../ui/BackupControls";
-import { MultiSelect } from "../ui/MultiSelect";
+import { FilterBox, FilterPanel, useCardFilter } from "../ui/CardFilters";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
-import { t, N, q as quote } from "../core/i18n";
+import { t, q as quote } from "../core/i18n";
 
 const ALL = "__all";
-const TYPE_OPTS = [
-  { value: "unit", label: N("Unit") }, { value: "champion", label: N("Champion Unit") }, { value: "spell", label: N("Spell") },
-  { value: "gear", label: N("Gear") }, { value: "legend", label: N("Legend") }, { value: "battlefield", label: N("Battlefield") }, { value: "rune", label: N("Rune") }, { value: "token", label: N("Token") },
-];
 const copiesWord = (n: number) => (n === 1 ? t("{n} copia", { n }) : t("{n} copias", { n }));
 const cardsWord = (n: number) => (n === 1 ? t("{n} carta", { n }) : t("{n} cartas", { n }));
 
@@ -42,7 +38,6 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   const phone = usePhone();
   const [inside, setInside] = useState(false);
   const [mMenu, setMMenu] = useState(false);
-  const [mFilters, setMFilters] = useState(false);
   const [mDelete, setMDelete] = useState<string | null>(null);
   useEffect(() => {
     if (!mMenu) return;
@@ -73,50 +68,23 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
 
   const allRows = useMemo(() => collectionRows(cat, entries), [cat, entries]);
   const rows = useMemo(() => (active === ALL ? allRows : allRows.filter((r) => r.coll === active)), [allRows, active]);
-  // Filtros
-  const [fSet, setFSet] = useState<Set<string>>(new Set());
-  const [fType, setFType] = useState<Set<string>>(new Set());
-  const [fRarity, setFRarity] = useState<Set<string>>(new Set());
-  const [fLang, setFLang] = useState<Set<string>>(new Set());
-  const [fFoil, setFFoil] = useState<"" | "foil" | "normal">("");
-  const flip = (s: Set<string>, v: string) => { const n = new Set(s); n.has(v) ? n.delete(v) : n.add(v); return n; };
-  const [fDoms, setFDoms] = useState<Set<Domain>>(new Set());
-  const [sort, setSort] = useState<"code" | "name" | "qty" | "value">("code");
+  const items = useMemo(() => rows.map((r) => ({ row: r, card: cat.byKey.get(r.key), lang: r.lang, foil: r.foil })), [rows, cat]);
+  const ctl = useCardFilter(items);
   const priceMap = usePrices((st) => st.map);
   const profile = usePriceProfile();
   const unit = (r: { key: string; foil: boolean }) => priceOf(priceMap.get(r.key), profile, r.foil);
-  const nFilters = [fSet, fType, fRarity, fLang, fDoms].filter((s) => s.size).length + (fFoil ? 1 : 0);
-  const clearFilters = () => { setFSet(new Set()); setFType(new Set()); setFRarity(new Set()); setFLang(new Set()); setFFoil(""); setFDoms(new Set()); };
   const shown = useMemo(() => {
     const nq = norm(q);
-    const out = rows.filter((r) => {
-      const c = cat.byKey.get(r.key);
-      if (nq && !norm(`${r.key} ${r.name}`).includes(nq)) return false;
-      if (fSet.size && !fSet.has(r.set)) return false;
-      if (fLang.size && !fLang.has(r.lang)) return false;
-      if (fFoil === "foil" && !r.foil) return false;
-      if (fFoil === "normal" && r.foil) return false;
-      if (fType.size && !(c && (fType.has(c.token ? "token" : c.type) || (fType.has("champion") && c.champion && c.type !== "legend" && !c.token)))) return false;
-      if (fRarity.size && !fRarity.has(c?.rarity ?? "")) return false;
-      if (fDoms.size && !c?.domains.some((d) => fDoms.has(d))) return false;
-      return true;
-    });
-    if (sort === "name") out.sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === "value") {
-      const tot = new Map<string, number>();
-      for (const r of out) tot.set(r.key, (tot.get(r.key) ?? 0) + (unit(r) ?? 0) * r.qty);
-      out.sort((a, b) => (tot.get(b.key) ?? 0) - (tot.get(a.key) ?? 0) || a.name.localeCompare(b.name));
+    const out = items.filter((x) => matches(ctl.f, x) && (!nq || norm(`${x.row.key} ${x.row.name}`).includes(nq))).map((x) => x.row);
+    // Por carta: copias que tienes y precio por copia (si hay foil y normales, la media: es el que se ve en la carta)
+    const tot = new Map<string, { qty: number; v: number; n: number }>();
+    for (const r of out) {
+      const p = unit(r), x = tot.get(r.key) ?? { qty: 0, v: 0, n: 0 };
+      tot.set(r.key, { qty: x.qty + r.qty, v: x.v + (p ?? 0) * r.qty, n: x.n + (p == null ? 0 : r.qty) });
     }
-    if (sort === "qty") {
-      const tot = new Map<string, number>();
-      for (const r of out) tot.set(r.key, (tot.get(r.key) ?? 0) + r.qty);
-      out.sort((a, b) => (tot.get(b.key) ?? 0) - (tot.get(a.key) ?? 0) || a.name.localeCompare(b.name));
-    }
-    return out;
-  }, [rows, q, cat, fSet, fLang, fFoil, fType, fRarity, fDoms, sort, priceMap, profile]); // eslint-disable-line react-hooks/exhaustive-deps
+    return sortItems(out, ctl.f.sort, { name: (r) => r.name, qty: (r) => tot.get(r.key)!.qty, price: (r) => { const x = tot.get(r.key)!; return x.n ? x.v / x.n : null; } });
+  }, [items, q, ctl.f, priceMap, profile]); // eslint-disable-line react-hooks/exhaustive-deps
   const value = shown.reduce((a, r) => a + (unit(r) ?? 0) * r.qty, 0);
-  const setsInRows = useMemo(() => [...cat.sets, ...cat.specials].filter((s) => rows.some((r) => r.set === s.id)), [cat, rows]);
-  const langsInRows = useMemo(() => [...new Set(rows.map((r) => r.lang))], [rows]);
   /** Una celda por carta, con el desglose por idioma (y foil). */
   const grid = useMemo(() => {
     const m = new Map<string, { card: Card; qty: number; langs: Map<string, number> }>();
@@ -191,43 +159,6 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   };
 
   const msgEl = msg && <div className={`notice${msg.bad ? " bad" : ""}`}>{msg.text}{msg.undo && <button className="btn btn-sm" onClick={() => { undoLastBatch(); setMsg({ text: t("Cartas recuperadas.") }); }}>{t("Deshacer")}</button>}</div>;
-  const filtersEl = (
-      <div className="coll-filters">
-        <div className="cf-count"><span className="lbl">{t("Copias")}</span><b>{copies}</b><span className="lbl">{t("Cartas")}</span><b>{distinct}</b><span className="lbl">{t("Valor")}</span><b className="cf-value">{eur(value)}</b></div>
-        <div className="field"><label className="lbl" htmlFor="f-set">{t("Expansión")}</label>
-          <MultiSelect id="f-set" all={t("Todas")} value={fSet} onChange={setFSet} options={setsInRows.map((s) => ({ value: s.id, label: `${s.id} · ${s.name}` }))} /></div>
-        <div className="field"><label className="lbl" htmlFor="f-type">{t("Tipo")}</label>
-          <MultiSelect id="f-type" value={fType} onChange={setFType} options={TYPE_OPTS.map((o) => ({ ...o, label: t(o.label) }))} /></div>
-        <div className="field"><label className="lbl" htmlFor="f-rar">{t("Rareza")}</label>
-          <MultiSelect id="f-rar" all={t("Todas")} value={fRarity} onChange={setFRarity}
-            options={Object.entries(RARITY_ES).map(([k, v]) => ({ value: k, label: t(v) }))} /></div>
-        <div className="field"><span className="lbl">{t("Runa")}</span>
-          <div className="runes">
-            {DOMAINS.map((d) => (
-              <button key={d} className="rune-btn" style={{ ["--c" as string]: `var(--${d})` }} aria-pressed={fDoms.has(d)} title={t(DOMAIN_ES[d])}
-                onClick={() => setFDoms((s) => { const n = new Set(s); n.has(d) ? n.delete(d) : n.add(d); return n; })}>
-                <img className="rune sm" src={`/assets/icons/glyph-rune_${d}.svg`} alt={t(DOMAIN_ES[d])} />
-              </button>
-            ))}
-          </div></div>
-        <div className="field"><span className="lbl">{t("Idioma")}</span>
-          <div className="chips">
-            <button aria-pressed={!fLang.size} onClick={() => setFLang(new Set())}>{t("Todos|idiomas")}</button>
-            {langsInRows.map((l) => <button key={l} aria-pressed={fLang.has(l)} onClick={() => setFLang(flip(fLang, l))}>{l}</button>)}
-          </div></div>
-        <div className="field"><span className="lbl">{t("Acabado")}</span>
-          <div className="chips">
-            <button aria-pressed={!fFoil} onClick={() => setFFoil("")}>{t("Todo")}</button>
-            <button aria-pressed={fFoil === "normal"} onClick={() => setFFoil("normal")}>{t("Normal")}</button>
-            <button aria-pressed={fFoil === "foil"} onClick={() => setFFoil("foil")}>{t("Foil")}</button>
-          </div></div>
-        <div className="field"><label className="lbl" htmlFor="f-sort">{t("Ordenar")}</label>
-          <select id="f-sort" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
-            <option value="code">{t("Por código")}</option><option value="name">{t("Por nombre")}</option><option value="qty">{t("Más copias primero")}</option><option value="value">{t("Más valiosas primero")}</option>
-          </select></div>
-        {nFilters > 0 && <button className="btn btn-sm btn-quiet" onClick={clearFilters}>{t("Quitar filtros ({n})", { n: nFilters })}</button>}
-      </div>
-  );
   const selbarEl = selecting && (
         <div className="selbar" onKeyDown={(e) => { if (e.key === "Escape") { setMenu(null); setConfirmDelete(false); } }}>
           <button className="selbar-x" onClick={() => { setSelecting(false); setSel(new Set()); setConfirmDelete(false); setMenu(null); }} aria-label={t("Terminar selección")} title={t("Terminar selección")}>✕</button>
@@ -279,7 +210,7 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
 
   /** Valor de cada colección y de todas. */
   const valueOf = (list: typeof allRows) => list.reduce((a, r) => a + (unit(r) ?? 0) * r.qty, 0);
-  const mOpen = (id: string) => { setActive(id); setInside(true); setQ(""); setSelecting(false); setMMenu(false); setMFilters(false); setMDelete(null); document.querySelector(".main")?.scrollTo(0, 0); };
+  const mOpen = (id: string) => { setActive(id); setInside(true); setQ(""); setSelecting(false); setMMenu(false); setMDelete(null); document.querySelector(".main")?.scrollTo(0, 0); };
 
   // ---------- Móvil: lista de colecciones ----------
   if (phone && !inside) {
@@ -350,14 +281,7 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
             </span>
           </div>
         )}
-        <div className="m-search">
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Buscar")} aria-label={t("Buscar")} />
-          <button className={`m-icon m-filt${mFilters ? " on" : ""}`} onClick={() => setMFilters(!mFilters)} aria-expanded={mFilters} aria-label={t("Filtros")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
-            {nFilters > 0 && <i>{nFilters}</i>}
-          </button>
-        </div>
-        {mFilters && filtersEl}
+        <FilterBox ctl={ctl} cat={cat} q={q} onQ={setQ} placeholder={t("Nombre o código")} />
         <span className="m-count">{cardsWord(grid.length)} · {copiesWord(shown.reduce((a, r) => a + r.qty, 0))} · {eur(value)}</span>
         {msgEl}
         {!rows.length ? (
@@ -420,15 +344,14 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
           <BackupControls small onDone={(text, bad) => setMsg({ text, bad })} />
         </div>
       </div>
-      {filtersEl}
+      <FilterPanel ctl={ctl} cat={cat} className="coll-filters">
+        <div className="cf-count"><span className="lbl">{t("Copias")}</span><b>{copies}</b><span className="lbl">{t("Cartas")}</span><b>{distinct}</b><span className="lbl">{t("Valor")}</span><b className="cf-value">{eur(value)}</b></div>
+      </FilterPanel>
       <div className="toolbar">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("Buscar por nombre o código")} aria-label={t("Buscar")} style={{ maxWidth: 360 }} />
         <div className="row">
           <button className={`btn btn-sm${selecting ? " btn-primary" : ""}`} onClick={() => { setSelecting(!selecting); setSel(new Set()); }}>{selecting ? t("Terminar selección") : t("Seleccionar")}</button>
-          <div className="toggle" role="group" aria-label={t("Vista")}>
-            <button aria-pressed={view === "grid"} onClick={() => setView("grid")}>{t("Cuadrícula")}</button>
-            <button aria-pressed={view === "list"} onClick={() => setView("list")}>{t("Lista")}</button>
-          </div>
+          <ViewToggle view={view} onView={setView} />
         </div>
       </div>
 

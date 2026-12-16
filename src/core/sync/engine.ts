@@ -146,11 +146,11 @@ function fail(e: unknown) {
   ui({ status, error, blocking: false });
 }
 
-async function runOnce(reason: "open" | "focus" | "change" | "manual" | "close") {
+async function runOnce(reason: "open" | "focus" | "change" | "manual" | "button" | "close") {
   const a = getDriveApi();
   if (!sync().email || !a) { ui({ status: "off", blocking: false }); return; }
   if (useSync.getState().prompt) return; // hay una pregunta abierta: primero se contesta
-  // Al abrir y al pedirlo a mano se tapa la app con la pantalla de carga; en segundo plano solo se mueve la nube
+  // Al abrir y al pedirlo desde Ajustes se tapa la app con la pantalla de carga; en segundo plano y con el botón de la nube («button») solo se mueve la nube
   const cover = reason === "open" || reason === "manual";
   ui({ status: "checking", error: null, blocking: cover });
   // Con red lenta no se tapa la app más de 8 s; si luego hay cambios, sale la pregunta igualmente

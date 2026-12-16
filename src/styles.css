@@ -93,6 +93,20 @@ input[type="text"], input[type="search"], select { padding: 7px 10px; border-rad
 .cover { position: relative; border: 0; border-left: 10px solid var(--sc); border-radius: var(--r); min-height: 230px; padding: 0; cursor: pointer; color: #fff; text-align: left; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
   background: linear-gradient(180deg, rgba(10,10,14,0) 18%, rgba(10,10,14,.9) 72%), var(--art, none) center 22%/cover no-repeat, color-mix(in srgb, var(--sc) 70%, #111); }
 .cover:hover, .cover:focus-visible { outline: 2px solid var(--sc); outline-offset: 2px; }
+/* Móvil: cuadraditos de Inicio */
+.m-home { gap: 12px; } .m-home h2 { margin: 6px 0 -2px; font-size: 1.1rem; }
+.m-home .cover { min-height: 210px; }
+.m-home-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.m-home-tools input { min-height: 46px; border-radius: 23px; padding: 0 18px; } .m-home-tools select { min-height: 46px; max-width: 42vw; border-radius: 23px; padding: 0 14px; }
+.cv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cv-tile { position: relative; aspect-ratio: 1; min-width: 0; padding: 8px 8px 13px; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; color: #fff; text-align: left;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+  background: linear-gradient(180deg, rgba(10,10,14,0) 12%, rgba(10,10,14,.72) 58%, rgba(10,10,14,.94)), var(--art, none) center 22%/cover no-repeat, color-mix(in srgb, var(--sc) 70%, #111); }
+.cv-tile:focus-visible { outline: 2px solid var(--sc); outline-offset: 2px; }
+.cv-tile em { position: absolute; top: 0; right: 0; padding: 4px 7px; border-radius: 0 0 0 8px; background: var(--sc); color: var(--on-acc); font: 600 .72rem var(--f-mono); }
+.cv-tile b { font-size: .84rem; line-height: 1.12; font-stretch: 85%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cv-tile span { font: 700 .8rem var(--f-mono); }
+.cv-tile i { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255,255,255,.2); } .cv-tile u { display: block; height: 100%; background: var(--sc); }
 .cover .body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .cover .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
 .cover .nm { font-weight: 800; font-stretch: 75%; font-size: 1.55rem; line-height: 1.05; }
@@ -172,6 +186,8 @@ tbody tr:hover { background: var(--surface-2); }
 tr.missing td { color: var(--muted); }
 td.n { font-family: var(--f-mono); font-size: .8rem; font-variant-numeric: tabular-nums; }
 td.r { text-align: right; }
+/* Móvil: en la lista de una expansión caben código, nombre, precio y copias */
+@media (max-width: 640px) { .set-list .wide { display: none; } .set-list th, .set-list td { padding: 10px 8px; } .set-list td:nth-child(2) { white-space: normal; } }
 .empty { padding: 28px; text-align: center; color: var(--muted); }
 
 /* ---------- diálogo de carta ---------- */
@@ -721,6 +737,13 @@ tr.sel td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 .sale-layout { grid-template-columns: minmax(0, 1fr) 270px; }
 .field > .toggle, .set-row > .toggle { align-self: flex-start; width: auto; }
 .toggle button { min-width: 44px; }
+/* Filtros de cartas: el mismo panel en Expansiones, Colecciones, Mazos y Ventas */
+.cf:not(.coll-filters) { display: flex; flex-direction: column; gap: 14px; }
+.cf-clear { align-self: flex-start; } .cf .cf-count { order: -1; }
+@media (max-width: 640px) { .cf .chips, .cf .rarities, .cf .runes, .cf .costs { gap: 6px; } .cf .chips button, .cf .rarities button { min-height: 36px; font-size: .82rem; } .cf .costs button { width: 34px; height: 34px; } }
+.view-toggle { flex: none; } .view-toggle button { display: grid; place-items: center; padding: 6px 11px; }
+.view-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 640px) { .view-toggle button { min-height: 40px; } .set-layout .toolbar { flex-wrap: nowrap; } }
 
 /* ---------- noticias ---------- */
 .news-badge { font: 700 .66rem var(--f-mono); background: var(--acc); color: var(--on-acc); border-radius: 99px; padding: 1px 7px; }
@@ -828,6 +851,12 @@ tr.sel td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 
 .s-hits { display: flex; flex-direction: column; gap: 6px; }
 .s-hit { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 8px 14px 8px 8px; border: 1px solid var(--line); border-left: 4px solid var(--c, var(--line-2)); border-radius: var(--r); background: var(--surface); cursor: pointer; font: inherit; color: inherit; }
+div.s-hit { grid-template-columns: minmax(0, 1fr) auto; cursor: default; }
+.s-open { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; min-width: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.s-step { display: grid; grid-template-columns: 40px minmax(24px, auto) 40px; align-items: center; text-align: center; }
+.s-step button { height: 44px; border: 0; background: none; color: var(--ink); font-size: 1.4rem; border-radius: 10px; cursor: pointer; } .s-step button:hover:not(:disabled) { background: var(--surface-2); } .s-step button:disabled { opacity: .3; cursor: default; }
+.s-step b { font: 600 1rem var(--f-mono); } .s-step .zero { color: var(--muted); }
+@media (max-width: 640px) { div.s-hit { padding-right: 4px; gap: 4px; } .s-step { grid-template-columns: 36px minmax(20px, auto) 36px; } .s-open { gap: 10px; } }
 .s-hit:hover { border-color: var(--line-2); background: color-mix(in srgb, var(--c, var(--acc)) 5%, var(--surface)); }
 .s-hit.none .s-thumb { opacity: .55; filter: grayscale(.6); }
 .s-total { font-size: .92rem; font-weight: 600; white-space: nowrap; }
@@ -1224,8 +1253,8 @@ tr.sel td { background: color-mix(in srgb, var(--acc) 10%, transparent); }
 
 /* aviso corto abajo (Android: «pulsa atrás otra vez para salir») */
 .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40;
-         background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 99px; font: 600 .82rem var(--f-body);
-         box-shadow: 0 6px 20px rgba(0,0,0,.3); white-space: nowrap; animation: toast-in .15s ease-out; }
+         background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 20px; font: 600 .82rem var(--f-body);
+         box-shadow: 0 6px 20px rgba(0,0,0,.3); width: max-content; max-width: calc(100vw - 24px); box-sizing: border-box; text-align: center; animation: toast-in .15s ease-out; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 
 /* Android: descarga de las fotos de las cartas (encima de la barra de abajo) */

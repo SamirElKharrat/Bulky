@@ -1,4 +1,7 @@
 import { usePhone } from "../ui/usePhone";
+import { FilterBox, useCardFilter } from "../ui/CardFilters";
+import { matches, sortItems } from "../core/cardFilter";
+import { ViewToggle } from "../ui/ViewToggle";
 import { useEffect, useMemo, useState } from "react";
 import type { Catalog } from "../core/catalog";
 import { cardImage, norm } from "../core/catalog";
@@ -470,10 +473,7 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
               </div>
               {tab === "deck" && (
                 <>
-                  <div className="toggle" role="group" aria-label={t("Vista")}>
-                    <button aria-pressed={view === "grid"} onClick={() => setView("grid")}>{t("Cuadrícula")}</button>
-                    <button aria-pressed={view === "list"} onClick={() => setView("list")}>{t("Lista")}</button>
-                  </div>
+                  <ViewToggle view={view} onView={setView} />
                   {view === "grid" && (
                     <label className="size-ctl" title={t("Tamaño de las cartas")}>
                       <span aria-hidden="true">▫</span>
@@ -661,24 +661,24 @@ function PhoneDeckRow({ l, price, setQty, onOpen }: { l: Line; price: number | n
 /* Buscador de cartas (columna izquierda)                             */
 /* ================================================================== */
 
-const TYPE_FILTERS = [
-  { id: "", label: N("Todo") }, { id: "legend", label: N("Legend") }, { id: "champion", label: N("Champion") }, { id: "unit", label: N("Unit") },
-  { id: "spell", label: N("Spell") }, { id: "gear", label: N("Gear") }, { id: "battlefield", label: N("Battlefield") }, { id: "rune", label: N("Rune") },
-];
-
 function CardBrowser({ cat, deck, legend, owned, onAdd, onDropRemove }: {
   cat: Catalog; deck: Deck; legend?: Card; owned: Map<string, number>; onAdd: (c: Card, z?: Zone) => void; onDropRemove: (d: Drag) => void;
 }) {
   const [q, setQ] = useState("");
-  const [type, setType] = useState(legend ? "" : "legend");
   const [identity, setIdentity] = useState(true);
-  const [domains, setDomains] = useState<Set<Domain>>(new Set());
-  const [energy, setEnergy] = useState<number | null>(null);
   const [variants, setVariants] = useState(false);
-  const [mine, setMine] = useState(false);
   const [limit, setLimit] = useState(60);
   const [over, setOver] = useState(false);
-  useEffect(() => { if (legend && type === "legend") setType(""); }, [legend]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => cat.cards
+    .filter((c) => c.variant !== "special" && !c.token && (variants || c.variant === "normal" || c.type === "rune"))
+    .map((card) => ({ card, owned: !!owned.get(norm(card.name)) })), [cat, variants, owned]);
+  // Sin leyenda se empieza enseñando solo leyendas
+  const ctl = useCardFilter(items, () => (legend ? {} : { types: new Set(["legend"]) }));
+  const { f } = ctl;
+  const priceMap = usePrices((s) => s.map);
+  const profile = usePriceProfile();
+  useEffect(() => { if (legend && f.types.has("legend")) ctl.set({ types: new Set([...f.types].filter((x) => x !== "legend")) }); }, [legend]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setLimit(60); }, [q, f]);
 
   const inDeck = useMemo(() => {
     const m = new Map<string, number>();
@@ -688,21 +688,17 @@ function CardBrowser({ cat, deck, legend, owned, onAdd, onDropRemove }: {
 
   const results = useMemo(() => {
     const id = new Set(legend?.domains ?? []);
-    const base = q.trim() ? searchCards(cat, q, 400) : cat.cards;
-    const out = base.filter((c) => {
-      if (c.variant === "special" || c.token) return false;
-      if (!variants && c.variant !== "normal" && c.type !== "rune") return false;
-      if (type === "champion" ? !c.champion : type && c.type !== type) return false;
-      if (identity && legend && c.type !== "legend" && c.type !== "battlefield" && c.domains.some((d) => !id.has(d))) return false;
-      if (domains.size && !c.domains.some((d) => domains.has(d))) return false;
-      if (energy != null && (energy === 7 ? (c.energy ?? -1) < 7 : c.energy !== energy)) return false;
-      if (mine && !owned.get(norm(c.name))) return false;
-      return true;
-    });
+    const byKey = new Map(items.map((x) => [x.card.key, x]));
+    const base = q.trim() ? searchCards(cat, q, 400).flatMap((c) => byKey.get(c.key) ?? []) : items;
     const seen = new Set<string>();
-    const dedup = out.filter((c) => (c.type === "rune" ? (seen.has(c.name) ? false : (seen.add(c.name), true)) : true));
-    return q.trim() ? dedup : dedup.sort((a, b) => (a.energy ?? 99) - (b.energy ?? 99) || a.name.localeCompare(b.name));
-  }, [cat, q, type, identity, legend, domains, energy, variants, mine, owned]);
+    const out = base.filter((x) => {
+      const c = x.card;
+      if (identity && legend && c.type !== "legend" && c.type !== "battlefield" && c.domains.some((d) => !id.has(d))) return false;
+      return matches(f, x);
+    }).map((x) => x.card).filter((c) => c.type !== "rune" || (!seen.has(c.name) && !!seen.add(c.name)));
+    if (f.sort) return sortItems(out, f.sort, { name: (c) => c.name, price: (c) => priceOf(priceMap.get(c.key), profile), qty: (c) => owned.get(norm(c.name)) ?? 0 });
+    return q.trim() ? out : out.sort((a, b) => (a.energy ?? 99) - (b.energy ?? 99) || a.name.localeCompare(b.name));
+  }, [cat, q, items, identity, legend, f, owned, priceMap, profile]);
 
   return (
     <aside className={`browser dz${over ? " over-remove" : ""}`}
@@ -710,27 +706,14 @@ function CardBrowser({ cat, deck, legend, owned, onAdd, onDropRemove }: {
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
       onDrop={(e) => { e.preventDefault(); setOver(false); const d = readDrag(e); if (d) onDropRemove(d); }}>
       {over && <div className="drop-remove">{t("Suelta para quitar una copia del mazo")}</div>}
-      <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setLimit(60); }} placeholder={t("Buscar carta o código")} aria-label={t("Buscar carta")}
-        onKeyDown={(e) => { if (e.key === "Enter" && results[0]) { onAdd(results[0]); setQ(""); } }} />
-      <div className="chips">
-        {TYPE_FILTERS.map((tf) => <button key={tf.id} aria-pressed={type === tf.id} onClick={() => { setType(tf.id); setLimit(60); }}>{t(tf.label)}</button>)}
-      </div>
-      <div className="row" style={{ gap: 4 }}>
-        {DOMAINS.map((d) => (
-          <button key={d} className="rune-btn" style={{ ["--c" as string]: `var(--${d})` }} aria-pressed={domains.has(d)} title={t(DOMAIN_ES[d])}
-            onClick={() => { const n = new Set(domains); n.has(d) ? n.delete(d) : n.add(d); setDomains(n); }}>
-            <img className="rune sm" src={`/assets/icons/glyph-rune_${d}.svg`} alt={t(DOMAIN_ES[d])} />
-          </button>
-        ))}
-      </div>
-      <div className="costs">
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => <button key={n} aria-pressed={energy === n} onClick={() => setEnergy(energy === n ? null : n)}>{n === 7 ? "7+" : n}</button>)}
-      </div>
-      <div className="row" style={{ gap: 12, fontSize: ".8rem" }}>
-        {legend && <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={identity} onChange={(e) => setIdentity(e.target.checked)} /> {t("Solo identidad")}</label>}
-        <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> {t("Solo las que tengo")}</label>
-        <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={variants} onChange={(e) => setVariants(e.target.checked)} /> {t("Alt arts")}</label>
-      </div>
+      <FilterBox ctl={ctl} cat={cat} q={q} onQ={setQ} placeholder={t("Nombre o código")} onEnter={() => { if (results[0]) { onAdd(results[0]); setQ(""); } }}>
+        <div className="field"><span className="lbl">{t("Mazo")}</span>
+          <div className="chips">
+            {legend && <button aria-pressed={identity} onClick={() => setIdentity(!identity)}>{t("Solo identidad")}</button>}
+            <button aria-pressed={variants} onClick={() => setVariants(!variants)}>{t("Alt arts")}</button>
+          </div>
+        </div>
+      </FilterBox>
       <span className="hint">{t("{n} cartas · clic o arrastra para añadir · B al banquillo", { n: results.length })}</span>
       <div className="browser-grid">
         {results.slice(0, limit).map((c) => <BrowserCard key={c.key} c={c} n={inDeck.get(c.key) ?? 0} owned={owned.get(norm(c.name)) ?? 0} onAdd={onAdd} />)}

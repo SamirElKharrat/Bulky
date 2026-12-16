@@ -33,7 +33,7 @@ export function roundUp(v: number, on: number | boolean): number {
 /* Enlace compartible (fase 1): la lista viaja comprimida en el propio enlace */
 /* ------------------------------------------------------------------ */
 
-/** [clave, nombre, id de imagen de Riot, idioma, foil 1/0, copias, precio] */
+/** [clave, nombre, foto (id de imagen de Riot o dirección), idioma, foil 1/0, copias, precio] */
 export type ShareRow = [string, string, string, string, number, number, number];
 export interface SharePayload { v: 1; n: string; d: string; r: ShareRow[] }
 
@@ -87,5 +87,7 @@ export async function decodeShare(code: string, cardsUrl = "/cards.json"): Promi
 
 /** Id de imagen del CDN de Riot a partir de la URL completa (para que el enlace sea corto). */
 export const imageId = (url: string | null) => url?.match(/game_data_live\/([0-9a-f]+-\d+x\d+)\.png/)?.[1] ?? "";
+/** Foto de una carta para SharePage: el id de Riot o, si no es de Riot, la dirección tal cual. */
+export const shareImage = (url: string | null) => imageId(url) || (url ?? "");
 export const imageFromId = (id: string, w = 300) =>
-  id ? `https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/${id}.png?accountingTag=RB&w=${w}` : null;
+  /[/:]/.test(id) ? id : id ? `https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/${id}.png?accountingTag=RB&w=${w}` : null;

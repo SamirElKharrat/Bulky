@@ -92,8 +92,9 @@ export function resolvePrinted(cat: ScanCatalog, p: Printed): { card: Card; sibl
   // Las ediciones especiales solo tienen una versión: en K/DA va impresa con asterisco («001*/005»)
   const card = cat.byKey.get(p.key) ?? (cat.specials.some((s) => p.key.startsWith(`${s.id}-`)) ? cat.byKey.get(p.key.replace("*", "")) : undefined);
   if (!card) return null;
-  if (p.total != null) {
-    const base = [...cat.sets, ...cat.specials].find((s) => s.id === card.set)?.base;
+  // En las especiales el total impreso no es el de cartas que traen (fichas sin numerar, promos de otra expansión)
+  if (p.total != null && card.variant !== "special") {
+    const base = cat.sets.find((s) => s.id === card.set)?.base;
     if (base != null && p.total !== base) return null;
   }
   const g = groupOf(card.key);

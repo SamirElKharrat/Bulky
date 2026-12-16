@@ -29,9 +29,16 @@ interface RawGuide { idProduct: number; low: number | null; trend: number | null
 interface Raw { products: RawProduct[]; guides: RawGuide[]; createdAt: string }
 
 /** Expansiones de Cardmarket -> expansión de BulkSort. */
-const EXPANSIONS: Record<number, string> = { 6286: "OGN", 6289: "OGS", 6399: "SFD", 6491: "UNL", 6587: "VEN", 6659: "RAD", 6938: "KDA", 6681: "SGN" };
+const EXPANSIONS: Record<number, string> = { 6286: "OGN", 6289: "OGS", 6399: "SFD", 6491: "UNL", 6587: "VEN", 6659: "RAD", 6938: "KDA", 6681: "SGN", 6959: "W26" };
 /** Orden en que Cardmarket da de alta las versiones de una carta. */
 const VARIANT_ORDER: Record<string, number> = { normal: 0, rune: 0, special: 0, alt: 1, overnumbered: 2, showcase: 3, signature: 4 };
+
+/** Las ediciones especiales solo existen en foil: si no hay precio normal, vale el foil aunque no se haya marcado. */
+function toPrice(g: RawGuide, c: Card): Price {
+  const lowF = g["low-foil"], trendF = g["trend-foil"], avg30F = g["avg30-foil"];
+  const onlyFoil = c.variant === "special" && !g.low && !g.trend && !g.avg30;
+  return { idProduct: g.idProduct, low: onlyFoil ? lowF : g.low, trend: onlyFoil ? trendF : g.trend, avg30: onlyFoil ? avg30F : g.avg30, lowF, trendF, avg30F };
+}
 
 /**
  * Cardmarket no publica números de carta: se empareja por expansión + nombre y, cuando hay varias
@@ -48,14 +55,19 @@ export function matchPrices(cat: Catalog, raw: Raw) {
     cmGroups.get(k)!.push(p);
   }
   const ourGroups = new Map<string, Card[]>();
+  const map = new Map<string, Price>();
   for (const c of cat.cards) {
+    if (c.cm) { // está en otra expansión de Cardmarket: va por su número de producto
+      const g = guide.get(c.cm);
+      if (g) map.set(c.key, toPrice(g, c));
+      continue;
+    }
     if (c.variant === "promo") continue; // las promos van en otras expansiones de Cardmarket
     if (/^OGN-\d{3}B$/.test(c.key)) continue; // las runas «b» de Origins tampoco están en la expansión: descuadrarían las «a»
     const k = `${c.set}|${norm(c.name)}`;
     if (!ourGroups.has(k)) ourGroups.set(k, []);
     ourGroups.get(k)!.push(c);
   }
-  const map = new Map<string, Price>();
   let ambiguous = 0;
   for (const [k, cards] of ourGroups) {
     const prods = cmGroups.get(k);
@@ -68,10 +80,7 @@ export function matchPrices(cat: Catalog, raw: Raw) {
     for (let i = 0; i < n; i++) {
       const g = guide.get(ps[i].idProduct);
       if (!g) continue;
-      map.set(cs[i].key, {
-        idProduct: ps[i].idProduct, low: g.low, trend: g.trend, avg30: g.avg30,
-        lowF: g["low-foil"], trendF: g["trend-foil"], avg30F: g["avg30-foil"],
-      });
+      map.set(cs[i].key, toPrice(g, cs[i]));
     }
   }
   return { map, ambiguous, createdAt: raw.createdAt };
@@ -86,6 +95,13 @@ export function priceOf(p: Price | undefined, profile: PriceProfile, foil = fals
   const order: PriceProfile[] = profile === "low" ? ["low", "trend", "avg30"] : profile === "trend" ? ["trend", "avg30", "low"] : ["avg30", "trend", "low"];
   for (const prof of order) { const v = pick(prof); if (v != null) return v; }
   return null;
+}
+
+/** Más caras ("desc") o más baratas ("asc") primero. Las que no tienen precio van siempre al final; los empates no se mueven. */
+export function sortByPrice<T>(list: T[], price: (x: T) => number | null, dir: "asc" | "desc"): T[] {
+  return list.map((x) => ({ x, p: price(x) }))
+    .sort((a, b) => (a.p == null || b.p == null ? Number(a.p == null) - Number(b.p == null) : dir === "asc" ? a.p - b.p : b.p - a.p))
+    .map((r) => r.x);
 }
 
 /** Atajo para componentes: precio de una carta con el perfil activo. */

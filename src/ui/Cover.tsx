@@ -5,13 +5,32 @@ import { useStore } from "../core/store";
 import { eur } from "../core/prices";
 import { locale, t } from "../core/i18n";
 
+/** Qué parte de la expansión tienes, de 0 a 100. */
+export const pctOf = (set: SetMeta, owned: number) => (set.base ? Math.min(100, Math.round((owned / set.base) * 100)) : 0);
+
+/** Cuadradito de una expansión en el móvil: portada, código, nombre y cuánto llevas. */
+export function CoverTile({ set, owned, onOpen }: { set: SetMeta; owned: number; onOpen: () => void }) {
+  const custom = useStore((s) => s.covers[set.id]);
+  const art = custom ?? set.art;
+  const pct = pctOf(set, owned);
+  return (
+    <button className="cv-tile" onClick={onOpen} style={{ ["--sc" as string]: set.color, ["--art" as string]: art ? `url("${art}")` : "none" }}
+      aria-label={`${t("Abrir {name}", { name: set.name })} · ${pct}%`}>
+      <em>{set.id}</em>
+      <b>{set.short ?? set.name}</b>
+      <span>{pct}%</span>
+      <i><u style={{ width: `${pct}%` }} /></i>
+    </button>
+  );
+}
+
 /** Tapa de carpeta: arte de la expansión o edición especial, lomo de color y progreso. */
 export function Cover({ set, owned, copies, value, onOpen }: { set: SetMeta; owned: number; copies: number; value?: number | null; onOpen: () => void }) {
   const custom = useStore((s) => s.covers[set.id]);
   const setCover = useStore((s) => s.setCover);
   const file = useRef<HTMLInputElement>(null);
   const art = custom ?? set.art;
-  const pct = set.base ? Math.min(100, Math.round((owned / set.base) * 100)) : 0;
+  const pct = pctOf(set, owned);
 
   const pick = async (f?: File) => {
     if (!f) return;

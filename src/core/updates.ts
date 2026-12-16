@@ -15,6 +15,19 @@ export const UPDATE_REPO = GITHUB_REPO;
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
   {
+    version: "0.7.1",
+    items: [
+      N("En el móvil, las expansiones en cuadraditos con la última en grande"),
+      N("En el móvil, los filtros de cada expansión se abren con su botón"),
+      N("Ordena las cartas por más caras o más baratas"),
+      N("Los mismos filtros en expansiones, colecciones, mazos y ventas"),
+      N("Busca en todas las cartas de Riftbound y añade copias desde ahí"),
+      N("Worlds 2025 y 2026, la caja china de Irelia y la Akali de Gift of the Rift"),
+      N("Toca la nube para sincronizar sin salir de donde estás"),
+      N("Las listas de venta en la web ya enseñan todas las fotos"),
+    ],
+  },
+  {
     version: "0.7.0",
     items: [
       N("Más cartas: firmadas de Radiance, K/DA, Secret Garden, runas y promos que faltaban"),

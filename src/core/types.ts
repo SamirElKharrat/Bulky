@@ -38,12 +38,16 @@ export interface Card {
   search: string;
   /** Solo ediciones especiales. */
   player?: string;
+  /** Número de producto de Cardmarket (solo ediciones especiales sin expansión propia allí). */
+  cm?: number;
 }
 
 export interface SetMeta {
   id: string;
   number: number | null;
   name: string;
+  /** Nombre corto para los cuadraditos del móvil. */
+  short?: string;
   /** Variable CSS con el color de la expansión. */
   color: string;
   art: string | null;

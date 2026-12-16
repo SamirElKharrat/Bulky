@@ -59081,6 +59081,54 @@
    }
   },
   {
+   "id": "extra-ogn-p073a",
+   "code": "OGN-P073A",
+   "set": "OGN",
+   "setNumber": null,
+   "number": 73,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "calm"
+   ],
+   "energy": 4,
+   "might": 4,
+   "power": 1,
+   "tags": [
+    "Sona",
+    "Demacia"
+   ],
+   "artist": "League Splash Team",
+   "image": "https://riftbound.org/storage/cards/prm/ogn-073a-298-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Sona",
+    "fr": "Sona",
+    "ko": "소나",
+    "zh": "娑娜"
+   },
+   "subtitle": {
+    "en": "Harmonious",
+    "fr": "Harmonious",
+    "ko": "조화",
+    "zh": "清心谐律"
+   },
+   "text": {
+    "en": "While I'm at a battlefield, ready 4 friendly runes at the end of your turn.",
+    "fr": "While I'm at a battlefield, ready 4 friendly runes at the end of your turn.",
+    "ko": "내 턴 종료 시, 이 카드가 전장에 있을 경우, 아군 룬 최대 4장을 준비시킵니다.",
+    "zh": "在你的回合结束时，如果我位于战场上，则让四枚友方符文变为活跃状态。"
+   }
+  },
+  {
    "id": "tcg-662884",
    "code": "OGN-P078",
    "set": "OGN",
@@ -59682,6 +59730,54 @@
    "subtitle": {},
    "text": {
     "en": "HIDDEN (Hide now for 1 Rune to react with later for 0.)\n\n\nWhen you play me, give me +3 Might this turn."
+   }
+  },
+  {
+   "id": "extra-ogn-p202b",
+   "code": "OGN-P202B",
+   "set": "OGN",
+   "setNumber": null,
+   "number": 202,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "chaos"
+   ],
+   "energy": 5,
+   "might": 5,
+   "power": 1,
+   "tags": [
+    "Jinx",
+    "Zaun"
+   ],
+   "artist": "Kudos Productions",
+   "image": "https://riftbound.org/storage/cards/prm/ogn-202b-298-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Jinx",
+    "fr": "Jinx",
+    "ko": "징크스",
+    "zh": "金克丝"
+   },
+   "subtitle": {
+    "en": "Rebel",
+    "fr": "Rebel",
+    "ko": "반항아",
+    "zh": "反抗者"
+   },
+   "text": {
+    "en": "When you discard one or more cards, ready me and give me +1 :rb_might: this turn.",
+    "fr": "When you discard one or more cards, ready me and give me +1 :rb_might: this turn.",
+    "ko": "카드를 1장 이상 버리면, 이 카드가 준비 상태가 되고 이번 턴에 +1 :rb_might:을 획득합니다.",
+    "zh": "每当你弃置任意数量的手牌时，让我变为活跃状态，且本回合内:rb_might:+1。"
    }
   },
   {
@@ -60774,47 +60870,6 @@
    }
   },
   {
-   "id": "extra-ogn-p263a",
-   "code": "OGN-P263A",
-   "set": "OGN",
-   "setNumber": null,
-   "number": 263,
-   "printed": null,
-   "setTotal": null,
-   "variant": "promo",
-   "type": [
-    "legend"
-   ],
-   "supertype": [],
-   "rarity": "promo",
-   "domains": [
-    "mind",
-    "chaos"
-   ],
-   "energy": null,
-   "might": null,
-   "power": null,
-   "tags": [
-    "Teemo"
-   ],
-   "artist": "Shawn Lee",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/670598_in_1000x1000.jpg",
-   "orientation": "portrait",
-   "name": {
-    "en": "Swift Scout",
-    "fr": "Swift Scout",
-    "ko": "날쌘 정찰병",
-    "zh": "迅捷斥候"
-   },
-   "subtitle": {},
-   "text": {
-    "en": "You may pay :rb_energy_1: to hide a card with [Hidden] instead of :rb_rune_rainbow:.\n:rb_energy_1:, :rb_exhaust:: Put a Teemo unit you own into your hand from your Champion Zone or the board.",
-    "fr": "You may pay :rb_energy_1: to hide a card with [Hidden] instead of :rb_rune_rainbow:.\n:rb_energy_1:, :rb_exhaust:: Put a Teemo unit you own into your hand from your Champion Zone or the board.",
-    "ko": ":rb_rune_rainbow: 대신 :rb_energy_1:을 지불하고 [숨겨짐] 카드를 숨길 수 있습니다.\n:rb_energy_1:, :rb_exhaust:: 내가 소유한 티모 유닛 1명을 내 챔피언 구역 또는 게임판에서 내 손에 놓습니다.",
-    "zh": "你可以选择支付:rb_energy_1:来正面朝下放置一张带有[待命]属性的卡牌，而不是支付:rb_rune_rainbow:。\n支付:rb_energy_1:，:rb_exhaust:：将你拥有的一张位于英雄区域或场上的提莫单位牌放入你的手牌。"
-   }
-  },
-  {
    "id": "tcg-662886",
    "code": "OGN-P263",
    "set": "OGN",
@@ -61234,120 +61289,6 @@
    "subtitle": {},
    "text": {
     "en": "When a buffed unit you control would die, you may pay rune and exhaust me to spend its buff and recall it exhausted instead. (Send it to base. This isn't a move.)\n\nWhen you conquer, ready me."
-   }
-  },
-  {
-   "id": "extra-ogn-p276a",
-   "code": "OGN-P276A",
-   "set": "OGN",
-   "setNumber": null,
-   "number": 276,
-   "printed": null,
-   "setTotal": null,
-   "variant": "promo",
-   "type": [
-    "battlefield"
-   ],
-   "supertype": [],
-   "rarity": "promo",
-   "domains": [
-    "colorless"
-   ],
-   "energy": null,
-   "might": null,
-   "power": null,
-   "tags": [],
-   "artist": "Polar Engine Studio",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672088_in_1000x1000.jpg",
-   "orientation": "portrait",
-   "name": {
-    "en": "Aspirant's Climb",
-    "fr": "Aspirant's Climb",
-    "ko": "수행자의 오르막",
-    "zh": "攀圣长阶"
-   },
-   "subtitle": {},
-   "text": {
-    "en": "Increase the points needed to win the game by 1.",
-    "fr": "Increase the points needed to win the game by 1.",
-    "ko": "게임 승리에 필요한 점수가 1점 증가합니다.",
-    "zh": "使赢得游戏所需的分数+1。"
-   }
-  },
-  {
-   "id": "extra-ogn-p278a",
-   "code": "OGN-P278A",
-   "set": "OGN",
-   "setNumber": null,
-   "number": 278,
-   "printed": null,
-   "setTotal": null,
-   "variant": "promo",
-   "type": [
-    "battlefield"
-   ],
-   "supertype": [],
-   "rarity": "promo",
-   "domains": [
-    "colorless"
-   ],
-   "energy": null,
-   "might": null,
-   "power": null,
-   "tags": [],
-   "artist": "Kudos Productions",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672073_in_1000x1000.jpg",
-   "orientation": "portrait",
-   "name": {
-    "en": "Bandle Tree",
-    "fr": "Bandle Tree",
-    "ko": "밴들 나무",
-    "zh": "班德尔树"
-   },
-   "subtitle": {},
-   "text": {
-    "en": "You may hide an additional card here.",
-    "fr": "You may hide an additional card here.",
-    "ko": "이곳에 카드 1장을 추가로 숨길 수 있습니다.",
-    "zh": "你可以选择在此处额外布置一张[待命]卡牌。"
-   }
-  },
-  {
-   "id": "extra-ogn-p293a",
-   "code": "OGN-P293A",
-   "set": "OGN",
-   "setNumber": null,
-   "number": 293,
-   "printed": null,
-   "setTotal": null,
-   "variant": "promo",
-   "type": [
-    "battlefield"
-   ],
-   "supertype": [],
-   "rarity": "promo",
-   "domains": [
-    "colorless"
-   ],
-   "energy": null,
-   "might": null,
-   "power": null,
-   "tags": [],
-   "artist": "Six More Vodka",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/672083_in_1000x1000.jpg",
-   "orientation": "portrait",
-   "name": {
-    "en": "The Grand Plaza",
-    "fr": "The Grand Plaza",
-    "ko": "대광장",
-    "zh": "宏伟广场"
-   },
-   "subtitle": {},
-   "text": {
-    "en": "When you hold here, if you have 7+ units here, you win the game.",
-    "fr": "When you hold here, if you have 7+ units here, you win the game.",
-    "ko": "이곳에 내 유닛이 7명 이상 있을 경우, 이곳을 점거하면 게임에서 승리합니다.",
-    "zh": "当你据守此处时，如果你在此处拥有至少七名单位，则你赢得游戏胜利。"
    }
   },
   {
@@ -63328,6 +63269,38 @@
    }
   },
   {
+   "id": "extra-rad-r01c",
+   "code": "RAD-R01C",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 1,
+   "printed": null,
+   "setTotal": null,
+   "variant": "rune",
+   "type": [
+    "rune"
+   ],
+   "supertype": [],
+   "rarity": null,
+   "domains": [
+    "fury"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://riftbound.org/storage/cards/prm/rad-r01c-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Fury Rune"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ""
+   }
+  },
+  {
    "id": "tcg-732648",
    "code": "RAD-R01b",
    "set": "RAD",
@@ -63353,6 +63326,38 @@
    "orientation": "portrait",
    "name": {
     "en": "Fury Rune"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ""
+   }
+  },
+  {
+   "id": "extra-rad-r02c",
+   "code": "RAD-R02C",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 2,
+   "printed": null,
+   "setTotal": null,
+   "variant": "rune",
+   "type": [
+    "rune"
+   ],
+   "supertype": [],
+   "rarity": null,
+   "domains": [
+    "calm"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://riftbound.org/storage/cards/prm/rad-r02c-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Calm Rune"
    },
    "subtitle": {},
    "text": {
@@ -63424,6 +63429,38 @@
    }
   },
   {
+   "id": "extra-rad-r03c",
+   "code": "RAD-R03C",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 3,
+   "printed": null,
+   "setTotal": null,
+   "variant": "rune",
+   "type": [
+    "rune"
+   ],
+   "supertype": [],
+   "rarity": null,
+   "domains": [
+    "mind"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://riftbound.org/storage/cards/prm/rad-r03c-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Mind Rune"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ""
+   }
+  },
+  {
    "id": "tcg-732646",
    "code": "RAD-R03b",
    "set": "RAD",
@@ -63449,6 +63486,38 @@
    "orientation": "portrait",
    "name": {
     "en": "Mind Rune"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ""
+   }
+  },
+  {
+   "id": "extra-rad-r04c",
+   "code": "RAD-R04C",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 4,
+   "printed": null,
+   "setTotal": null,
+   "variant": "rune",
+   "type": [
+    "rune"
+   ],
+   "supertype": [],
+   "rarity": null,
+   "domains": [
+    "body"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://riftbound.org/storage/cards/prm/rad-r04c-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Body Rune"
    },
    "subtitle": {},
    "text": {
@@ -63488,6 +63557,38 @@
    }
   },
   {
+   "id": "extra-rad-r05c",
+   "code": "RAD-R05C",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 5,
+   "printed": null,
+   "setTotal": null,
+   "variant": "rune",
+   "type": [
+    "rune"
+   ],
+   "supertype": [],
+   "rarity": null,
+   "domains": [
+    "chaos"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://riftbound.org/storage/cards/prm/rad-r05c-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Chaos Rune"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ""
+   }
+  },
+  {
    "id": "tcg-732644",
    "code": "RAD-R05b",
    "set": "RAD",
@@ -63513,6 +63614,38 @@
    "orientation": "portrait",
    "name": {
     "en": "Chaos Rune"
+   },
+   "subtitle": {},
+   "text": {
+    "en": ""
+   }
+  },
+  {
+   "id": "extra-rad-r06c",
+   "code": "RAD-R06C",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 6,
+   "printed": null,
+   "setTotal": null,
+   "variant": "rune",
+   "type": [
+    "rune"
+   ],
+   "supertype": [],
+   "rarity": null,
+   "domains": [
+    "order"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": null,
+   "image": "https://riftbound.org/storage/cards/prm/rad-r06c-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Order Rune"
    },
    "subtitle": {},
    "text": {
@@ -64237,6 +64370,145 @@
    }
   },
   {
+   "id": "extra-rad-p086",
+   "code": "RAD-P086",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 86,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "body"
+   ],
+   "energy": 5,
+   "might": 4,
+   "power": null,
+   "tags": [
+    "Shurima",
+    "K'Sante"
+   ],
+   "artist": "",
+   "image": "https://riftbound.org/storage/cards/prm/rad-086-167-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "K'Sante",
+    "fr": "K'Sante",
+    "ko": "K'Sante",
+    "zh": "奎桑提"
+   },
+   "subtitle": {
+    "en": "Courageous",
+    "fr": "Courageous",
+    "ko": "Courageous",
+    "zh": "骄勇无敌"
+   },
+   "text": {
+    "en": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "fr": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "ko": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "zh": "[急速]（你可以选择额外支付:rb_energy_1:和:rb_rune_body:，让我以活跃状态进场。）\n[坚守2]（只要我是防守方，便:rb_might:+2。）\n当我据守一处战场时，召出一枚符文。"
+   }
+  },
+  {
+   "id": "extra-rad-p086a",
+   "code": "RAD-P086A",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 86,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "body"
+   ],
+   "energy": 5,
+   "might": 4,
+   "power": null,
+   "tags": [
+    "Shurima",
+    "K'Sante"
+   ],
+   "artist": "",
+   "image": "https://riftbound.org/storage/cards/prm/rad-086a-167-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "K'Sante",
+    "fr": "K'Sante",
+    "ko": "K'Sante",
+    "zh": "奎桑提"
+   },
+   "subtitle": {
+    "en": "Courageous",
+    "fr": "Courageous",
+    "ko": "Courageous",
+    "zh": "骄勇无敌"
+   },
+   "text": {
+    "en": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "fr": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "ko": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "zh": "[急速]（你可以选择额外支付:rb_energy_1:和:rb_rune_body:，让我以活跃状态进场。）\n[坚守2]（只要我是防守方，便:rb_might:+2。）\n当我据守一处战场时，召出一枚符文。"
+   }
+  },
+  {
+   "id": "extra-rad-p086t",
+   "code": "RAD-P086T",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 86,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "body"
+   ],
+   "energy": 5,
+   "might": 4,
+   "power": null,
+   "tags": [
+    "Shurima",
+    "K'Sante"
+   ],
+   "artist": "",
+   "image": "https://riftbound.org/storage/cards/prm/rad-086b-167-p-top8.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "K'Sante, Courageous (Top 8)",
+    "fr": "K'Sante",
+    "ko": "K'Sante",
+    "zh": "奎桑提"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "fr": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "ko": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "zh": "[急速]（你可以选择额外支付:rb_energy_1:和:rb_rune_body:，让我以活跃状态进场。）\n[坚守2]（只要我是防守方，便:rb_might:+2。）\n当我据守一处战场时，召出一枚符文。"
+   }
+  },
+  {
    "id": "tcg-726186",
    "code": "RAD-P087",
    "set": "RAD",
@@ -64661,6 +64933,87 @@
    "subtitle": {},
    "text": {
     "en": "If you would play a unit token to a location while I'm at a battlefield, you may play a 3 Might Mech unit token to that same location instead."
+   }
+  },
+  {
+   "id": "extra-rad-p164a",
+   "code": "RAD-P164A",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 164,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "battlefield"
+   ],
+   "supertype": [],
+   "rarity": "promo",
+   "domains": [
+    "colorless"
+   ],
+   "energy": null,
+   "might": null,
+   "power": null,
+   "tags": [],
+   "artist": "Grafit Studio",
+   "image": "https://riftbound.org/storage/cards/prm/rad-164a-167-p.webp",
+   "orientation": "landscape",
+   "name": {
+    "en": "Packed Amphitheater",
+    "fr": "Packed Amphitheater",
+    "ko": "Packed Amphitheater",
+    "zh": "星耀殿堂"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "Champion units here have +1 :rb_might:.",
+    "fr": "Champion units here have +1 :rb_might:.",
+    "ko": "Champion units here have +1 :rb_might:.",
+    "zh": "此处的英雄单位具有:rb_might:+1。"
+   }
+  },
+  {
+   "id": "extra-rad-p178c",
+   "code": "RAD-P178C",
+   "set": "RAD",
+   "setNumber": null,
+   "number": 178,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "champion"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "body"
+   ],
+   "energy": 5,
+   "might": 4,
+   "power": null,
+   "tags": [
+    "Shurima",
+    "K'Sante"
+   ],
+   "artist": "",
+   "image": "https://riftbound.org/storage/cards/prm/rad-178a-167-p-champion.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "K'Sante, Courageous (Champion)",
+    "fr": "K'Sante",
+    "ko": "K'Sante",
+    "zh": "奎桑提"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "fr": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "ko": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+    "zh": "[急速]（你可以选择额外支付:rb_energy_1:和:rb_rune_body:，让我以活跃状态进场。）\n[坚守2]（只要我是防守方，便:rb_might:+2。）\n当我据守一处战场时，召出一枚符文。"
    }
   },
   {
@@ -66612,6 +66965,86 @@
    "subtitle": {},
    "text": {
     "en": "[DEATHKNELL] — If I was [MIGHTY], draw 2. (When I die, get the effect. I'm Mighty while I have 5+ Might.)"
+   }
+  },
+  {
+   "id": "extra-sfd-p178c",
+   "code": "SFD-P178C",
+   "set": "SFD",
+   "setNumber": null,
+   "number": 178,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "gear"
+   ],
+   "supertype": [],
+   "rarity": "promo",
+   "domains": [
+    "order"
+   ],
+   "energy": 3,
+   "might": 4,
+   "power": 1,
+   "tags": [
+    "Equipment"
+   ],
+   "artist": "黯荧岛Dark Glow",
+   "image": "https://riftbound.org/storage/cards/prm/sfd-178-221-p-champion.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Blade of the Ruined King (Champion)",
+    "fr": "Blade of the Ruined King",
+    "ko": "Blade of the Ruined King",
+    "zh": "破败王者之刃"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "[Equip] — :rb_rune_order:, Kill a friendly unit (Pay the cost: Attach this to a unit you control.)",
+    "fr": "[Equip] — :rb_rune_order:, Kill a friendly unit (Pay the cost: Attach this to a unit you control.)",
+    "ko": "[Equip] — :rb_rune_order:, Kill a friendly unit (Pay the cost: Attach this to a unit you control.)",
+    "zh": "[装配] — 支付:rb_rune_order:，摧毁一名友方单位。（支付此费用：将此牌贴附到你控制的一名单位上。）"
+   }
+  },
+  {
+   "id": "extra-sfd-p178t",
+   "code": "SFD-P178T",
+   "set": "SFD",
+   "setNumber": null,
+   "number": 178,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "gear"
+   ],
+   "supertype": [],
+   "rarity": "promo",
+   "domains": [
+    "order"
+   ],
+   "energy": 3,
+   "might": 4,
+   "power": 1,
+   "tags": [
+    "Equipment"
+   ],
+   "artist": "黯荧岛Dark Glow",
+   "image": "https://riftbound.org/storage/cards/prm/sfd-178-221-p-top8.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Blade of the Ruined King (Top 8)",
+    "fr": "Blade of the Ruined King",
+    "ko": "Blade of the Ruined King",
+    "zh": "破败王者之刃"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "[Equip] — :rb_rune_order:, Kill a friendly unit (Pay the cost: Attach this to a unit you control.)",
+    "fr": "[Equip] — :rb_rune_order:, Kill a friendly unit (Pay the cost: Attach this to a unit you control.)",
+    "ko": "[Equip] — :rb_rune_order:, Kill a friendly unit (Pay the cost: Attach this to a unit you control.)",
+    "zh": "[装配] — 支付:rb_rune_order:，摧毁一名友方单位。（支付此费用：将此牌贴附到你控制的一名单位上。）"
    }
   },
   {
@@ -69723,6 +70156,48 @@
    "subtitle": {},
    "text": {
     "en": "When you hold, gain 1 XP.\n\n\nSpend 3 XP, Exhaust: Draw 1."
+   }
+  },
+  {
+   "id": "extra-unl-pt02",
+   "code": "UNL-PT02",
+   "set": "UNL",
+   "setNumber": null,
+   "number": 902,
+   "printed": null,
+   "setTotal": null,
+   "variant": "promo",
+   "type": [
+    "unit"
+   ],
+   "supertype": [
+    "token"
+   ],
+   "rarity": "promo",
+   "domains": [
+    "colorless"
+   ],
+   "energy": null,
+   "might": 1,
+   "power": null,
+   "tags": [
+    "Bird"
+   ],
+   "artist": "Six More Vodka",
+   "image": "https://riftbound.org/storage/cards/prm/unl-t02-p.webp",
+   "orientation": "portrait",
+   "name": {
+    "en": "Bird",
+    "fr": "Bird",
+    "ko": "Bird",
+    "zh": "战鹰"
+   },
+   "subtitle": {},
+   "text": {
+    "en": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)",
+    "fr": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)",
+    "ko": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)",
+    "zh": "[法盾]（对手必须支付:rb_rune_rainbow:才能将我选作法术或技能的目标。）"
    }
   },
   {
