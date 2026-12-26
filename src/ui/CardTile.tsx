@@ -8,6 +8,7 @@ import { eur, usePrice } from "../core/prices";
 import { DestinationDialog } from "./CollectionDialog";
 import { isBanned } from "../core/bans";
 import { t } from "../core/i18n";
+import { Foil, looksFoil } from "./Foil";
 
 export const domainColor = (c: Card) => (c.domains[0] ? `var(--${c.domains[0]})` : undefined);
 
@@ -17,11 +18,23 @@ export function useCardSrc(card: Card, w = 300): string | null {
   return custom ?? cardImage(card, w);
 }
 
-export function CardFace({ card, w = 300 }: { card: Card; w?: number }) {
+/** Marca de foil. Con n y qty: cuántas de las copias lo son (si no lo son todas). */
+export function FoilTag({ n, qty }: { n?: number; qty?: number }) {
+  return <span className="foil-tag">{t("Foil")}{n && qty && n < qty ? ` ×${n}` : ""}</span>;
+}
+
+/** wait: mientras llega la imagen se lee el nombre de la carta en su hueco. */
+export function CardFace({ card, w = 300, wait = false }: { card: Card; w?: number; wait?: boolean }) {
   const src = useCardSrc(card, w);
   // Si la imagen no carga (no existe o falla la conexión), se muestra la cara de sustitución
   const [failed, setFailed] = useState<string | null>(null);
-  if (src && failed !== src) return <img src={src} alt={card.name} loading="lazy" decoding="async" onError={() => setFailed(src)} />;
+  const [loaded, setLoaded] = useState<string | null>(null);
+  if (src && failed !== src) return (
+    <>
+      {wait && loaded !== src && <span className="img-wait" aria-hidden="true">{card.name}</span>}
+      <img src={src} alt={wait && loaded !== src ? "" : card.name} loading="lazy" decoding="async" onLoad={wait ? () => setLoaded(src) : undefined} onError={() => setFailed(src)} />
+    </>
+  );
   return (
     <div className="placeholder-face">
       {card.domains[0] ? <Rune d={card.domains[0]} size="lg" /> : <span className="tag">{card.set}</span>}
@@ -88,8 +101,11 @@ export function AskCollection() {
   return <DestinationDialog copies={1} title={t("¿Dónde guardas {name}?", { name: card.name })} hint={t("A partir de ahora, el + guardará esta carta siempre aquí.")} onPick={pick} onClose={close} />;
 }
 
-export const CardTile = memo(function CardTile({ card, qty, onOpen, quick = true, coll }: {
-  card: Card; qty: number; onOpen: (c: Card) => void;
+export const CardTile = memo(function CardTile({ card, qty, foil = 0, onOpen, quick = true, coll }: {
+  card: Card; qty: number;
+  /** Cuántas de esas copias son foil. */
+  foil?: number;
+  onOpen: (c: Card) => void;
   /** Mostrar los botones − + al pasar el ratón. */
   quick?: boolean;
   /** Colección en la que suman/restan los botones. */
@@ -106,8 +122,10 @@ export const CardTile = memo(function CardTile({ card, qty, onOpen, quick = true
     )}
     <button className={`card${qty ? "" : " missing"}${card.landscape ? " land" : ""}`} style={{ ["--c" as string]: domainColor(card) }} onClick={() => onOpen(card)} title={`${card.key} · ${card.name}`}>
       <div className="img">
-        <CardFace card={card} w={card.landscape ? 420 : 300} />
+        <CardFace card={card} w={card.landscape ? 420 : 300} wait />
+        {looksFoil(card, foil) && <Foil />}
         {qty > 0 && <span className="qty">×{qty}</span>}
+        {foil > 0 && <FoilTag n={foil} qty={qty} />}
         {isBanned(card) && <span className="ban-tag" title={t("Prohibida en Construido")}>{t("Prohibida")}</span>}
       </div>
       <div className="info">

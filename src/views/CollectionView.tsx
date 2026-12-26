@@ -6,11 +6,14 @@ import { matches, sortItems } from "../core/cardFilter";
 import { ViewToggle } from "../ui/ViewToggle";
 import { useStore, type Collection } from "../core/store";
 import { collectionRows, download, toCsv, toText } from "../core/exporters";
-import { CardFace, CardTile, HoverName } from "../ui/CardTile";
+import { CardFace, CardTile, FoilTag, HoverName } from "../ui/CardTile";
 import { usePhone } from "../ui/usePhone";
 import { useLongPress } from "../ui/longPress";
 import { CollectionDialog, binderStyle } from "../ui/CollectionDialog";
 import { BackupControls } from "../ui/BackupControls";
+import { notify, notifyUndo } from "../ui/Toast";
+import { useTableSort } from "../ui/TableSort";
+import { Foil, looksFoil } from "../ui/Foil";
 import { FilterBox, FilterPanel, useCardFilter } from "../ui/CardFilters";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
 import { t, q as quote } from "../core/i18n";
@@ -30,7 +33,6 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   const addToSale = useStore((s) => s.addToSale);
   const [menu, setMenu] = useState<"move" | "sell" | null>(null);
   const deleteEntries = useStore((s) => s.deleteEntries);
-  const undoLastBatch = useStore((s) => s.undoLastBatch);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const deleteCollection = useStore((s) => s.deleteCollection);
   const [active, setActive] = useState<string>(ALL);
@@ -46,7 +48,6 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
     return () => document.removeEventListener("pointerdown", close);
   }, [mMenu]);
   const [q, setQ] = useState("");
-  const [msg, setMsg] = useState<{ text: string; bad?: boolean; undo?: boolean } | null>(null);
   const [dialog, setDialog] = useState<{ edit?: Collection } | null>(null);
   const [selecting, setSelecting] = useState(false);
   const [sel, setSel] = useState<Set<string>>(new Set());
@@ -87,18 +88,27 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   const value = shown.reduce((a, r) => a + (unit(r) ?? 0) * r.qty, 0);
   /** Una celda por carta, con el desglose por idioma (y foil). */
   const grid = useMemo(() => {
-    const m = new Map<string, { card: Card; qty: number; langs: Map<string, number> }>();
+    const m = new Map<string, { card: Card; qty: number; foil: number; langs: Map<string, number> }>();
     for (const r of shown) {
       const card = cat.byKey.get(r.key);
       if (!card) continue;
-      const cur = m.get(r.key) ?? { card, qty: 0, langs: new Map() };
+      const cur = m.get(r.key) ?? { card, qty: 0, foil: 0, langs: new Map() };
       cur.qty += r.qty;
-      const l = r.foil ? `${r.lang}★` : r.lang;
+      if (r.foil) cur.foil += r.qty;
+      const l = r.foil ? `${r.lang} foil` : r.lang;
       cur.langs.set(l, (cur.langs.get(l) ?? 0) + r.qty);
       m.set(r.key, cur);
     }
     return [...m.values()].map((x) => ({ ...x, langs: [...x.langs] }));
   }, [shown, cat]);
+
+  // Lista: se puede ordenar pulsando el título de una columna
+  const collName = (id: string) => collections.find((c) => c.id === id)?.name;
+  const { th, apply } = useTableSort<(typeof shown)[number], "code" | "name" | "lang" | "foil" | "coll" | "qty" | "price" | "total">({
+    code: (r) => r.key, name: (r) => r.name, lang: (r) => r.lang, foil: (r) => Number(r.foil), coll: (r) => collName(r.coll), qty: (r) => r.qty,
+    price: (r) => unit(r), total: (r) => { const p = unit(r); return p == null ? null : p * r.qty; },
+  }, ctl.f.sort);
+  const listRows = view === "list" ? apply(shown) : shown;
 
   const perColl = useMemo(() => {
     const m = new Map<string, { copies: number; cards: Set<string> }>();
@@ -118,8 +128,8 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
   const fileName = (current?.name ?? "bulksort").replace(/[^\w-]+/g, "_");
 
   const copy = async () => {
-    try { await navigator.clipboard.writeText(toText(rows)); setMsg({ text: t("Copiadas {n} líneas de {title}.", { n: rows.length, title }) }); }
-    catch { setMsg({ text: t("No se pudo copiar. Usa TXT."), bad: true }); }
+    try { await navigator.clipboard.writeText(toText(rows)); notify(t("Copiadas {n} líneas de {title}.", { n: rows.length, title })); }
+    catch { notify(t("No se pudo copiar. Usa TXT."), true); }
   };
 
   const toggle = (key: string) => setSel((s) => { const n = new Set(s); n.has(key) ? n.delete(key) : n.add(key); return n; });
@@ -131,14 +141,14 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
     if (!to || !sel.size) return;
     moveEntries(selRows.map((r) => ({ key: r.entry })), to);
     const name = collections.find((c) => c.id === to)?.name ?? "";
-    setMsg({ text: selCopies === 1 ? t("{n} copia movida a {name}.", { n: selCopies, name }) : t("{n} copias movidas a {name}.", { n: selCopies, name }) });
+    notifyUndo(selCopies === 1 ? t("{n} copia movida a {name}.", { n: selCopies, name }) : t("{n} copias movidas a {name}.", { n: selCopies, name }), t("Hecho: las copias han vuelto a su sitio."));
     setSel(new Set()); setMenu(null);
   };
   const targets = collections.filter((c) => c.id !== active);
   const doDelete = () => {
     deleteEntries(selRows.map((r) => r.entry));
     const vars = { copies: copiesWord(selCopies), cards: cardsWord(sel.size), coll: title };
-    setMsg({ text: active === ALL ? t("Eliminadas {copies} de {cards}.", vars) : t("Eliminadas {copies} de {cards} de {coll}.", vars), undo: true });
+    notifyUndo(active === ALL ? t("Eliminadas {copies} de {cards}.", vars) : t("Eliminadas {copies} de {cards} de {coll}.", vars), t("Cartas recuperadas."));
     setSel(new Set()); setConfirmDelete(false);
   };
   /** Pone a la venta todas las copias de las cartas seleccionadas (de la colección que estás viendo). */
@@ -154,11 +164,10 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
     addToSale(id, moves);
     const name = saleTo === "__new" ? t("Lista de venta {n}", { n: saleLists.length + 1 }) : saleLists.find((l) => l.id === id)?.name;
     const n = moves.reduce((a, m) => a + m.qty, 0);
-    setMsg({ text: n === 1 ? t("{n} copia puesta a la venta en {name}. Las tienes en Ventas.", { n, name: quote(name) }) : t("{n} copias puestas a la venta en {name}. Las tienes en Ventas.", { n, name: quote(name) }) });
+    notify(n === 1 ? t("{n} copia puesta a la venta en {name}. Las tienes en Ventas.", { n, name: quote(name) }) : t("{n} copias puestas a la venta en {name}. Las tienes en Ventas.", { n, name: quote(name) }));
     setSel(new Set());
   };
 
-  const msgEl = msg && <div className={`notice${msg.bad ? " bad" : ""}`}>{msg.text}{msg.undo && <button className="btn btn-sm" onClick={() => { undoLastBatch(); setMsg({ text: t("Cartas recuperadas.") }); }}>{t("Deshacer")}</button>}</div>;
   const selbarEl = selecting && (
         <div className="selbar" onKeyDown={(e) => { if (e.key === "Escape") { setMenu(null); setConfirmDelete(false); } }}>
           <button className="selbar-x" onClick={() => { setSelecting(false); setSel(new Set()); setConfirmDelete(false); setMenu(null); }} aria-label={t("Terminar selección")} title={t("Terminar selección")}>✕</button>
@@ -232,7 +241,6 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
             </button>
           );
         })}
-        {msgEl}
         <button className="fab" onClick={() => setDialog({})} aria-label={t("Nueva colección")}>+</button>
         {dialogEl}
       </div>
@@ -276,25 +284,26 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
               <button className="btn btn-sm btn-danger-solid" onClick={() => {
                 const to = mDelete;
                 deleteCollection(current.id, to); setInside(false); setMDelete(null);
-                setMsg({ text: t("Colección {name} eliminada; sus cartas están ahora en {to}.", { name: quote(current.name), to: collections.find((x) => x.id === to)?.name ?? "" }) });
+                notify(t("Colección {name} eliminada; sus cartas están ahora en {to}.", { name: quote(current.name), to: collections.find((x) => x.id === to)?.name ?? "" }));
               }}>{t("Eliminar")}</button>
             </span>
           </div>
         )}
         <FilterBox ctl={ctl} cat={cat} q={q} onQ={setQ} placeholder={t("Nombre o código")} />
         <span className="m-count">{cardsWord(grid.length)} · {copiesWord(shown.reduce((a, r) => a + r.qty, 0))} · {eur(value)}</span>
-        {msgEl}
         {!rows.length ? (
           <div className="empty">{active === ALL ? t("Aún no tienes cartas. Ve a {page} y escribe tu primer código, por ejemplo 0704.", { page: quote(t("Añadir cartas")) }) : t("Esta colección está vacía. Añade cartas eligiéndola al guardar, o mueve aquí cartas de otra colección.")}</div>
         ) : (
           <div className="m-grid">
-            {grid.map(({ card, qty }) => {
+            {grid.map(({ card, qty, foil }) => {
               const val = shown.filter((r) => r.key === card.key).reduce((a, r) => a + (unit(r) ?? 0) * r.qty, 0);
               const on = selecting && sel.has(card.key);
               return (
                 <button key={card.key} className={`m-tile${on ? " sel" : ""}`} {...hold(card.key)} onClick={() => selecting ? toggle(card.key) : openCard(card, grid.map((g) => g.card), active === ALL ? undefined : active)}>
                   <span className="m-img">
                     <CardFace card={card} />
+                    {looksFoil(card, foil) && <Foil />}
+                    {foil > 0 && <FoilTag n={foil} qty={qty} />}
                     <b className="m-q">{qty}</b>
                     {val > 0 && <b className="m-p">{eur(val / qty)}</b>}
                     {on && <span className="m-chk" aria-hidden="true">✓</span>}
@@ -327,13 +336,11 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
             index={i} count={collections.length} onMove={(to) => reorderCollection(c.id, to)}
             dragOver={dragOver === i} onDragOverIdx={setDragOver}
             onEdit={() => setDialog({ edit: c })} canDelete={collections.length > 1}
-            onDelete={(to) => { deleteCollection(c.id, to); setMsg({ text: t("Colección {name} eliminada; sus cartas están ahora en {to}.", { name: quote(c.name), to: collections.find((x) => x.id === to)?.name ?? "" }) }); }}
+            onDelete={(to) => { deleteCollection(c.id, to); notify(t("Colección {name} eliminada; sus cartas están ahora en {to}.", { name: quote(c.name), to: collections.find((x) => x.id === to)?.name ?? "" })); }}
             others={collections.filter((x) => x.id !== c.id)} />
         ))}
         <button className="binder add" onClick={() => setDialog({})}><div className="b"><b style={{ fontSize: "1.6rem" }}>+</b><span>{t("Nueva colección")}</span></div></button>
       </div>
-
-      {msgEl}
 
       <div className="page-head" style={{ alignItems: "center" }}>
         <h2 style={{ ["--acc" as string]: current?.color }}>{title}</h2>
@@ -341,7 +348,7 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
           <button className="btn btn-sm" onClick={copy} disabled={!rows.length}>{t("Copiar")}</button>
           <button className="btn btn-sm" onClick={() => download(`${fileName}-${stamp}.txt`, toText(rows), "text/plain")} disabled={!rows.length}>TXT</button>
           <button className="btn btn-sm" onClick={() => download(`${fileName}-${stamp}.csv`, toCsv(rows), "text/csv")} disabled={!rows.length}>CSV</button>
-          <BackupControls small onDone={(text, bad) => setMsg({ text, bad })} />
+          <BackupControls small />
         </div>
       </div>
       <FilterPanel ctl={ctl} cat={cat} className="coll-filters">
@@ -359,9 +366,9 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
         <div className="empty">{active === ALL ? t("Aún no tienes cartas. Ve a {page} y escribe tu primer código, por ejemplo 0704.", { page: quote(t("Añadir cartas")) }) : t("Esta colección está vacía. Añade cartas eligiéndola al guardar, o mueve aquí cartas de otra colección.")}</div>
       ) : view === "grid" ? (
         <div className="grid">
-          {grid.map(({ card, qty, langs }) => (
+          {grid.map(({ card, qty, foil, langs }) => (
             <div key={card.key} className={`coll-cell${selecting && sel.has(card.key) ? " sel" : ""}`}>
-              <CardTile card={card} qty={qty} onOpen={selecting ? () => toggle(card.key) : (c) => openCard(c, grid.map((g) => g.card), active === ALL ? undefined : active)} quick={!selecting} coll={active === ALL ? undefined : active} />
+              <CardTile card={card} qty={qty} foil={foil} onOpen={selecting ? () => toggle(card.key) : (c) => openCard(c, grid.map((g) => g.card), active === ALL ? undefined : active)} quick={!selecting} coll={active === ALL ? undefined : active} />
               {selecting && <span className="sel-chk" aria-hidden="true">{sel.has(card.key) ? "✓" : ""}</span>}
               <span className="coll-langs">{langs.map(([l, n]) => <span key={l} className="lang">{l} {n}</span>)}</span>
             </div>
@@ -370,16 +377,16 @@ export function CollectionView({ cat, openCard }: { cat: Catalog; openCard: (c: 
       ) : (
         <div className="tbl">
           <table>
-            <thead><tr>{selecting && <th />}<th>{t("Código")}</th><th>{t("Nombre")}</th><th>{t("Idioma")}</th><th>{t("Foil")}</th>{active === ALL && <th>{t("Colección")}</th>}<th style={{ textAlign: "right" }}>{t("Copias")}</th><th style={{ textAlign: "right" }}>{t("Precio")}</th><th style={{ textAlign: "right" }}>{t("Total")}</th></tr></thead>
+            <thead><tr>{selecting && <th />}{th("code", t("Código"))}{th("name", t("Nombre"))}{th("lang", t("Idioma"))}{th("foil", t("Foil"), { num: true, right: false })}{active === ALL && th("coll", t("Colección"))}{th("qty", t("Copias"), { num: true })}{th("price", t("Precio"), { num: true })}{th("total", t("Total"), { num: true })}</tr></thead>
             <tbody>
-              {shown.map((r) => {
+              {listRows.map((r) => {
                 const coll = collections.find((c) => c.id === r.coll);
                 return (
-                  <tr key={r.entry} className={selecting && sel.has(r.key) ? "sel" : ""} onClick={() => { if (selecting) toggle(r.key); else { const c = cat.byKey.get(r.key); if (c) openCard(c); } }}>
+                  <tr key={r.entry} className={selecting && sel.has(r.key) ? "sel" : ""} onClick={() => { if (selecting) toggle(r.key); else { const c = cat.byKey.get(r.key); if (c) openCard(c, listRows.map((x) => cat.byKey.get(x.key)).filter((x): x is Card => !!x), active === ALL ? undefined : active); } }}>
                     {selecting && <td><input type="checkbox" readOnly checked={sel.has(r.key)} aria-label={t("Seleccionar {name}", { name: r.name })} /></td>}
                     <td className="n">{r.key}</td>
                     <td>{cat.byKey.get(r.key) ? <HoverName card={cat.byKey.get(r.key)!} /> : r.name}</td>
-                    <td><span className="lang">{r.lang}</span></td><td>{r.foil ? t("Sí") : ""}</td>
+                    <td><span className="lang">{r.lang}</span></td><td>{r.foil && <FoilTag />}</td>
                     {active === ALL && <td><span className="coll-pill" style={{ ["--c" as string]: coll?.color }}>{coll?.name ?? "—"}</span></td>}
                     <td className="n r">{r.qty}</td>
                     <td className="n r">{eur(unit(r))}</td>

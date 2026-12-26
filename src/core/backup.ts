@@ -77,7 +77,12 @@ export function parseBackup(text: string): { backup: FullBackup; summary: Backup
       priceProfile: useProfileStore.getState().profile,
     },
   };
-  const summary: BackupSummary = {
+  return { backup, summary: summarizeBackup(backup, full) };
+}
+
+/** Lo que trae una copia, para enseñarlo antes de restaurar. */
+export function summarizeBackup(backup: FullBackup, full = true): BackupSummary {
+  return {
     exportedAt: backup.exportedAt || null,
     full,
     copies: Object.values(backup.entries).reduce((a, n) => a + (n > 0 ? n : 0), 0),
@@ -87,7 +92,6 @@ export function parseBackup(text: string): { backup: FullBackup; summary: Backup
     onSale: backup.saleLists.reduce((a, l) => a + l.items.reduce((b, i) => b + i.qty, 0), 0),
     images: Object.keys(backup.covers).length + Object.keys(backup.cardImages).length + backup.collections.filter((c) => c.image).length,
   };
-  return { backup, summary };
 }
 
 /**

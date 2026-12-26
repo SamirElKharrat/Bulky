@@ -6,7 +6,7 @@ import { COLL_COLORS } from "./CollectionDialog";
 import { APP_VERSION, CHANGELOG, currentOs, downloadUrl, useUpdates } from "../core/updates";
 import { canSelfUpdate, installUpdate } from "../core/selfUpdate";
 import { openExternal } from "../core/news";
-import { BackupControls } from "./BackupControls";
+import { AutoCopies, BackupControls } from "./BackupControls";
 import { SyncSection } from "./SyncSection";
 import { usePhone } from "./usePhone";
 import { isAndroid } from "../core/platform";
@@ -148,14 +148,13 @@ function PricesSection({ cat }: { cat: Catalog | null }) {
 }
 
 function DataSection() {
-  const [dataMsg, setDataMsg] = useState<{ text: string; bad?: boolean } | null>(null);
   return (
     <div className="set-box">
       <div className="set-line">
         <span className="set-name">{t("Copia de seguridad")}<small>{t("Cartas, mazos, ventas, fotos y ajustes")}</small></span>
-        <div className="row" style={{ gap: 6 }}><BackupControls small onDone={(text, bad) => setDataMsg({ text, bad })} /></div>
+        <div className="row" style={{ gap: 6 }}><BackupControls small /></div>
       </div>
-      {dataMsg && <p className={`set-msg${dataMsg.bad ? " bad" : " ok"}`}>{dataMsg.text}</p>}
+      <AutoCopies />
     </div>
   );
 }

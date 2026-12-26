@@ -29,6 +29,24 @@ export const parseEntryKey = (k: string) => {
 };
 const withColl = (k: string, coll: string) => { const p = parseEntryKey(k); return entryKey(p.cardKey, p.lang, p.foil, coll); };
 
+/** Colección donde dejar unas copias: la suya si existe; si no, "Mi bulk"; y si tampoco, la primera que haya. */
+export const homeColl = (collections: { id: string }[], id?: string | null): string => {
+  const has = (x: string) => collections.some((c) => c.id === x);
+  return id && has(id) ? id : has(DEFAULT_COLLECTION) ? DEFAULT_COLLECTION : collections[0]?.id ?? DEFAULT_COLLECTION;
+};
+
+/** Pasa a una colección que exista las copias que se quedaron en una ya borrada. Devuelve lo mismo si no hay ninguna. */
+export function rehomeEntries(entries: Record<string, number>, collections: { id: string }[]): Record<string, number> {
+  const ids = new Set(collections.map((c) => c.id));
+  if (!ids.size || Object.keys(entries).every((k) => ids.has(parseEntryKey(k).coll))) return entries;
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(entries)) {
+    const nk = withColl(k, homeColl(collections, parseEntryKey(k).coll));
+    out[nk] = (out[nk] ?? 0) + v;
+  }
+  return out;
+}
+
 export interface Batch { at: number; items: { key: string; qty: number }[] }
 
 /**
@@ -64,6 +82,9 @@ export function diffEntries(a: Record<string, number>, b: Record<string, number>
   }
   return d;
 }
+
+/** Si un cambio a mano toca copias del último lote, ese lote ya no se puede deshacer (restaría copias de más). */
+const touched = (s: { lastBatch: Batch | null }, key: string) => (s.lastBatch?.items.some((i) => i.key === key) ? { lastBatch: null } : {});
 
 const newOp = (dev: string, d: Record<string, number>): Op => ({ id: crypto.randomUUID(), at: Date.now(), dev, d });
 
@@ -175,7 +196,7 @@ export const useStore = create<State>()(
         setState((s) => {
           const entries = { ...s.entries };
           if (qty > 0) entries[key] = qty; else delete entries[key];
-          return { entries };
+          return { entries, ...touched(s, key) };
         }),
       setCover: (id, dataUrl) =>
         setState((s) => {
@@ -217,7 +238,7 @@ export const useStore = create<State>()(
           if (!l) return s;
           const entries = { ...s.entries };
           for (const it of l.items) {
-            const coll = s.collections.some((c) => c.id === it.fromColl) ? it.fromColl : DEFAULT_COLLECTION;
+            const coll = homeColl(s.collections, it.fromColl);
             const k = entryKey(it.cardKey, it.lang, it.foil, coll);
             entries[k] = (entries[k] ?? 0) + it.qty;
           }
@@ -247,13 +268,10 @@ export const useStore = create<State>()(
           const it = l?.items.find((x) => x.id === itemId);
           if (!l || !it) return s;
           const entries = { ...s.entries };
-          if (how === "return") {
-            const coll = s.collections.some((c) => c.id === it.fromColl) ? it.fromColl : DEFAULT_COLLECTION;
-            const k = entryKey(it.cardKey, it.lang, it.foil, coll);
-            entries[k] = (entries[k] ?? 0) + it.qty;
-          }
+          const k = entryKey(it.cardKey, it.lang, it.foil, homeColl(s.collections, it.fromColl));
+          if (how === "return") entries[k] = (entries[k] ?? 0) + it.qty;
           const items = l.items.filter((x) => x.id !== itemId);
-          return { entries, saleLists: s.saleLists.map((x) => (x.id === listId ? { ...x, items, updatedAt: Date.now() } : x)) };
+          return { entries, saleLists: s.saleLists.map((x) => (x.id === listId ? { ...x, items, updatedAt: Date.now() } : x)), ...(how === "return" ? touched(s, k) : {}) };
         }),
       setShareBase: (shareBase) => setState({ shareBase }),
       setSaleQty: (listId, itemId, qty) =>
@@ -261,7 +279,7 @@ export const useStore = create<State>()(
           const l = s.saleLists.find((x) => x.id === listId);
           const it = l?.items.find((x) => x.id === itemId);
           if (!l || !it) return s;
-          const coll = s.collections.some((c) => c.id === it.fromColl) ? it.fromColl : DEFAULT_COLLECTION;
+          const coll = homeColl(s.collections, it.fromColl);
           const k = entryKey(it.cardKey, it.lang, it.foil, coll);
           const entries = { ...s.entries };
           const available = entries[k] ?? 0;
@@ -270,7 +288,7 @@ export const useStore = create<State>()(
           const left = available - diff;
           if (left > 0) entries[k] = left; else delete entries[k];
           const items = l.items.map((x) => (x.id === itemId ? { ...x, qty: target } : x));
-          return { entries, saleLists: s.saleLists.map((x) => (x.id === listId ? { ...x, items, updatedAt: Date.now() } : x)) };
+          return { entries, saleLists: s.saleLists.map((x) => (x.id === listId ? { ...x, items, updatedAt: Date.now() } : x)), ...touched(s, k) };
         }),
       saveCollection: (c) =>
         setState((s) => {
@@ -296,7 +314,9 @@ export const useStore = create<State>()(
           }
           const collections = s.collections.filter((c) => c.id !== id);
           const cardColl = Object.fromEntries(Object.entries(s.cardColl).map(([k, c]) => [k, c === id ? moveTo : c]));
-          return { entries, collections, cardColl, lastCollection: s.lastCollection === id ? moveTo : s.lastCollection, lastBatch: null };
+          // Las cartas en venta que salieron de aquí volverán a la colección nueva
+          const saleLists = s.saleLists.map((l) => (l.items.some((i) => i.fromColl === id) ? { ...l, items: l.items.map((i) => (i.fromColl === id ? { ...i, fromColl: moveTo } : i)) } : l));
+          return { entries, collections, cardColl, saleLists, lastCollection: s.lastCollection === id ? moveTo : s.lastCollection, lastBatch: null };
         }),
       moveEntries: (moves, to) =>
         setState((s) => {
@@ -342,10 +362,10 @@ export const useStore = create<State>()(
           const entries = mode === "replace" ? {} : { ...s.entries };
           for (const [raw, v] of Object.entries(incoming)) {
             if (!(v > 0)) continue;
-            // copias antiguas sin colección -> "Mi bulk"; colecciones que no existen -> "Mi bulk"
+            // copias antiguas sin colección -> "Mi bulk"; colecciones que no existen -> "Mi bulk" (o la primera)
             const p = parseEntryKey(raw);
             if ((p.lang as string) === "ZH") p.lang = "CN";
-            const coll = s.collections.some((c) => c.id === p.coll) ? p.coll : DEFAULT_COLLECTION;
+            const coll = homeColl(s.collections, p.coll);
             const k = entryKey(p.cardKey, p.lang, p.foil, coll);
             entries[k] = (mode === "merge" ? entries[k] ?? 0 : 0) + v;
           }
@@ -353,7 +373,7 @@ export const useStore = create<State>()(
         }),
     }),
     {
-      name: "bulksort-v1", storage: createJSONStorage(() => idbStorage), version: 5,
+      name: "bulksort-v1", storage: createJSONStorage(() => idbStorage), version: 6,
       // v1 -> v2: todas las copias pasan a la colección "Mi bulk".
       migrate: (old, version) => {
         const st = (old ?? {}) as Partial<State>;
@@ -391,6 +411,16 @@ export const useStore = create<State>()(
         }
         // v4 -> v5: nace la sincronización con Google Drive.
         if (version < 5) st.sync = { ...EMPTY_SYNC };
+        // v5 -> v6: las copias que se quedaron en una colección ya borrada pasan a una que exista.
+        if (version < 6 && st.entries && st.collections) {
+          const entries = rehomeEntries(st.entries, st.collections);
+          if (entries !== st.entries) {
+            st.ops = [...(st.ops ?? []), newOp(st.deviceId!, diffEntries(st.entries, entries))];
+            st.entries = entries;
+            st.lastBatch = null;
+            if (st.sync?.email) st.sync = { ...st.sync, dirty: true, changedAt: Date.now() };
+          }
+        }
         return st as State;
       },
     },
@@ -417,6 +447,16 @@ export function ownedByCard(entries: Record<string, number>): Map<string, number
   for (const [k, v] of Object.entries(entries)) {
     const { cardKey } = parseEntryKey(k);
     m.set(cardKey, (m.get(cardKey) ?? 0) + v);
+  }
+  return m;
+}
+
+/** Copias foil por carta (sumando idiomas). */
+export function foilByCard(entries: Record<string, number>): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const [k, v] of Object.entries(entries)) {
+    const { cardKey, foil } = parseEntryKey(k);
+    if (foil) m.set(cardKey, (m.get(cardKey) ?? 0) + v);
   }
   return m;
 }

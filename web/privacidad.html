@@ -38,42 +38,50 @@
       <a class="brand" href="/"><img src="/bulky.svg" alt="" />Bulky</a>
 
       <h1>Política de privacidad</h1>
-      <p class="muted">Última actualización: 8 de diciembre de 2026</p>
+      <p class="muted">Última actualización: 23 de diciembre de 2026</p>
 
       <p>Bulky es una app gratuita para ordenar tu colección de cartas de Riftbound. Está hecha para que tus datos sean tuyos: se guardan en tu aparato y, si quieres, en tu propio Google Drive. Bulky no tiene servidores propios que guarden tus datos.</p>
 
       <h2>Qué se guarda en tu aparato</h2>
-      <p>Tus cartas, colecciones, mazos, listas de venta, fotos y ajustes se guardan solo en tu ordenador, dentro de la app. Nadie más los ve.</p>
+      <p>Tus cartas, colecciones, mazos, listas de venta, fotos y ajustes se guardan en tu ordenador o en tu móvil, dentro de la app. Solo salen de ahí si entras con Google, compartes una lista de venta o guardas una copia de seguridad en un archivo.</p>
 
       <h2>Entrar con Google (opcional)</h2>
-      <p>Si pulsas «Entrar con Google», Bulky te pide permiso para tres cosas, y nada más:</p>
+      <p>Si pulsas «Entrar con Google», Bulky te pide permiso para dos cosas, y nada más:</p>
       <ul>
         <li><b>Tu correo</b> (<code>openid</code>, <code>email</code>): solo para mostrarte con qué cuenta has entrado.</li>
-        <li><b>Su propia carpeta oculta de Drive</b> (<code>drive.appdata</code>): ahí guarda una copia de tu colección para tenerla igual en tus otros aparatos, y las versiones anteriores durante 7 días.</li>
+        <li><b>Su propia carpeta oculta de Drive</b> (<code>drive.appdata</code>): ahí guarda una copia de tus cartas, colecciones, mazos y listas de venta para tenerlas igual en tus otros aparatos, junto con el nombre del aparato que la guardó. Las versiones anteriores se borran a los 7 días, salvo la más reciente. Tus fotos no se suben.</li>
       </ul>
       <p>Bulky <b>no puede ver ni tocar ningún otro archivo de tu Google Drive</b>. La carpeta oculta solo la usa Bulky y no aparece entre tus archivos.</p>
-      <p>Los datos van directamente de tu aparato a tu Google Drive. No pasan por ningún servidor de Bulky. El permiso de Google se guarda en el llavero de tu sistema (Windows o macOS), no en un archivo.</p>
+      <p>Los datos van directamente de tu aparato a tu Google Drive. No pasan por ningún servidor de Bulky. En Windows y Mac, el permiso de Google se guarda en el almacén de contraseñas del sistema, no en un archivo. En Android lo gestiona Google Play Services y Bulky no lo guarda.</p>
       <p>El uso que hace Bulky de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de datos de usuario de los servicios de API de Google</a>, incluidos los requisitos de uso limitado.</p>
+
+      <h2>Escáner y cámara (solo Android)</h2>
+      <p>El escáner usa la cámara para reconocer las cartas. Las imágenes se analizan en el propio móvil: Bulky no las guarda ni las envía a nadie. La cámara solo se enciende con el escáner abierto, y puedes quitarle el permiso en los ajustes de Android.</p>
+      <p>Para leer las cartas, Bulky usa dos librerías de Google, ML Kit y MediaPipe. Esas librerías <b>envían a Google datos técnicos</b> sobre su funcionamiento, como el modelo del móvil, la versión de Android y de la app, un identificador de la instalación, el rendimiento y los errores. Google los usa para medir, mantener y mejorar las librerías. No incluyen las imágenes ni el texto leído, y Bulky no los recibe. Más información: <a href="https://developers.google.com/ml-kit/terms" target="_blank" rel="noopener">ML Kit</a>, <a href="https://github.com/google-ai-edge/mediapipe#privacy-notice" target="_blank" rel="noopener">MediaPipe</a> y la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">política de privacidad de Google</a>.</p>
 
       <h2>Lo que Bulky no hace</h2>
       <ul>
         <li>No vende, alquila ni comparte tus datos con nadie.</li>
         <li>No muestra anuncios.</li>
-        <li>No usa analítica ni rastreadores.</li>
+        <li>No tiene analítica propia ni rastreadores. La única excepción son los datos técnicos que las librerías de Google del escáner de Android envían a Google (ver arriba).</li>
         <li>No usa tus datos para entrenar inteligencia artificial.</li>
       </ul>
 
       <h2>Otras conexiones</h2>
+      <p>En estas conexiones Bulky no envía tu colección. Como en cualquier página web, el servicio al que se conecta ve tu dirección IP.</p>
       <ul>
-        <li><b>Precios:</b> la app descarga los precios públicos de Cardmarket. No envía nada tuyo.</li>
-        <li><b>Actualizaciones:</b> la app comprueba en GitHub si hay una versión nueva.</li>
+        <li><b>Precios:</b> la app descarga los precios públicos de Cardmarket.</li>
+        <li><b>Noticias:</b> la app lee las noticias de la web oficial de Riftbound, de Riot Games, y carga sus imágenes.</li>
+        <li><b>Actualizaciones:</b> la app comprueba en GitHub si hay una versión nueva y la descarga de ahí si se lo pides.</li>
+        <li><b>Fotos de las cartas:</b> en Android se descargan de GitHub la primera vez. Si falta la foto de alguna carta, se carga de la web de Riot Games.</li>
+        <li><b>Tipos de letra:</b> la app y esta web los cargan de Google Fonts.</li>
         <li><b>Importar mazos:</b> si pegas un enlace de Piltover Archive, la app pide ese mazo a su web.</li>
-        <li><b>Listas de venta:</b> al compartir una lista, la lista va dentro del propio enlace, después del <code>#</code>. Esa parte no llega a ningún servidor; solo la lee el navegador de quien abre el enlace.</li>
+        <li><b>Listas de venta:</b> al compartir una lista, la lista va dentro del propio enlace, después del <code>#</code>. Esa parte no llega a ningún servidor; solo la lee el navegador de quien abre el enlace, que carga las fotos de las cartas de esta web y de la de Riot Games. Cualquiera que tenga el enlace puede ver la lista.</li>
       </ul>
 
       <h2>Borrar tus datos</h2>
       <ul>
-        <li>En la app: <b>Ajustes → Cuenta y sincronización → Salir</b> desconecta tu cuenta de Google solo en ese aparato; los demás siguen sincronizando.</li>
+        <li>En la app: <b>Ajustes → Cuenta → Salir</b> desconecta tu cuenta de Google solo en ese aparato; los demás siguen sincronizando.</li>
         <li>Para quitarle el acceso a Bulky en todos tus aparatos a la vez: <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a> → Bulky → Quitar acceso.</li>
         <li>Para borrar la copia que Bulky guarda en tu Drive: abre Google Drive en la web → <b>Configuración → Administrar aplicaciones → Bulky → Opciones → Eliminar datos ocultos de la aplicación</b>.</li>
       </ul>
@@ -84,9 +92,11 @@
       <section class="en" lang="en">
         <h2>Privacy policy (English summary)</h2>
         <p>Bulky is a free app for organising a Riftbound card collection. Your collection is stored on your own device. Bulky has no servers that store your data.</p>
-        <p>If you choose “Sign in with Google”, Bulky asks only for your email address (to show which account is connected) and for access to its own hidden app-data folder in your Google Drive (<code>drive.appdata</code>), where it keeps a copy of your collection to sync it between your devices, plus previous versions for 7 days. Bulky cannot see or change any other file in your Drive. Data goes directly from your device to your Google Drive, and the Google sign-in token is stored in your operating system’s keychain.</p>
-        <p>Bulky’s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements. Bulky does not sell or share your data, shows no ads, uses no analytics or trackers, and does not use your data to train AI models.</p>
-        <p>Settings → Account and sync → Sign out disconnects only that device; to revoke access on every device at once, go to <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>. To delete Bulky’s copy in your Drive, open Google Drive on the web → Settings → Manage apps → Bulky → Options → Delete hidden app data. Questions: <a href="https://github.com/SamirElKharrat/Bulky/issues" target="_blank" rel="noopener">GitHub</a>.</p>
+        <p>If you choose “Sign in with Google”, Bulky asks only for your email address (to show which account is connected) and for access to its own hidden app-data folder in your Google Drive (<code>drive.appdata</code>), where it keeps a copy of your cards, collections, decks and sale lists to sync them between your devices, together with the name of the device that saved it. Previous versions are deleted after 7 days, except the most recent one. Your photos are not uploaded. Bulky cannot see or change any other file in your Drive. Data goes directly from your device to your Google Drive. On Windows and Mac the Google sign-in token is stored in the system’s credential store; on Android it is managed by Google Play Services and Bulky does not store it.</p>
+        <p>On Android, the scanner uses the camera to recognise cards. Images are processed on the phone; Bulky does not store or send them. The scanner uses two Google libraries, ML Kit and MediaPipe, which send technical data to Google about how they work (such as phone model, Android and app version, an installation identifier, performance and errors). This does not include the images or the text read. See the <a href="https://developers.google.com/ml-kit/terms" target="_blank" rel="noopener">ML Kit</a> and <a href="https://github.com/google-ai-edge/mediapipe#privacy-notice" target="_blank" rel="noopener">MediaPipe</a> notices and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google’s privacy policy</a>.</p>
+        <p>Bulky also connects to Cardmarket (prices), Riot Games (news and some images), GitHub (updates and, on Android, card photos), Google Fonts (typefaces) and Piltover Archive (only when you import a deck link). Your collection is not sent to them, but, as with any website, they can see your IP address. A shared sale list travels inside the link itself, after the <code>#</code>, and anyone with the link can see it.</p>
+        <p>Bulky’s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements. Bulky does not sell or share your data, shows no ads, has no analytics of its own or trackers (the Google scanner libraries described above are the only exception), and does not use your data to train AI models.</p>
+        <p>Settings → Account → Sign out disconnects only that device; to revoke access on every device at once, go to <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>. To delete Bulky’s copy in your Drive, open Google Drive on the web → Settings → Manage apps → Bulky → Options → Delete hidden app data. Questions: <a href="https://github.com/SamirElKharrat/Bulky/issues" target="_blank" rel="noopener">GitHub</a>.</p>
       </section>
     </main>
   </body>

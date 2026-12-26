@@ -6,7 +6,8 @@ import { parseList, searchCards } from "../core/codes";
 import { parseEntryKey, useStore, type Collection } from "../core/store";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
 import { matches, sortItems } from "../core/cardFilter";
-import { CardFace, domainColor, quickAdd } from "../ui/CardTile";
+import { CardFace, FoilTag, domainColor, quickAdd } from "../ui/CardTile";
+import { notify, notifyUndo } from "../ui/Toast";
 import { FilterBox, useCardFilter } from "../ui/CardFilters";
 import { TYPE_ES, VARIANT_ES } from "../ui/icons";
 import { isBanned } from "../core/bans";
@@ -40,7 +41,7 @@ function Where({ copies, collections, taking }: { copies: Copy[]; collections: C
         const coll = collections.find((x) => x.id === c.coll);
         return (
           <span key={c.entry} className={`where-pill${taking?.[c.entry] ? " taking" : ""}`} style={{ ["--cc" as string]: coll?.color }} title={taking?.[c.entry] ? t("Se quitan {n} de estas {qty}", { n: taking[c.entry], qty: c.qty }) : undefined}>
-            {coll?.name ?? "—"} <span className="lang">{c.lang}</span>{c.foil && <span className="foil-tag">foil</span>} <b>×{c.qty}</b>
+            {coll?.name ?? "—"} <span className="lang">{c.lang}</span>{c.foil && <FoilTag />} <b>×{c.qty}</b>
             {!!taking?.[c.entry] && <span className="take-n">−{taking[c.entry]}</span>}
           </span>
         );
@@ -183,7 +184,6 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
   useEffect(() => { try { sessionStorage.setItem("bs-search-list", text); } catch { /* sin almacenamiento */ } }, [text]);
   const [picks, setPicks] = useState<Record<number, number>>({});
   const [filter, setFilter] = useState<"all" | "have" | "miss">("all");
-  const [msg, setMsg] = useState<{ text: string; undo?: boolean; bad?: boolean } | null>(null);
   const [choices, setChoices] = useState<Record<string, Choice>>({});
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [menu, setMenu] = useState<"move" | "sell" | "copy" | null>(null);
@@ -193,7 +193,6 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
   const moveEntries = useStore((s) => s.moveEntries);
   const addToSale = useStore((s) => s.addToSale);
   const saveSaleList = useStore((s) => s.saveSaleList);
-  const undo = useStore((s) => s.undoLastBatch);
 
   useEffect(() => {
     if (!menu) return;
@@ -249,7 +248,7 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
 
   const setChoice = (id: string, c: Choice) => { setChoices((cur) => ({ ...cur, [id]: c })); setConfirmDelete(false); };
   const setAll = (keep: boolean) => { setChoices(Object.fromEntries(rows.map((r) => [r.l.id, { keep }]))); setOpen(new Set()); setConfirmDelete(false); };
-  const afterAction = (m: typeof msg) => { setMsg(m); setChoices({}); setOpen(new Set()); setMenu(null); setConfirmDelete(false); };
+  const afterAction = (m: { text: string; undo?: boolean }) => { if (m.undo) notifyUndo(m.text, t("Hecho: las copias han vuelto a su sitio.")); else notify(m.text); setChoices({}); setOpen(new Set()); setMenu(null); setConfirmDelete(false); };
   const copiesWord = (n: number) => (n === 1 ? t("{n} copia", { n }) : t("{n} copias", { n }));
 
   const doDelete = () => { removeCopies(moves); afterAction({ text: takeCopies === 1 ? t("Eliminada {n} copia de tus colecciones.", { n: takeCopies }) : t("Eliminadas {n} copias de tus colecciones.", { n: takeCopies }), undo: true }); };
@@ -257,7 +256,7 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
     const real = moves.filter((m) => parseEntryKey(m.entry).coll !== to);
     const n = real.reduce((a, m) => a + m.qty, 0);
     const name = collections.find((c) => c.id === to)?.name;
-    if (!n) { setMenu(null); setMsg({ text: t("Esas copias ya están en {name}.", { name: name ?? "" }) }); return; }
+    if (!n) { setMenu(null); notify(t("Esas copias ya están en {name}.", { name: name ?? "" })); return; }
     moveEntries(real.map((m) => ({ key: m.entry, qty: m.qty })), to);
     const vars = { n, name: name ?? "", k: takeCopies - n };
     const text = n < takeCopies
@@ -283,22 +282,21 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
     setMenu(null);
     const n = out.length;
     const done = what === "have" ? t("Copiado lo que tienes ({n} líneas).", { n }) : what === "take" ? t("Copiado lo marcado para quitar ({n} líneas).", { n }) : t("Copiado lo que te falta ({n} líneas).", { n });
-    try { await navigator.clipboard.writeText(out.join("\n")); setMsg({ text: done }); }
-    catch { setMsg({ text: t("No se pudo copiar."), bad: true }); }
+    try { await navigator.clipboard.writeText(out.join("\n")); notify(done); }
+    catch { notify(t("No se pudo copiar."), true); }
   };
 
   return (
     <div className="s-split">
       <div className="s-paste">
         <label className="lbl" htmlFor="s-list">{t("Pega la lista")}</label>
-        <textarea id="s-list" ref={listRef} value={text} spellCheck={false} onChange={(e) => { setText(e.target.value); setPicks({}); setMsg(null); setConfirmDelete(false); }}
+        <textarea id="s-list" ref={listRef} value={text} spellCheck={false} onChange={(e) => { setText(e.target.value); setPicks({}); setConfirmDelete(false); }}
           placeholder={"3x Blazing Scorcher\n2x Brutal Hunter\n0704 x2\nVEN-070 2 KO"} />
         {scopeSelect}
-        {text && <button className="btn btn-sm btn-quiet" style={{ alignSelf: "flex-start" }} onClick={() => { setText(""); setPicks({}); setChoices({}); setMsg(null); listRef.current?.focus(); }}>{t("Borrar la lista")}</button>}
+        {text && <button className="btn btn-sm btn-quiet" style={{ alignSelf: "flex-start" }} onClick={() => { setText(""); setPicks({}); setChoices({}); listRef.current?.focus(); }}>{t("Borrar la lista")}</button>}
       </div>
 
       <div className="s-res">
-        {msg && <div className={`notice${msg.bad ? " bad" : ""}`}>{msg.text}{msg.undo && <button className="btn btn-sm" onClick={() => { undo(); setMsg({ text: t("Hecho: las copias han vuelto a su sitio.") }); }}>{t("Deshacer")}</button>}</div>}
         {!rows.length ? (
           <div className="empty">{t("Pega una lista a la izquierda: la de un amigo, la de un mazo o la de una venta. Verás qué tienes, dónde está, y podrás quitar o dejar cada carta.")}</div>
         ) : (<>
@@ -351,7 +349,7 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
                           const set = (v: number) => setChoice(l.id, { custom: { ...alloc, [c.entry]: Math.max(0, Math.min(c.qty, v)) } });
                           return (
                             <span key={c.entry} className="s-pc" style={{ ["--cc" as string]: coll?.color }}>
-                              <span className="s-pc-name">{coll?.name ?? "—"} <span className="lang">{c.lang}</span>{c.foil && <span className="foil-tag">foil</span>} <span className="muted mono">{t("de {n}", { n: c.qty })}</span></span>
+                              <span className="s-pc-name">{coll?.name ?? "—"} <span className="lang">{c.lang}</span>{c.foil && <FoilTag />} <span className="muted mono">{t("de {n}", { n: c.qty })}</span></span>
                               <span className="stepper"><button onClick={() => set(n - 1)} aria-label={t("Una menos")}>−</button><span>{n}</span><button onClick={() => set(n + 1)} aria-label={t("Una más")}>+</button></span>
                             </span>
                           );

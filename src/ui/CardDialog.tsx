@@ -5,7 +5,8 @@ import { LANGS } from "../core/types";
 import { cardImage } from "../core/catalog";
 import { entryKey, parseEntryKey, useStore } from "../core/store";
 import { PROFILES, eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
-import { CardFace, domainColor, quickAdd } from "./CardTile";
+import { CardFace, FoilTag, domainColor, quickAdd } from "./CardTile";
+import { Foil, looksFoil, useTilt } from "./Foil";
 import { isBanned } from "../core/bans";
 import { t } from "../core/i18n";
 import { CHAMPION_UNIT, CardText, DOMAIN_ES, Energy, Might, Power, Rarity, Runes, TYPE_ES, VARIANT_ES, RARITY_ES } from "./icons";
@@ -13,6 +14,7 @@ import { CHAMPION_UNIT, CardText, DOMAIN_ES, Energy, Might, Power, Rarity, Runes
 /**
  * Ficha de una carta. En el móvil: la carta grande (se pasa a la anterior o la siguiente deslizando)
  * y un panel abajo con tus copias, el precio y botones; "Detalles" despliega la ficha completa.
+ * En el PC se pasa de una a otra con las flechas de los lados o las del teclado.
  * list: las cartas que se veían al abrirla, para poder pasar de una a otra.
  */
 export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; onClose: () => void; list?: Card[]; onNav?: (c: Card) => void; coll?: string }) {
@@ -22,11 +24,18 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
   const setQty = useStore((s) => s.setQty);
   const custom = useStore((s) => s.cardImages[card.key]);
 
+  const { i, prev, next } = around(card, list);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onClose(); return; }
+      // En un desplegable o una casilla las flechas son suyas
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.target as Element | null)?.closest?.("input, select, textarea")) return;
+      const to = e.key === "ArrowLeft" ? prev : e.key === "ArrowRight" ? next : null;
+      if (to) { e.preventDefault(); onNav?.(to); }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, onNav, prev, next]);
 
   const collections = useStore((s) => s.collections);
   const lastCollection = useStore((s) => s.lastCollection);
@@ -40,6 +49,7 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
     .filter((e) => e.cardKey === card.key && e.q > 0)
     .sort((a, b) => collections.findIndex((c) => c.id === a.coll) - collections.findIndex((c) => c.id === b.coll) || a.lang.localeCompare(b.lang));
   const total = mine.reduce((a, e) => a + e.q, 0);
+  const foil = looksFoil(card, mine.filter((e) => e.foil).length);
   const price = usePrices((s) => s.map.get(card.key));
   const profile = usePriceProfile();
   const myValue = mine.reduce((a, e) => a + (priceOf(price, profile, e.foil) ?? 0) * e.q, 0);
@@ -79,7 +89,7 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
                 return (
                   <div key={e.k} style={{ display: "contents" }}>
                     <span className="coll-pill" style={{ ["--c" as string]: coll?.color }}>{coll?.name ?? "—"}</span>
-                    <span className="row" style={{ gap: 6 }}><span className="lang">{e.lang}</span>{e.foil && <span className="tag">{t("foil")}</span>}</span>
+                    <span className="row" style={{ gap: 6 }}><span className="lang">{e.lang}</span>{e.foil && <FoilTag />}</span>
                     <select value={e.coll} onChange={(ev) => moveEntries([{ key: e.k }], ev.target.value)} aria-label={t("Mover a otra colección")} title={t("Mover a otra colección")}>
                       {collections.map((c) => <option key={c.id} value={c.id}>{c.id === e.coll ? t("Mover a…") : c.name}</option>)}
                     </select>
@@ -106,7 +116,7 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
   );
 
   if (phone) return (
-    <PhoneCard card={card} list={list} onNav={(c) => { setDetails(false); onNav?.(c); }} onClose={onClose}>
+    <PhoneCard card={card} foil={foil} list={list} onNav={(c) => { setDetails(false); onNav?.(c); }} onClose={onClose}>
       <div className="mc-sum">
         <h2>{card.name}</h2>
         <span className="mc-set">{card.key}{card.rarity && RARITY_ES[card.rarity] ? <> · <Rarity r={card.rarity} />{t(RARITY_ES[card.rarity])}</> : null}</span>
@@ -116,7 +126,7 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
             const coll = collections.find((c) => c.id === e.coll);
             return (
               <span key={e.k} className="mc-chip">
-                <b>{e.q}×</b><span className="lang">{e.lang}</span>{e.foil && <span className="tag">{t("foil")}</span>}
+                <b>{e.q}×</b><span className="lang">{e.lang}</span>{e.foil && <FoilTag />}
                 <i style={{ background: coll?.color }} />{coll?.name ?? "—"}
               </span>
             );
@@ -139,10 +149,16 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
   );
 
   return (
-    <div className="overlay" onClick={onClose} role="presentation">
+    <div className={`overlay${prev || next ? " has-nav" : ""}`} onClick={onClose} role="presentation">
+      {(prev || next) && (
+        <>
+          <button className="dlg-nav l" disabled={!prev} onClick={(e) => { e.stopPropagation(); if (prev) onNav?.(prev); }} aria-label={t("Carta anterior")} title={t("Carta anterior")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+          <button className="dlg-nav r" disabled={!next} onClick={(e) => { e.stopPropagation(); if (next) onNav?.(next); }} aria-label={t("Carta siguiente")} title={t("Carta siguiente")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+        </>
+      )}
       <div className={`dialog${card.landscape ? " land" : ""}`} role="dialog" aria-modal="true" aria-label={card.name} style={{ ["--c" as string]: domainColor(card) }} onClick={(e) => e.stopPropagation()}>
         <div className="pic">
-          {big ? <img src={big} alt={card.name} /> : <CardFace card={card} />}
+          {big ? <span className="foil-box"><img src={big} alt={card.name} />{foil && <Foil />}</span> : <CardFace card={card} />}
         </div>
         <div className="body">
           <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -151,7 +167,10 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
               <h2 style={{ marginTop: 4 }}>{card.name}</h2>
               {isBanned(card) && <span className="ban-tag inline" title={t("Lista oficial de Riot")}>{t("Prohibida en Construido")}</span>}
             </div>
-            <button className="btn btn-quiet btn-sm" onClick={onClose} aria-label={t("Cerrar")}>✕</button>
+            <span className="row" style={{ flexWrap: "nowrap" }}>
+              {(prev || next) && <span className="mono muted">{i + 1} / {list!.length}</span>}
+              <button className="btn btn-quiet btn-sm" onClick={onClose} aria-label={t("Cerrar")}>✕</button>
+            </span>
           </div>
           {info}
         </div>
@@ -160,14 +179,18 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
   );
 }
 
+/** La anterior y la siguiente de la lista. */
+function around(card: Card, list?: Card[]) {
+  const i = list ? list.findIndex((c) => c.key === card.key) : -1;
+  return { i, prev: i > 0 ? list![i - 1] : null, next: i >= 0 && i < list!.length - 1 ? list![i + 1] : null };
+}
+
 const imgOf = (c: Card, custom: Record<string, string>) => custom[c.key] ?? cardImage(c, 600);
 
 /** Móvil: carta grande con la anterior y la siguiente asomando; se desliza con el dedo. */
-function PhoneCard({ card, list, onNav, onClose, children }: { card: Card; list?: Card[]; onNav: (c: Card) => void; onClose: () => void; children: React.ReactNode }) {
+function PhoneCard({ card, foil, list, onNav, onClose, children }: { card: Card; foil: boolean; list?: Card[]; onNav: (c: Card) => void; onClose: () => void; children: React.ReactNode }) {
   const custom = useStore((s) => s.cardImages);
-  const i = list ? list.findIndex((c) => c.key === card.key) : -1;
-  const prev = i > 0 ? list![i - 1] : null;
-  const next = i >= 0 && i < list!.length - 1 ? list![i + 1] : null;
+  const { i, prev, next } = around(card, list);
   const [dx, setDx] = useState(0);
   const start = useRef<{ x: number; y: number } | null>(null);
   const end = () => {
@@ -175,9 +198,13 @@ function PhoneCard({ card, list, onNav, onClose, children }: { card: Card; list?
     else if (dx > 50 && prev) onNav(prev);
     start.current = null; setDx(0);
   };
-  const slot = (c: Card | null, main = false) => (
-    <div className={`mc-slot${main ? " main" : ""}`}>
-      {c && (imgOf(c, custom) ? <img src={imgOf(c, custom)!} alt={main ? c.name : ""} draggable={false} /> : <CardFace card={c} />)}
+  const main = useRef<HTMLDivElement>(null);
+  const tilt = useTilt(main, foil);
+  const slot = (c: Card | null, isMain = false) => (
+    <div className={`mc-slot${isMain ? ` main foil-box${tilt ? "" : " foil-auto"}` : ""}`} ref={isMain ? main : undefined}>
+      {c && (imgOf(c, custom) ? <img src={imgOf(c, custom)!} alt={isMain ? c.name : ""} draggable={false}
+        onLoad={(e) => e.currentTarget.parentElement?.style.setProperty("--ar", String(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight))} /> : <CardFace card={c} />)}
+      {isMain && foil && <Foil />}
     </div>
   );
   return (

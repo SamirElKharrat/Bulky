@@ -37,7 +37,7 @@ export function SharePage({ data }: { data: SharePayload }) {
             <button key={i} className={`pcard${sel.has(i) ? " on" : ""}`} onClick={() => setSel((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; })} aria-pressed={sel.has(i)}>
               <span className="pimg">{src ? <img src={src} alt={r[1]} loading="lazy" /> : <span className="pph">{r[1]}</span>}{r[5] > 1 && <span className="pq">×{r[5]}</span>}{sel.has(i) && <span className="pchk">✓</span>}</span>
               <span className="pnm">{r[1]}</span>
-              <span className="pm"><span>{r[0]} · {r[3]}{r[4] ? " · foil" : ""}</span><b>{eur(r[6])}</b></span>
+              <span className="pm"><span>{r[0]} · {r[3]}{r[4] ? <> <span className="foil-tag">foil</span></> : null}</span><b>{eur(r[6])}</b></span>
             </button>
           );
         })}

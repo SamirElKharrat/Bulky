@@ -2,11 +2,12 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { Catalog } from "../core/catalog";
 import { norm } from "../core/catalog";
 import type { Card } from "../core/types";
-import { matches, sortItems } from "../core/cardFilter";
-import { ownedByCard, useStore } from "../core/store";
+import { RARITIES, matches, sortItems } from "../core/cardFilter";
+import { foilByCard, ownedByCard, useStore } from "../core/store";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
 import { CardRowCells, CardTile, domainColor } from "../ui/CardTile";
 import { ViewToggle } from "../ui/ViewToggle";
+import { useTableSort } from "../ui/TableSort";
 import { FilterBox, FilterPanel, useCardFilter } from "../ui/CardFilters";
 import { usePhone } from "../ui/usePhone";
 import { newestFirst } from "../core/homeSets";
@@ -16,6 +17,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
   const entries = useStore((s) => s.entries);
   const custom = useStore((s) => s.covers[setId]);
   const owned = useMemo(() => ownedByCard(entries), [entries]);
+  const foils = useMemo(() => foilByCard(entries), [entries]);
   const meta = [...cat.sets, ...cat.specials].find((s) => s.id === setId)!;
   const all = useMemo(() => cat.bySet.get(setId) ?? [], [cat, setId]);
   const items = useMemo(() => all.map((card) => ({ card, owned: !!owned.get(card.key) })), [all, owned]);
@@ -37,9 +39,15 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
 
   const ownedCount = list.filter((c) => owned.get(c.key)).length;
   const art = custom ?? meta.art;
-  // Se abre con la lista que se ve, para pasar de carta deslizando en el móvil
-  const listRef = useRef(list);
-  listRef.current = list;
+  const table = useTableSort<Card, "code" | "name" | "rune" | "energy" | "power" | "might" | "rarity" | "price" | "qty">({
+    code: (c) => c.key, name: (c) => c.name, rune: (c) => c.domains.join() || null, energy: (c) => c.energy, power: (c) => c.power, might: (c) => c.might,
+    rarity: (c) => (c.rarity ? RARITIES.indexOf(c.rarity) : null), price, qty: (c) => owned.get(c.key) ?? 0,
+  }, ctl.f.sort);
+  const { th } = table;
+  const rows = view === "list" ? table.apply(list) : list;
+  // Se abre con la lista que se ve, para pasar de una carta a otra
+  const listRef = useRef(rows);
+  listRef.current = rows;
   const onOpen = useCallback((c: Card) => openCard(c, listRef.current), [openCard]);
   const dividers = [...newestFirst(cat.sets), ...newestFirst(cat.specials)];
 
@@ -80,16 +88,16 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
           {!list.length ? (
             <div className="empty">{all.length ? t("Ninguna carta coincide con los filtros.") : meta.note ?? t("Todavía no hay cartas registradas en esta edición.")}</div>
           ) : view === "grid" ? (
-            <div className="grid">{list.map((c) => <CardTile key={c.key} card={c} qty={owned.get(c.key) ?? 0} onOpen={onOpen} />)}</div>
+            <div className="grid">{list.map((c) => <CardTile key={c.key} card={c} qty={owned.get(c.key) ?? 0} foil={foils.get(c.key)} onOpen={onOpen} />)}</div>
           ) : (
             <div className="tbl set-list">
               <table>
-                <thead><tr><th>{t("Código")}</th><th>{t("Nombre")}</th><th className="wide">{t("Runa")}</th><th className="wide">{t("Energía")}</th><th className="wide">{t("Poder")}</th><th className="wide">{t("Fuerza")}</th><th className="wide">{t("Rareza")}</th><th style={{ textAlign: "right" }}>{t("Precio")}</th><th style={{ textAlign: "right" }}>{t("Copias")}</th></tr></thead>
+                <thead><tr>{th("code", t("Código"))}{th("name", t("Nombre"))}{th("rune", t("Runa"), { className: "wide" })}{th("energy", t("Energía"), { className: "wide" })}{th("power", t("Poder"), { className: "wide" })}{th("might", t("Fuerza"), { className: "wide" })}{th("rarity", t("Rareza"), { className: "wide" })}{th("price", t("Precio"), { num: true })}{th("qty", t("Copias"), { num: true })}</tr></thead>
                 <tbody>
-                  {list.map((c) => {
+                  {rows.map((c) => {
                     const n = owned.get(c.key) ?? 0;
                     return (
-                      <tr key={c.key} className={n ? "" : "missing"} onClick={() => openCard(c)} style={{ ["--c" as string]: domainColor(c) }}>
+                      <tr key={c.key} className={n ? "" : "missing"} onClick={() => onOpen(c)} style={{ ["--c" as string]: domainColor(c) }}>
                         <CardRowCells card={c} /><td className="n r">{eur(price(c))}</td><td className="n r">{n || "–"}</td>
                       </tr>
                     );

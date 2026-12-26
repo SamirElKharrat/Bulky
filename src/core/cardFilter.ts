@@ -18,7 +18,7 @@ export interface FilterOptions { domains: Domain[]; energy: boolean; types: stri
 
 export const COSTS = ["0", "1", "2", "3", "4", "5", "6", "7+"];
 const TYPES = ["unit", "champion", "spell", "gear", "legend", "battlefield", "rune", "token"];
-const RARITIES = ["common", "uncommon", "rare", "epic", "showcase", "promo"];
+export const RARITIES = ["common", "uncommon", "rare", "epic", "showcase", "promo"];
 
 export const emptyFilter = (): CardFilter => ({ sort: "", domains: new Set(), costs: new Set(), types: new Set(), rarities: new Set(), sets: new Set(), langs: new Set(), foil: "", own: "" });
 
@@ -62,6 +62,15 @@ export function matches(f: CardFilter, { card: c, lang, foil, owned }: FilterIte
   if (f.foil && (f.foil === "foil") !== !!foil) return false;
   if (f.own && (f.own === "owned") !== !!owned) return false;
   return true;
+}
+
+/** Ordena por una columna. Lo que no tiene valor (sin precio, sin coste) va siempre al final. */
+export function sortRows<T>(list: T[], get: (x: T) => string | number | null | undefined, dir: 1 | -1): T[] {
+  return [...list].sort((a, b) => {
+    const x = get(a), y = get(b);
+    if (x == null || y == null) return Number(x == null) - Number(y == null);
+    return dir * (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true }));
+  });
 }
 
 export function sortItems<T>(list: T[], sort: SortBy, get: { name: (x: T) => string; price: (x: T) => number | null; qty: (x: T) => number }): T[] {

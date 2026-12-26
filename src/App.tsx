@@ -14,6 +14,9 @@ import { SearchView } from "./views/SearchView";
 import { useNews } from "./core/news";
 import { CardDialog } from "./ui/CardDialog";
 import { AskCollection } from "./ui/CardTile";
+import { ToastHost } from "./ui/Toast";
+import { followPointer } from "./ui/Foil";
+import { dailyCopy } from "./core/autoBackup";
 import { SettingsPanel, TEXT_SIZES } from "./ui/SettingsPanel";
 import { usePrices } from "./core/prices";
 import { restoreAddList, useAddList } from "./core/addList";
@@ -75,6 +78,16 @@ export default function App() {
   useEffect(() => startSync(), []);
   const [hydrated, setHydrated] = useState(() => useStore.persist.hasHydrated());
   useEffect(() => useStore.persist.onFinishHydration(() => setHydrated(true)), []);
+  // Brillo de las cartas foil
+  useEffect(followPointer, []);
+  // Una copia automática al día en este aparato (al abrir o al volver a la app)
+  useEffect(() => {
+    if (!hydrated) return;
+    const save = () => { if (!document.hidden) dailyCopy().catch(() => undefined); };
+    save();
+    document.addEventListener("visibilitychange", save);
+    return () => document.removeEventListener("visibilitychange", save);
+  }, [hydrated]);
   // Pantalla de carga (está en index.html): se va cuando ya hay catálogo y tus datos.
   useEffect(() => {
     if (!((cat && hydrated) || error)) return;
@@ -151,11 +164,11 @@ export default function App() {
   }, []);
   // La lista sin guardar de «Añadir cartas» / escáner vuelve al abrir la app
   useEffect(() => { if (cat) void restoreAddList(cat); }, [cat]);
-  // list: las cartas que se veían, para pasar de una a otra en el móvil
+  // list: las cartas que se veían, para pasar de una a otra (sin repetidas)
   const [cardList, setCardList] = useState<Card[] | undefined>();
   // coll: colección abierta al pulsar la carta (Añadir y Quitar van ahí)
   const [cardColl, setCardCollCtx] = useState<string | undefined>();
-  const openCard = useCallback((c: Card, list?: Card[], coll?: string) => { setCard(c); setCardList(list); setCardCollCtx(coll); }, []);
+  const openCard = useCallback((c: Card, list?: Card[], coll?: string) => { setCard(c); setCardList(list && [...new Map(list.map((x) => [x.key, x])).values()]); setCardCollCtx(coll); }, []);
 
   const nav = (label: string, v: View, active: boolean, extra?: React.ReactNode) => (
     <button key={label} aria-current={active ? "page" : undefined} onClick={() => go(v)}>{label}{extra}</button>
@@ -250,6 +263,7 @@ export default function App() {
       </main>
       {card && <CardDialog key={card.key} card={card} list={cardList} coll={cardColl} onNav={setCard} onClose={() => setCard(null)} />}
       <AskCollection />
+      <ToastHost />
     </div>
   );
 }

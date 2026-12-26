@@ -8,7 +8,8 @@ import { LANGS } from "../core/types";
 import { useStore } from "../core/store";
 import { confirmItem, pendingCount, pendingText, saveAddList, useAddList } from "../core/addList";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
-import { domainColor, CardFace } from "../ui/CardTile";
+import { domainColor, CardFace, FoilTag } from "../ui/CardTile";
+import { notifyUndo } from "../ui/Toast";
 import { DestinationDialog } from "../ui/CollectionDialog";
 import { Energy, Might, Power, Rarity, Runes, TYPE_ES, VARIANT_ES } from "../ui/icons";
 import { t } from "../core/i18n";
@@ -16,7 +17,6 @@ import { t } from "../core/i18n";
 
 /** Escribir código → ver la carta → Intro la pasa a la lista → añadir toda la lista. */
 export function AddView({ cat }: { cat: Catalog }) {
-  const undo = useStore((s) => s.undoLastBatch);
   const lastLang = useStore((s) => s.lastLang);
   const setLastLang = useStore((s) => s.setLastLang);
   const [text, setText] = useState("");
@@ -24,7 +24,6 @@ export function AddView({ cat }: { cat: Catalog }) {
   const [foil, setFoil] = useState(false);
   const list = useAddList((s) => s.list);
   const setList = useAddList((s) => s.setList);
-  const [done, setDone] = useState<string | null>(null);
   const [warn, setWarn] = useState<string | null>(null);
   const [mode, setMode] = useState<"one" | "paste">("one");
   const [paste, setPaste] = useState("");
@@ -52,7 +51,7 @@ export function AddView({ cat }: { cat: Catalog }) {
       return out;
     });
     setPaste(missing.map((m) => m.line).join("\n"));
-    setPicks({}); setDone(null);
+    setPicks({});
   };
 
   useEffect(() => refocus(), []);
@@ -69,7 +68,7 @@ export function AddView({ cat }: { cat: Catalog }) {
       const it = { ...l[i], qty: l[i].qty + qty };
       return [it, ...l.filter((_, j) => j !== i)];
     });
-    setText(""); setSel(0); setDone(null);
+    setText(""); setSel(0);
   };
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -96,7 +95,7 @@ export function AddView({ cat }: { cat: Catalog }) {
   };
   const saveTo = (coll: string) => {
     const r = saveAddList(coll);
-    if (r.ok) setDone(r.text); else setWarn(pendingText(r.pending));
+    if (r.ok) notifyUndo(r.text, t("Lote deshecho.")); else setWarn(pendingText(r.pending));
     setChoosing(false); refocus();
   };
   const bump = (i: number, d: number) => setList((l) => l.flatMap((it, j) => (j !== i ? [it] : it.qty + d > 0 ? [{ ...it, qty: it.qty + d }] : [])));
@@ -180,7 +179,7 @@ export function AddView({ cat }: { cat: Catalog }) {
                     <Runes ds={card.domains} /><Rarity r={card.rarity} />
                     {card.variant !== "normal" && <span className="tag">{t(VARIANT_ES[card.variant])}</span>}
                   </span>
-                  <span className="meta"><span className="lang">{lastLang}</span>{foil && <span className="tag">foil</span>}{qty > 1 && <span className="mono">×{qty}</span>}</span>
+                  <span className="meta"><span className="lang">{lastLang}</span>{foil && <FoilTag />}{qty > 1 && <span className="mono">×{qty}</span>}</span>
                 </div>
                 <span className="enter">{t("Intro")} ↵</span>
               </div>
@@ -207,7 +206,6 @@ export function AddView({ cat }: { cat: Catalog }) {
             </div>
           </div>
           {warn && pendingCount() > 0 && <div className="notice">{warn}</div>}
-          {done && <div className="notice">{done}<button className="btn btn-sm" onClick={() => { undo(); setDone(t("Lote deshecho.")); }}>{t("Deshacer")}</button></div>}
           {!list.length && <div className="empty" style={{ padding: 16 }}>{t("La lista está vacía. Escribe un código arriba y pulsa Intro.")}</div>}
           {list.map((it, i) => (
             <div key={`${it.card.key}|${it.lang}|${it.foil}|${i}`} className={it.options ? "qrow-pend" : undefined}>
@@ -215,7 +213,7 @@ export function AddView({ cat }: { cat: Catalog }) {
               <Runes ds={it.card.domains.slice(0, 1)} />
               <span className="mono">{it.card.key}</span>
               <span className="nm">{it.card.name}</span>
-              <span className="row" style={{ gap: 4, flexWrap: "nowrap" }}><span className="lang">{it.lang}</span>{it.foil && <span className="tag">foil</span>}</span>
+              <span className="row" style={{ gap: 4, flexWrap: "nowrap" }}><span className="lang">{it.lang}</span>{it.foil && <FoilTag />}</span>
               <span className="stepper"><button onClick={() => bump(i, -1)} aria-label={t("Quitar una copia")}>−</button><span>{it.qty}</span><button onClick={() => bump(i, 1)} aria-label={t("Añadir una copia")}>+</button></span>
               <button className="btn btn-quiet btn-sm" onClick={() => bump(i, -it.qty)} aria-label={t("Quitar de la lista")}>✕</button>
             </div>

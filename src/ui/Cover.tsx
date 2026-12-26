@@ -3,6 +3,7 @@ import type { SetMeta } from "../core/types";
 import { resizeImage } from "../core/exporters";
 import { useStore } from "../core/store";
 import { eur } from "../core/prices";
+import { notify } from "./Toast";
 import { locale, t } from "../core/i18n";
 
 /** Qué parte de la expansión tienes, de 0 a 100. */
@@ -34,7 +35,7 @@ export function Cover({ set, owned, copies, value, onOpen }: { set: SetMeta; own
 
   const pick = async (f?: File) => {
     if (!f) return;
-    try { setCover(set.id, await resizeImage(f)); } catch (e) { alert((e as Error).message); }
+    try { setCover(set.id, await resizeImage(f)); } catch (e) { notify((e as Error).message, true); }
   };
 
   return (
