@@ -111,7 +111,7 @@ export function usePrice(cardKey: string, foil = false): number | null {
   return priceOf(p, profile, foil);
 }
 
-export const eur = (v: number | null | undefined) => (v == null ? "—" : `${v.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`);
+export const eur = (v: number | null | undefined) => (v == null ? "—" : `${v.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" as unknown as boolean })} €`);
 
 /* ------------------------------------------------------------------ */
 

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { create } from "zustand";
 import { useStore, type Batch } from "../core/store";
 import { t } from "../core/i18n";
+import { Ic } from "./icons";
 
 interface Toast { id: number; text: string; bad?: boolean; batch?: Batch | null; done?: string }
 const useToast = create<{ toast: Toast | null }>(() => ({ toast: null }));
@@ -29,7 +30,7 @@ export function ToastHost() {
       <span>{toast.text}</span>
       {/* Solo mientras ese lote siga siendo el último: después ya no se puede deshacer sin equivocarse */}
       {toast.batch && toast.batch === batch && <button onClick={() => { undo(); notify(toast.done ?? ""); }}>{t("Deshacer")}</button>}
-      <button className="toast-x" onClick={() => useToast.setState({ toast: null })} aria-label={t("Cerrar aviso")}>✕</button>
+      <button className="toast-x" onClick={() => useToast.setState({ toast: null })} aria-label={t("Cerrar aviso")}><Ic n="x" /></button>
     </div>
   );
 }

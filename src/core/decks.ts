@@ -442,4 +442,101 @@ export async function importDeck(cat: Catalog, input: string, name: string): Pro
   return parseText(cat, text, name, fromTcgArena ? "TCG Arena" : /\[[A-Z]{3}-/.test(text) ? "RiftAtlas" : t("texto (Piltover Archive / RiftAtlas)"));
 }
 
+/* ------------------------------------------------------------------ */
+/* Diseños, importar sobre un mazo y comparar                         */
+/* ------------------------------------------------------------------ */
+
+/** Todas las impresiones de una carta (normal, alt art, firmada…): mismo nombre y tipo. */
+export function printsOf(cat: Catalog, card: Card): Card[] {
+  const n = norm(card.name);
+  return cat.cards.filter((c) => !c.token && c.type === card.type && norm(c.name) === n);
+}
+
+/** Cambia el diseño de una carta del mazo: sus copias pasan a la otra impresión. */
+export function swapPrint(zones: Deck["zones"], zone: Zone, from: string, to: string) {
+  const n = zones[zone][from];
+  if (!n || from === to) return;
+  delete zones[zone][from];
+  zones[zone][to] = (zones[zone][to] ?? 0) + n;
+}
+
+/**
+ * Junta un mazo importado con uno que ya existe.
+ * "replace": se queda solo con lo importado. "add": suma copias; la leyenda y el campeón
+ * importados solo entran si el mazo no tenía.
+ */
+export function mergeDeck(base: Deck, imported: Deck, mode: "add" | "replace"): Deck {
+  if (mode === "replace") return { ...base, zones: structuredClone(imported.zones), updatedAt: Date.now() };
+  const zones = structuredClone(base.zones);
+  for (const z of ZONES) {
+    if ((z.id === "legend" || z.id === "champion") && Object.keys(zones[z.id]).length) continue;
+    for (const [k, q] of Object.entries(imported.zones[z.id] ?? {})) zones[z.id][k] = (zones[z.id][k] ?? 0) + q;
+  }
+  return { ...base, zones, updatedAt: Date.now() };
+}
+
+export interface DiffRow { group: string; card: Card; a: number; b: number; design: boolean }
+
+/** Diferencias entre dos mazos, por nombre de carta. `design`: mismas copias pero otra impresión. */
+export function compareDecks(cat: Catalog, a: Deck, b: Deck): DiffRow[] {
+  const groupOf = (z: Zone) => (z === "champion" ? "main" : z);
+  const tally = (d: Deck) => {
+    const m = new Map<string, { card: Card; n: number; keys: Set<string> }>();
+    for (const z of ZONES) for (const [k, q] of Object.entries(d.zones[z.id] ?? {})) {
+      const card = cat.byKey.get(k);
+      if (!card || q <= 0) continue;
+      const id = `${groupOf(z.id)}|${norm(card.name)}`;
+      const cur = m.get(id) ?? { card, n: 0, keys: new Set<string>() };
+      cur.n += q; cur.keys.add(k); m.set(id, cur);
+    }
+    return m;
+  };
+  const ta = tally(a), tb = tally(b), out: DiffRow[] = [];
+  for (const id of new Set([...ta.keys(), ...tb.keys()])) {
+    const x = ta.get(id), y = tb.get(id);
+    const design = !!x && !!y && [...x.keys].sort().join() !== [...y.keys].sort().join();
+    if ((x?.n ?? 0) === (y?.n ?? 0) && !design) continue;
+    out.push({ group: id.split("|")[0], card: (x ?? y)!.card, a: x?.n ?? 0, b: y?.n ?? 0, design });
+  }
+  return out.sort((p, q) => p.card.name.localeCompare(q.card.name));
+}
+
+export interface DeckOverlap {
+  same: number; total: number; pct: number;
+  zones: { zone: Zone; same: number; total: number }[];
+  /** Cartas del mazo (principal + campeón) por coste: 0…6 y 7+. */
+  curve: { a: number[]; b: number[] };
+}
+
+/** Cuánto se parecen dos mazos: copias en común (por nombre), por zona y curva de coste. */
+export function deckOverlap(cat: Catalog, a: Deck, b: Deck): DeckOverlap {
+  const byName = (d: Deck, z: Zone) => {
+    const m = new Map<string, number>();
+    for (const [k, q] of Object.entries(d.zones[z] ?? {})) {
+      const c = cat.byKey.get(k);
+      if (c && q > 0) m.set(norm(c.name), (m.get(norm(c.name)) ?? 0) + q);
+    }
+    return m;
+  };
+  const zones: DeckOverlap["zones"] = [];
+  for (const z of ZONES) {
+    const ma = byName(a, z.id), mb = byName(b, z.id);
+    let same = 0, ta = 0, tb = 0;
+    for (const v of ma.values()) ta += v;
+    for (const v of mb.values()) tb += v;
+    for (const [n, v] of ma) same += Math.min(v, mb.get(n) ?? 0);
+    if (ta || tb) zones.push({ zone: z.id, same, total: Math.max(ta, tb) });
+  }
+  const curveOf = (d: Deck) => {
+    const out = Array(8).fill(0);
+    for (const z of ["main", "champion"] as Zone[]) for (const [k, q] of Object.entries(d.zones[z] ?? {})) {
+      const c = cat.byKey.get(k);
+      if (c && c.energy != null) out[Math.min(7, c.energy)] += q;
+    }
+    return out;
+  };
+  const same = zones.reduce((x, z) => x + z.same, 0), total = zones.reduce((x, z) => x + z.total, 0);
+  return { same, total, pct: total ? Math.round((same / total) * 100) : 100, zones, curve: { a: curveOf(a), b: curveOf(b) } };
+}
+
 export { DOMAINS };

@@ -34,7 +34,7 @@ export function SyncBadge({ onSignIn }: { onSignIn: () => void }) {
   };
   return (
     <>
-      <button className={`sync-badge s-${status}`} onClick={() => void run()} aria-busy={working} title={`${label[status]} · ${t("Sincronizar ahora")}`} aria-label={`${label[status]} · ${t("Sincronizar ahora")}`}>
+      <button className={`sync-badge s-${status}`} onClick={() => void run()} aria-busy={working} title={`${label[status]}, ${t("Sincronizar ahora")}`} aria-label={`${label[status]}, ${t("Sincronizar ahora")}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z" /></svg>
         {status !== "ok" && <i />}
       </button>

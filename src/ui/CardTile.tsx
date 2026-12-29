@@ -120,7 +120,7 @@ export const CardTile = memo(function CardTile({ card, qty, foil = 0, onOpen, qu
         <button onClick={() => quickAdd(card, 1, coll)} aria-label={t("Añadir una copia de {name}", { name: card.name })} title={t("Añadir una")}>+</button>
       </span>
     )}
-    <button className={`card${qty ? "" : " missing"}${card.landscape ? " land" : ""}`} style={{ ["--c" as string]: domainColor(card) }} onClick={() => onOpen(card)} title={`${card.key} · ${card.name}`}>
+    <button className={`card${qty ? "" : " missing"}${card.landscape ? " land" : ""}`} style={{ ["--c" as string]: domainColor(card) }} onClick={() => onOpen(card)} title={`${card.key}, ${card.name}`}>
       <div className="img">
         <CardFace card={card} w={card.landscape ? 420 : 300} wait />
         {looksFoil(card, foil) && <Foil />}

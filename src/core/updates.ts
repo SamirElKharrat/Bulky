@@ -15,6 +15,19 @@ export const UPDATE_REPO = GITHUB_REPO;
 /** Lista de cambios que se ve en Ajustes. La primera es la versión actual. */
 export const CHANGELOG: { version: string; items: string[] }[] = [
   {
+    version: "0.8.0",
+    items: [
+      N("Primer inicio con los ajustes básicos"),
+      N("Elige el diseño de cada carta de tus mazos"),
+      N("Compara dos mazos y mira en qué cambian"),
+      N("Importa una lista dentro de un mazo ya creado"),
+      N("Las cartas foil brillan y se distinguen con su etiqueta"),
+      N("Una copia automática al día, y otra antes de restaurar"),
+      N("Ordena las listas pulsando el título de cada columna"),
+      N("Diseño más limpio en toda la app, con las cartas de Colecciones más a mano"),
+    ],
+  },
+  {
     version: "0.7.1",
     items: [
       N("En el móvil, las expansiones en cuadraditos con la última en grande"),

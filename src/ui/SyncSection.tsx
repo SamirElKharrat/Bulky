@@ -1,16 +1,10 @@
-import { isAndroid, isTauri } from "../core/platform";
+import { isTauri } from "../core/platform";
 import { useEffect, useState } from "react";
 import { useStore } from "../core/store";
 import { locale, t } from "../core/i18n";
-import { getDriveApi, restoreOld, signedIn, syncNow, useSync } from "../core/sync/engine";
+import { cancelSignIn, defaultDeviceName, ensureDeviceName, signInWithGoogle } from "../core/sync/account";
+import { getDriveApi, restoreOld, syncNow, useSync } from "../core/sync/engine";
 import { recentOlds, type OldVersion } from "../core/sync/drive";
-
-/** Nombre que se propone para este aparato: «Móvil» en Android y el nombre del equipo en el PC. */
-async function defaultDeviceName(): Promise<string> {
-  if (isAndroid()) return t("Móvil");
-  const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<string>("device_name");
-}
 
 const fmt = (d: string | number) => new Date(d).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -26,9 +20,8 @@ export function SyncSection({ heading = true }: { heading?: boolean } = {}) {
 
   // Solo al abrir, si aún no tiene nombre. Mientras lo editas puede quedarse vacío sin que se rellene solo.
   useEffect(() => {
-    if (!isTauri() || useStore.getState().sync.deviceName) return;
-    defaultDeviceName().then((n) => setSync({ deviceName: n })).catch(() => undefined);
-  }, [setSync]);
+    if (isTauri()) ensureDeviceName().catch(() => undefined);
+  }, []);
 
   const run = async (f: () => Promise<void>) => {
     setBusy(true); setMsg(null);
@@ -39,12 +32,10 @@ export function SyncSection({ heading = true }: { heading?: boolean } = {}) {
   };
   const signIn = () => run(async () => {
     setWaiting(true);
-    const { invoke } = await import("@tauri-apps/api/core");
-    await signedIn(await invoke<string>("google_sign_in"));
+    await signInWithGoogle();
   });
-  const cancel = () => import("@tauri-apps/api/core").then(({ invoke }) => invoke("google_sign_in_cancel")).catch(() => undefined);
   const signIn_ = (primary: boolean) => waiting
-    ? <button className="btn btn-sm" onClick={cancel}>{t("Cancelar")}</button>
+    ? <button className="btn btn-sm" onClick={cancelSignIn}>{t("Cancelar")}</button>
     : <button className={`btn btn-sm${primary ? " btn-primary" : ""}`} disabled={busy} onClick={signIn}>{t("Entrar con Google")}</button>;
   const signOut = () => run(async () => {
     const { invoke } = await import("@tauri-apps/api/core");

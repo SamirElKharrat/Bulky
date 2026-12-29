@@ -9,7 +9,7 @@ import { CardFace, FoilTag, domainColor, quickAdd } from "./CardTile";
 import { Foil, looksFoil, useTilt } from "./Foil";
 import { isBanned } from "../core/bans";
 import { t } from "../core/i18n";
-import { CHAMPION_UNIT, CardText, DOMAIN_ES, Energy, Might, Power, Rarity, Runes, TYPE_ES, VARIANT_ES, RARITY_ES } from "./icons";
+import { CHAMPION_UNIT, CardText, DOMAIN_ES, Energy, Might, Power, Rarity, Runes, TYPE_ES, VARIANT_ES, RARITY_ES, GAP, Ic } from "./icons";
 
 /**
  * Ficha de una carta. En el móvil: la carta grande (se pasa a la anterior o la siguiente deslizando)
@@ -62,7 +62,7 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
             <div><dt>{t("Tipo")}</dt><dd>{card.supertype === "champion" && card.type !== "legend" ? t(CHAMPION_UNIT) : TYPE_ES[card.type] ? t(TYPE_ES[card.type]) : card.type}</dd></div>
             {card.energy != null && <div><dt>{t("Coste")}</dt><dd><Energy value={card.energy} />{card.power ? <Power value={card.power} d={card.domains[0]} /> : null}</dd></div>}
             {card.might != null && <div><dt>{t("Fuerza")}</dt><dd><Might value={card.might} /></dd></div>}
-            {card.domains.length > 0 && <div><dt>{t("Dominio")}</dt><dd><Runes ds={card.domains} size="" /><span>{card.domains.map((d) => t(DOMAIN_ES[d])).join(" · ")}</span></dd></div>}
+            {card.domains.length > 0 && <div><dt>{t("Dominio")}</dt><dd><Runes ds={card.domains} size="" /><span>{card.domains.map((d) => t(DOMAIN_ES[d])).join(GAP)}</span></dd></div>}
             {card.rarity && RARITY_ES[card.rarity] && <div><dt>{t("Rareza")}</dt><dd><Rarity r={card.rarity} />{t(RARITY_ES[card.rarity])}</dd></div>}
             {card.player && <div><dt>{t("Jugador")}</dt><dd>{card.player}</dd></div>}
           </dl>
@@ -81,7 +81,7 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
           {/* En el móvil las copias se cambian con Añadir y Quitar */}
           {!phone && (
           <div className="field">
-            <span className="lbl">{t("Mis copias · {n}", { n: total })}</span>
+            <span className="lbl">{t("Mis copias ({n})", { n: total })}</span>
             {!mine.length && <span className="muted">{t("Aún no la tienes.")}</span>}
             <div className="copies4">
               {mine.map((e) => {
@@ -119,7 +119,7 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
     <PhoneCard card={card} foil={foil} list={list} onNav={(c) => { setDetails(false); onNav?.(c); }} onClose={onClose}>
       <div className="mc-sum">
         <h2>{card.name}</h2>
-        <span className="mc-set">{card.key}{card.rarity && RARITY_ES[card.rarity] ? <> · <Rarity r={card.rarity} />{t(RARITY_ES[card.rarity])}</> : null}</span>
+        <span className="mc-set">{card.key}{card.rarity && RARITY_ES[card.rarity] ? <>{GAP}<Rarity r={card.rarity} />{t(RARITY_ES[card.rarity])}</> : null}</span>
         {isBanned(card) && <span className="ban-tag inline">{t("Prohibida en Construido")}</span>}
         <div className="mc-chips">
           {mine.length ? mine.map((e) => {
@@ -133,7 +133,7 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
           }) : <span className="muted">{t("Aún no la tienes.")}</span>}
         </div>
         <span className="mc-price">
-          {price ? <><b>{t(PROFILES.find((p) => p.id === profile)!.label)}</b> {eur(priceOf(price, profile))}{priceOf(price, profile, true) != null && <span className="muted"> · {t("Foil")} {eur(priceOf(price, profile, true))}</span>}</>
+          {price ? <><b>{t(PROFILES.find((p) => p.id === profile)!.label)}</b> {eur(priceOf(price, profile))}{priceOf(price, profile, true) != null && <span className="muted">{GAP}{t("Foil")} {eur(priceOf(price, profile, true))}</span>}</>
             : <span className="muted">{t("Sin precio en Cardmarket.")}</span>}
         </span>
       </div>
@@ -163,13 +163,13 @@ export function CardDialog({ card, onClose, list, onNav, coll }: { card: Card; o
         <div className="body">
           <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
-              <span className="lbl">{card.key}{card.variant !== "normal" ? ` · ${VARIANT_ES[card.variant] ? t(VARIANT_ES[card.variant]) : card.variant}` : ""}</span>
+              <span className="lbl">{card.key}{card.variant !== "normal" ? `${GAP}${VARIANT_ES[card.variant] ? t(VARIANT_ES[card.variant]) : card.variant}` : ""}</span>
               <h2 style={{ marginTop: 4 }}>{card.name}</h2>
               {isBanned(card) && <span className="ban-tag inline" title={t("Lista oficial de Riot")}>{t("Prohibida en Construido")}</span>}
             </div>
             <span className="row" style={{ flexWrap: "nowrap" }}>
               {(prev || next) && <span className="mono muted">{i + 1} / {list!.length}</span>}
-              <button className="btn btn-quiet btn-sm" onClick={onClose} aria-label={t("Cerrar")}>✕</button>
+              <button className="btn btn-quiet btn-sm" onClick={onClose} aria-label={t("Cerrar")}><Ic n="x" /></button>
             </span>
           </div>
           {info}

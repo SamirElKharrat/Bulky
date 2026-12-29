@@ -4,7 +4,7 @@ import { countFilters, emptyFilter, filterOptions, pruneFilter, COSTS, type Card
 import { newestFirst } from "../core/homeSets";
 import { DOMAINS } from "../core/types";
 import { t, N } from "../core/i18n";
-import { CHAMPION_UNIT, DOMAIN_ES, RARITY_ES, TYPE_ES } from "./icons";
+import { CHAMPION_UNIT, DOMAIN_ES, RARITY_ES, TYPE_ES, GAP } from "./icons";
 import { MultiSelect } from "./MultiSelect";
 
 export interface FilterCtl { f: CardFilter; options: FilterOptions; n: number; set: (p: Partial<CardFilter>) => void; clear: () => void }
@@ -17,13 +17,13 @@ export function useCardFilter(items: FilterItem[], initial?: () => Partial<CardF
   return { f, options, n: countFilters(f), set: (p) => setRaw((s) => ({ ...s, ...p })), clear: () => setRaw((s) => ({ ...emptyFilter(), sort: s.sort })) };
 }
 
-const SORTS: { id: SortBy; label: string }[] = [
+export const SORTS: { id: SortBy; label: string }[] = [
   { id: "desc", label: N("Más caras primero") }, { id: "asc", label: N("Más baratas primero") }, { id: "name", label: N("Por nombre") }, { id: "qty", label: N("Más copias primero") },
 ];
 const flip = <T,>(s: Set<T>, v: T) => { const n = new Set(s); n.has(v) ? n.delete(v) : n.add(v); return n; };
 
 /** Los filtros de cartas, iguales en Expansiones, Colecciones, Mazos y Ventas. Nada marcado = todo. */
-export function FilterPanel({ ctl, cat, className = "", children }: { ctl: FilterCtl; cat: Catalog; className?: string; children?: ReactNode }) {
+export function FilterPanel({ ctl, cat, className = "", sort = true, children }: { ctl: FilterCtl; cat: Catalog; className?: string; sort?: boolean; children?: ReactNode }) {
   const { f, options: o, set, n, clear } = ctl;
   const id = useId();
   const sets = [...newestFirst(cat.sets), ...newestFirst(cat.specials)].filter((s) => o.sets.includes(s.id));
@@ -37,11 +37,11 @@ export function FilterPanel({ ctl, cat, className = "", children }: { ctl: Filte
   );
   return (
     <div className={`cf ${className}`}>
-      {one<CardFilter["sort"]>(t("Ordenar"), f.sort, SORTS, (sort) => set({ sort }))}
+      {sort && one<CardFilter["sort"]>(t("Ordenar"), f.sort, SORTS, (sort) => set({ sort }))}
       {o.own && one<CardFilter["own"]>(t("Mostrar"), f.own, [{ id: "owned", label: N("Solo las que tengo") }, { id: "missing", label: N("Solo las que me faltan") }], (own) => set({ own }))}
       {sets.length > 1 && (
         <div className="field"><label className="lbl" htmlFor={`${id}s`}>{t("Expansión")}</label>
-          <MultiSelect id={`${id}s`} all={t("Todas")} value={f.sets} onChange={(v) => set({ sets: v })} options={sets.map((s) => ({ value: s.id, label: `${s.id} · ${s.name}` }))} /></div>
+          <MultiSelect id={`${id}s`} all={t("Todas")} value={f.sets} onChange={(v) => set({ sets: v })} options={sets.map((s) => ({ value: s.id, label: `${s.id}${GAP}${s.name}` }))} /></div>
       )}
       {o.domains.length > 0 && (
         <div className="field"><span className="lbl">{t("Runa")}</span>

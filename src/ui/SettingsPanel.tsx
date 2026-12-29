@@ -12,6 +12,7 @@ import { usePhone } from "./usePhone";
 import { isAndroid } from "../core/platform";
 import { useScanPrefs } from "../core/scan/prefs";
 import { N, UI_LANGS, locale, setUiLang, t, useUiLang } from "../core/i18n";
+import { GAP, Ic } from "./icons";
 
 export type TextSize = "normal" | "large" | "xlarge";
 export const TEXT_SIZES: { id: TextSize; label: string; zoom: number }[] = [
@@ -22,12 +23,12 @@ export const TEXT_SIZES: { id: TextSize; label: string; zoom: number }[] = [
 
 type SectionId = "apariencia" | "precios" | "datos" | "cuenta" | "acerca";
 /** Secciones de Ajustes. Para añadir opciones nuevas: una fila en su sección, o una sección nueva aquí. */
-const SECTIONS: { id: SectionId; label: string; hint: string }[] = [
-  { id: "apariencia", label: N("Apariencia"), hint: N("Idioma, tema, color y texto") },
-  { id: "precios", label: N("Precios"), hint: N("Precio de Cardmarket que se muestra") },
-  { id: "datos", label: N("Tus datos"), hint: N("Copia de seguridad") },
-  { id: "cuenta", label: N("Cuenta"), hint: N("Google Drive y sincronización") },
-  { id: "acerca", label: N("Acerca de"), hint: N("Versión y actualizaciones") },
+const SECTIONS: { id: SectionId; label: string }[] = [
+  { id: "apariencia", label: N("Apariencia") },
+  { id: "precios", label: N("Precios") },
+  { id: "datos", label: N("Tus datos") },
+  { id: "cuenta", label: N("Cuenta") },
+  { id: "acerca", label: N("Acerca de") },
 ];
 
 /**
@@ -53,9 +54,9 @@ export function SettingsPanel({ cat, onClose }: { cat: Catalog | null; onClose: 
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-t" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head set-head">
-          {phone && current && <button className="btn btn-quiet btn-sm set-back" onClick={() => setPicked(null)} aria-label={t("Volver a Ajustes")}>‹</button>}
+          {phone && current && <button className="btn btn-quiet btn-sm set-back" onClick={() => setPicked(null)} aria-label={t("Volver a Ajustes")}><Ic n="left" /></button>}
           <h2 id="settings-t">{title}</h2>
-          <button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label={t("Cerrar ajustes")}>✕</button>
+          <button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label={t("Cerrar ajustes")}><Ic n="x" /></button>
         </div>
         <div className="set-layout">
           {(!phone || !current) && (
@@ -63,7 +64,6 @@ export function SettingsPanel({ cat, onClose }: { cat: Catalog | null; onClose: 
               {SECTIONS.map((x) => (
                 <button key={x.id} aria-current={current === x.id ? "page" : undefined} onClick={() => setPicked(x.id)}>
                   <span className="set-nav-t">{t(x.label)}{x.id === "acerca" && updateReady && <i className="upd-dot" aria-label={t("Hay una versión nueva")} />}</span>
-                  <small>{t(x.hint)}</small>
                 </button>
               ))}
             </nav>
@@ -109,7 +109,7 @@ function AppearanceSection() {
         </div>
       </div>
       <div className="set-line">
-        <span className="set-name">{t("Color")}<small>{t("Color de los botones y detalles de la app")}</small></span>
+        <span className="set-name">{t("Color")}</span>
         <div className="swatches sm" role="radiogroup" aria-label={t("Color de la app")}>
           {COLL_COLORS.map((c) => <button key={c} role="radio" aria-checked={accent === c} className={`sw${accent === c ? " on" : ""}`} style={{ background: c }} onClick={() => setAccent(c)} aria-label={t("Color {c}", { c })} />)}
         </div>
@@ -137,7 +137,7 @@ function PricesSection({ cat }: { cat: Catalog | null }) {
         </div>
       </div>
       <div className="set-line">
-        <span className="set-name">{t("Actualizados")}<small>{createdAt ? t("{fecha} · {n} cartas", { fecha: fmt(createdAt), n: map.size }) : status === "loading" ? t("Cargando…") : t("Sin descargar")}</small></span>
+        <span className="set-name">{t("Actualizados")}<small>{createdAt ? t("{fecha}, {n} cartas", { fecha: fmt(createdAt), n: map.size }) : status === "loading" ? t("Cargando…") : t("Sin descargar")}</small></span>
         {canRefreshPrices()
           ? <button className="btn btn-sm" disabled={status === "updating" || !cat} onClick={() => cat && refresh(cat)}>{status === "updating" ? t("Descargando…") : t("Actualizar")}</button>
           : <small className="muted">{t("Solo en la app de escritorio")}</small>}
@@ -175,7 +175,7 @@ function AboutSection({ cat }: { cat: Catalog | null }) {
     <>
       <div className="set-box">
         <div className="set-line">
-          <span className="set-name">Bulky {APP_VERSION}<small>{cat ? t("Catálogo de {n} cartas · {fecha}", { n: cat.cards.length, fecha: new Date(cat.fetchedAt).toLocaleDateString(locale()) }) : ""}</small></span>
+          <span className="set-name">Bulky {APP_VERSION}<small>{cat ? t("Catálogo de {n} cartas, {fecha}", { n: cat.cards.length, fecha: new Date(cat.fetchedAt).toLocaleDateString(locale()) }) : ""}</small></span>
           <div className="row" style={{ gap: 6 }}>
             <button className="btn btn-sm" onClick={() => setShowLog(true)}>{t("Novedades")}</button>
             <button className="btn btn-sm" onClick={() => upd.check()} disabled={upd.status === "checking"}>{upd.status === "checking" ? t("Buscando…") : t("Buscar actualizaciones")}</button>
@@ -241,11 +241,11 @@ function ChangelogDialog({ onClose }: { onClose: () => void }) {
       <div className="confirm changelog" role="dialog" aria-modal="true" aria-labelledby="log-t" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h2 id="log-t">{t("Novedades")}</h2>
-          <button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label={t("Cerrar novedades")}>✕</button>
+          <button className="btn btn-quiet btn-sm close-x" onClick={onClose} aria-label={t("Cerrar novedades")}><Ic n="x" /></button>
         </div>
         {CHANGELOG.map((v) => (
           <div key={v.version} className="log-ver">
-            <span className="log-tag mono">{v.version}{v.version === APP_VERSION ? ` · ${t("tu versión")}` : ""}</span>
+            <span className="log-tag mono">{v.version}{v.version === APP_VERSION ? `${GAP}${t("tu versión")}` : ""}</span>
             <ul>{v.items.map((it) => <li key={it}>{t(it)}</li>)}</ul>
           </div>
         ))}

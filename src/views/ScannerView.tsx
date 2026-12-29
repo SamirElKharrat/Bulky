@@ -14,7 +14,7 @@ import { scanner, type CameraPermission } from "../core/scan/native";
 import { useScanPrefs, useScanSession } from "../core/scan/prefs";
 import { DestinationDialog } from "../ui/CollectionDialog";
 import { useLongPress } from "../ui/longPress";
-import { VARIANT_ES } from "../ui/icons";
+import { VARIANT_ES, GAP, Ic } from "../ui/icons";
 import { t } from "../core/i18n";
 
 /** Segundos con texto delante y sin código válido antes de sugerir acercarlo o escribirlo. */
@@ -119,7 +119,7 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
     try {
       await scanner.start((l) => onLinesRef.current(l), (b) => onBoxRef.current(b), (a) => {
         artMem.current.push(a, Date.now());
-        if (a && useScanPrefs.getState().debug) setDebugArt(a.map((m) => `${m.key} ${m.score.toFixed(2)}`).join(" · "));
+        if (a && useScanPrefs.getState().debug) setDebugArt(a.map((m) => `${m.key} ${m.score.toFixed(2)}`).join(GAP));
       });
       setRunning(true);
       if (useScanPrefs.getState().torch) await scanner.torch(true);
@@ -246,7 +246,7 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
               {now.card.image && <img src={cardImage(now.card, 120) ?? undefined} alt="" />}
               <div className="scan-cur-txt">
                 <b>{now.card.name}</b>
-                <small>{now.card.key} · <span className="scan-price">{eur(price(now))}</span></small>
+                <small>{now.card.key}{GAP}<span className="scan-price">{eur(price(now))}</span></small>
               </div>
               <button className="scan-step" onClick={() => addNow(-1)} aria-label={t("Una copia menos")}>−</button>
               <span className="scan-qty" aria-label={t("Añadiendo {n}", { n: addingNow })}>+{addingNow}</span>
@@ -258,7 +258,7 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
                 {now.options.map((c) => (
                   <button key={c.key} className="scan-opt" onClick={() => confirmItem(cur, c)}>
                     {c.image && <img src={cardImage(c, 80) ?? undefined} alt="" />}
-                    <small>{t(VARIANT_ES[c.variant] ?? c.variant)} · {eur(priceOf(prices.get(c.key), profile, now.foil))}</small>
+                    <small>{t(VARIANT_ES[c.variant] ?? c.variant)}{GAP}{eur(priceOf(prices.get(c.key), profile, now.foil))}</small>
                   </button>
                 ))}
               </div>
@@ -280,7 +280,7 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
             <pre>{debugLines.join("\n")}</pre>
             <b>{debugVerdict}</b>
             <i>{debugArt}</i>
-            <span>{t("Solas {a} · Preguntadas {b} · Corregidas {c} · Quitadas {d}", { a: session.counts.added, b: session.counts.asked, c: session.counts.corrected, d: session.counts.removed })}</span>
+            <span>{t("Solas {a}, Preguntadas {b}, Corregidas {c}, Quitadas {d}", { a: session.counts.added, b: session.counts.asked, c: session.counts.corrected, d: session.counts.removed })}</span>
           </div>
         )}
       </div>
@@ -290,10 +290,10 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
       <div className="scan-tray" role="dialog" aria-modal="true" aria-labelledby="scan-list-t" onClick={(e) => e.stopPropagation()}>
         <div className="scan-tray-h">
           <h2 id="scan-list-t">{t("Cartas escaneadas")}</h2>
-          <button className="scan-step" onClick={() => setSheet(false)} aria-label={t("Cerrar lista")}>✕</button>
+          <button className="scan-step" onClick={() => setSheet(false)} aria-label={t("Cerrar lista")}><Ic n="x" /></button>
         </div>
         <div className="scan-tray-sum">
-          <span>{marked.length ? (markedCopies === 1 ? t("1 marcada · {v}", { v: eur(markedTotal) }) : t("{n} marcadas · {v}", { n: markedCopies, v: eur(markedTotal) })) : t("{n} cartas", { n: copies })}</span>
+          <span>{marked.length ? (markedCopies === 1 ? t("1 marcada, {v}", { v: eur(markedTotal) }) : t("{n} marcadas, {v}", { n: markedCopies, v: eur(markedTotal) })) : t("{n} cartas", { n: copies })}</span>
           <span>{t("Total {v}", { v: eur(total) })}</span>
           <button className="scan-link" disabled={!list.length} onClick={() => setSel(allMarked ? new Set() : new Set(list.map(rowKey)))}>
             {allMarked ? t("Ninguna") : t("Seleccionar todas")}
@@ -310,7 +310,7 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
                   <button className="scan-pick" aria-pressed={sel.has(rowKey(it))} onClick={() => toggle(it)} aria-label={t("Seleccionar")} />
                   <button className="scan-row-info" {...hold(rowKey(it))} onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}>
                     {it.card.image && <img src={cardImage(it.card, 80) ?? undefined} alt="" />}
-                    <span><b>{it.card.name}</b><em>{it.card.key} · {it.lang}{it.foil ? " · Foil" : ""}</em></span>
+                    <span><b>{it.card.name}</b><em>{it.card.key}{GAP}{it.lang}{it.foil ? `${GAP}Foil` : ""}</em></span>
                   </button>
                   <span className="scan-row-price">{eur(price(it))}</span>
                   <button className="scan-step" onClick={() => bump(i, -1)} aria-label={t("Una copia menos")}>−</button>
@@ -323,7 +323,7 @@ export function ScannerView({ cat, onClose }: { cat: Catalog; onClose: () => voi
                     {it.options!.map((c) => (
                       <button key={c.key} className="scan-opt" onClick={() => confirmItem(i, c)}>
                         {c.image && <img src={cardImage(c, 80) ?? undefined} alt="" />}
-                        <small>{t(VARIANT_ES[c.variant] ?? c.variant)} · {eur(priceOf(prices.get(c.key), profile, it.foil))}</small>
+                        <small>{t(VARIANT_ES[c.variant] ?? c.variant)}{GAP}{eur(priceOf(prices.get(c.key), profile, it.foil))}</small>
                       </button>
                     ))}
                   </div>

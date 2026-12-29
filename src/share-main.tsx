@@ -12,7 +12,7 @@ function ShareApp() {
     const read = () => {
       const code = location.hash.replace(/^#/, "");
       if (!code) { setError("Este enlace no contiene ninguna lista."); return; }
-      decodeShare(code).then((d) => { setError(null); setData(d); document.title = `${d.n} · Lista de venta`; }).catch(() => { setData(null); setError("No se pudo leer la lista. Comprueba que el enlace está completo."); });
+      decodeShare(code).then((d) => { setError(null); setData(d); document.title = `${d.n}, lista de venta`; }).catch(() => { setData(null); setError("No se pudo leer la lista. Comprueba que el enlace está completo."); });
     };
     read();
     window.addEventListener("hashchange", read);
@@ -21,7 +21,7 @@ function ShareApp() {
   return (
     <div className="share-shell">
       {error ? <div className="notice bad">{error}</div> : data ? <SharePage data={data} /> : <span className="muted">Cargando lista…</span>}
-      <p className="share-credit">Hecho con Bulky · proyecto de fans, sin relación con Riot Games</p>
+      <p className="share-credit">Hecho con Bulky, proyecto de fans, sin relación con Riot Games</p>
     </div>
   );
 }

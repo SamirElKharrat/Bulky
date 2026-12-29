@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { SOURCES, openExternal, useNews, type NewsItem, type SourceId } from "../core/news";
 import { t, locale } from "../core/i18n";
+import { GAP } from "../ui/icons";
 
 const ago = (iso: string) => {
   const ms = Date.now() - new Date(iso).getTime();
@@ -55,7 +56,7 @@ export function NewsView() {
           {unread > 0 && <button className="btn btn-sm btn-quiet" onClick={() => markRead(items.map((i) => i.id))}>{t("Marcar todo como leído")}</button>}
         </div>
       </div>
-      {fetchedAt && <span className="hint">{t("Actualizado {when}", { when: ago(new Date(fetchedAt).toISOString()) })}{Object.keys(errors).length ? ` · ${t("{n} fuente(s) no respondieron; pasa el ratón por la marca ! para ver por qué", { n: Object.keys(errors).length })}` : ""}</span>}
+      {fetchedAt && <span className="hint">{t("Actualizado {when}", { when: ago(new Date(fetchedAt).toISOString()) })}{Object.keys(errors).length ? `${GAP}${t("{n} fuente(s) no respondieron; pasa el ratón por la marca ! para ver por qué", { n: Object.keys(errors).length })}` : ""}</span>}
 
       {!shown.length ? (
         <div className="empty">{loading ? t("Buscando noticias…") : items.length ? t("No hay noticias con estos filtros.") : t("No hay noticias todavía. Pulsa Actualizar.")}</div>
@@ -68,7 +69,7 @@ export function NewsView() {
               <button key={i.id} className={`news-item${isRead ? " read" : ""}`} onClick={() => open(i)} style={{ ["--sc" as string]: src.color }}>
                 <span className="news-img">{i.image ? <img src={i.image} alt="" loading="lazy" /> : <span className="news-noimg">{t(src.label)}</span>}</span>
                 <span className="news-body">
-                  <span className="news-meta"><span className="src-dot" style={{ background: src.color }} />{t(src.label)}{i.topic ? ` · ${i.topic}` : ""} · {ago(i.date)}</span>
+                  <span className="news-meta"><span className="src-dot" style={{ background: src.color }} />{t(src.label)}{i.topic ? `${GAP}${i.topic}` : ""}{GAP}{ago(i.date)}</span>
                   <span className="news-title">{i.title}</span>
                   {i.summary && <span className="news-sum">{i.summary}</span>}
                 </span>

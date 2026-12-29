@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { sortRows } from "../core/cardFilter";
 import { t } from "../core/i18n";
+import { Ic } from "./icons";
 
 type Get<T> = (x: T) => string | number | null | undefined;
 
@@ -17,7 +18,7 @@ export function useTableSort<T, K extends string>(cols: Record<K, Get<T>>, panel
     const next = () => setS(!on ? { id, dir: first } : s!.dir === first ? { id, dir: first === 1 ? -1 : 1 } : null);
     return (
       <th className={`th-s${right ? " r" : ""}${className ? ` ${className}` : ""}`} aria-sort={on ? (s!.dir === 1 ? "ascending" : "descending") : "none"}>
-        <button onClick={next} title={t("Ordenar por {col}", { col: label.toLowerCase() })}>{label}<i aria-hidden="true">{on ? (s!.dir === 1 ? "▲" : "▼") : "↕"}</i></button>
+        <button onClick={next} title={t("Ordenar por {col}", { col: label.toLowerCase() })}>{label}<i aria-hidden="true"><Ic n={on ? (s!.dir === 1 ? "up" : "down") : "sort"} /></i></button>
       </th>
     );
   };

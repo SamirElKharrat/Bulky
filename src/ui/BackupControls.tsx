@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { backupFileName, makeBackup, parseBackup, summarizeBackup, type BackupSummary, type FullBackup } from "../core/backup";
 import { backupOf, listAutoCopies, restoreSafely, type AutoCopy } from "../core/autoBackup";
 import { download } from "../core/exporters";
 import { locale, t } from "../core/i18n";
 import { isTauri } from "../core/platform";
 import { notify } from "./Toast";
+import { GAP } from "./icons";
 
 /** Botones "Hacer copia de seguridad" y "Restaurar copia", con la ventana para elegir cómo restaurar. */
-export function BackupControls({ small }: { small?: boolean }) {
+export function BackupControls({ small, menu }: { small?: boolean; menu?: boolean }) {
   const file = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<{ backup: FullBackup; summary: BackupSummary; name: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -35,10 +37,10 @@ export function BackupControls({ small }: { small?: boolean }) {
 
   return (
     <>
-      <button className={`btn${small ? " btn-sm" : ""}`} onClick={save} disabled={saving}>{saving ? t("Guardando…") : t("Hacer copia de seguridad")}</button>
-      <button className={`btn${small ? " btn-sm" : ""}`} onClick={() => file.current?.click()}>{t("Restaurar copia")}</button>
+      <button className={menu ? undefined : `btn${small ? " btn-sm" : ""}`} role={menu ? "menuitem" : undefined} onClick={save} disabled={saving}>{saving ? t("Guardando…") : t("Hacer copia de seguridad")}</button>
+      <button className={menu ? undefined : `btn${small ? " btn-sm" : ""}`} role={menu ? "menuitem" : undefined} onClick={() => file.current?.click()}>{t("Restaurar copia")}</button>
       <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
-      {pending && <RestoreDialog {...pending} onClose={() => setPending(null)} />}
+      {pending && createPortal(<RestoreDialog {...pending} onClose={() => setPending(null)} />, document.body)}
     </>
   );
 }
@@ -68,7 +70,7 @@ function RestoreDialog({ backup, summary: s, name, onClose }: { backup: FullBack
     <div className="overlay" onClick={onClose} role="presentation">
       <div className="confirm" role="dialog" aria-modal="true" aria-labelledby="bk-t" onClick={(e) => e.stopPropagation()}>
         <h2 id="bk-t">{t("Restaurar copia")}</h2>
-        <p className="mono bk-file">{name}{s.exportedAt ? ` · ${new Date(s.exportedAt).toLocaleString(locale(), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}` : ""}</p>
+        <p className="mono bk-file">{name}{s.exportedAt ? `${GAP}${new Date(s.exportedAt).toLocaleString(locale(), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}` : ""}</p>
         <ul className="bk-list">
           <li>{s.copies === 1 ? t("1 copia") : t("{n} copias", { n: s.copies })} {s.collections === 1 ? t("en 1 colección") : t("en {n} colecciones", { n: s.collections })}</li>
           {s.full ? (
@@ -124,7 +126,7 @@ export function AutoCopies() {
             const n = Object.values(c.backup.entries).reduce((a, x) => a + x, 0);
             return (
               <li key={c.id}>
-                <span>{new Date(c.at).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}<small>{kind(c)} · {n === 1 ? t("1 copia") : t("{n} copias", { n })}</small></span>
+                <span>{new Date(c.at).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}<small>{kind(c)}{GAP}{n === 1 ? t("1 copia") : t("{n} copias", { n })}</small></span>
                 <button className="btn btn-sm" onClick={() => { const backup = backupOf(c); setPick({ backup, summary: summarizeBackup(backup), name: kind(c) }); }}>{t("Restaurar")}</button>
               </li>
             );

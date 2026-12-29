@@ -8,6 +8,18 @@ export const CHAMPION_UNIT = N("Champion Unit");
 export const RARITY_ES: Record<string, string> = { common: N("Común"), uncommon: N("Infrecuente"), rare: N("Rara"), epic: N("Épica"), showcase: N("Showcase"), promo: N("Promo") };
 export const VARIANT_ES: Record<string, string> = { normal: N("Normal"), alt: N("Alt art"), overnumbered: N("Overnumbered"), signature: N("Firmada"), showcase: N("Showcase"), rune: N("Runa"), special: N("Especial"), promo: N("Promo") };
 
+const LINES = {
+  x: "M6 6l12 12M18 6 6 18", check: "M5 12.5l4.5 4.5L19 7.5", down: "M6 9.5l6 6 6-6", right: "M9.5 6l6 6-6 6", left: "M15 5l-7 7 7 7",
+  up: "M6 14.5l6-6 6 6", sort: "M8 10l4-4 4 4M8 14l4 4 4-4", card: "M7 4h10v16H7z",
+};
+/** Icono de línea del tamaño y color del texto. */
+export function Ic({ n, size }: { n: keyof typeof LINES; size?: number }) {
+  return <svg className="ic" viewBox="0 0 24 24" aria-hidden="true" style={size ? { width: size, height: size } : undefined}><path d={LINES[n]} /></svg>;
+}
+
+/** Hueco entre datos seguidos de una misma línea. */
+export const GAP = "\u2003";
+
 export function Rune({ d, size = "" }: { d: Domain; size?: "" | "sm" | "lg" }) {
   return <img className={`rune ${size}`} src={`/assets/icons/glyph-rune_${d}.svg`} alt={t(DOMAIN_ES[d])} title={t(DOMAIN_ES[d])} />;
 }

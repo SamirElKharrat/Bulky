@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "../core/i18n";
+import { Ic } from "./icons";
 
 export interface MOption { value: string; label: string }
 
@@ -29,7 +30,7 @@ export function MultiSelect({ id, options, value, onChange, all = t("Todos") }: 
   return (
     <div className="msel" ref={ref}>
       <button id={id} type="button" className={`msel-btn${picked.length ? " on" : ""}`} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span>{text}</span><span aria-hidden="true">▾</span>
+        <span>{text}</span><Ic n="down" />
       </button>
       {open && (
         <div className="msel-pop" role="listbox" aria-multiselectable="true">

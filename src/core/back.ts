@@ -7,7 +7,7 @@
  *  3. En la primera pantalla → avisa «pulsa otra vez para salir»; si vuelves
  *     a pulsar antes de 2 segundos, sale de la app.
  */
-const OPEN_WINDOW = ".overlay, .mcard, .menu";
+const OPEN_WINDOW = ".overlay, .mcard, .menu, .welcome.can-back";
 export const EXIT_WINDOW_MS = 2000;
 
 export function backHandler(opts: {

@@ -1,6 +1,6 @@
 [package]
 name = "bulksort"
-version = "0.7.1"
+version = "0.8.0"
 description = "Organiza tu bulk de Riftbound"
 edition = "2021"
 

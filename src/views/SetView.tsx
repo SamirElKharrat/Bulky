@@ -58,7 +58,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
           <span key={s.id} style={{ display: "contents" }}>
             {i === cat.sets.length && <span className="sep" />}
             <button role="tab" aria-selected={s.id === setId} style={{ ["--sc" as string]: s.color }} onClick={() => openSet(s.id)}>
-              <b>{s.id}</b><span>{s.number ?? "★"}</span>
+              <b>{s.id}</b>{s.number != null && <span>{s.number}</span>}
             </button>
           </span>
         ))}
@@ -82,7 +82,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
           <div className="toolbar">
-            <span className="muted mono" style={{ fontSize: ".8rem" }}>{t("{n} cartas · {owned} en tu colección", { n: list.length, owned: ownedCount })}</span>
+            <span className="muted mono" style={{ fontSize: ".8rem" }}>{t("{n} cartas, {owned} en tu colección", { n: list.length, owned: ownedCount })}</span>
             <ViewToggle view={view} onView={setView} />
           </div>
           {!list.length ? (
@@ -97,7 +97,7 @@ export function SetView({ cat, setId, openSet, openCard }: { cat: Catalog; setId
                   {rows.map((c) => {
                     const n = owned.get(c.key) ?? 0;
                     return (
-                      <tr key={c.key} className={n ? "" : "missing"} onClick={() => onOpen(c)} style={{ ["--c" as string]: domainColor(c) }}>
+                      <tr key={c.key} className={n ? "" : "missing"} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") onOpen(c); }} onClick={() => onOpen(c)} style={{ ["--c" as string]: domainColor(c) }}>
                         <CardRowCells card={c} /><td className="n r">{eur(price(c))}</td><td className="n r">{n || "–"}</td>
                       </tr>
                     );

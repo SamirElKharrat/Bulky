@@ -5,6 +5,7 @@ import { useStore } from "../core/store";
 import { eur } from "../core/prices";
 import { notify } from "./Toast";
 import { locale, t } from "../core/i18n";
+import { GAP } from "./icons";
 
 /** Qué parte de la expansión tienes, de 0 a 100. */
 export const pctOf = (set: SetMeta, owned: number) => (set.base ? Math.min(100, Math.round((owned / set.base) * 100)) : 0);
@@ -16,7 +17,7 @@ export function CoverTile({ set, owned, onOpen }: { set: SetMeta; owned: number;
   const pct = pctOf(set, owned);
   return (
     <button className="cv-tile" onClick={onOpen} style={{ ["--sc" as string]: set.color, ["--art" as string]: art ? `url("${art}")` : "none" }}
-      aria-label={`${t("Abrir {name}", { name: set.name })} · ${pct}%`}>
+      aria-label={`${t("Abrir {name}", { name: set.name })}, ${pct}%`}>
       <em>{set.id}</em>
       <b>{set.short ?? set.name}</b>
       <span>{pct}%</span>
@@ -56,16 +57,15 @@ export function Cover({ set, owned, copies, value, onOpen }: { set: SetMeta; own
             <div className="nm">{set.name}</div>
             <div className="sub">
               {set.release ? new Date(set.release).toLocaleDateString(locale(), { month: "short", year: "numeric" }) : ""}
-              {set.note ? ` · ${set.note}` : ""}
+              {set.note ? `${GAP}${set.note}` : ""}
             </div>
           </div>
-          <div className="tape"><b>{set.id}</b><span>{set.number != null ? String(set.number).padStart(2, "0") : "★"}</span></div>
         </div>
         {set.base > 0 && (
           <>
             <div className="pct-row">
               <span className={`pct${pct === 100 ? " full" : ""}`}>{pct}<small>%</small></span>
-              <span className="nums-col"><span>{set.kind === "special" ? t("{owned} / {base} cartas", { owned, base: set.base }) : t("{owned} / {base} base", { owned, base: set.base })}</span><span>{copies === 1 ? t("1 copia") : t("{n} copias", { n: copies })}</span>{value != null && copies > 0 && <span className="cover-value">{eur(value)}</span>}</span>
+              <span className="nums-col"><span>{set.kind === "special" ? t("{owned} / {base} cartas", { owned, base: set.base }) : t("{owned} / {base} base", { owned, base: set.base })}</span>{value != null && copies > 0 && <span className="cover-value">{eur(value)}</span>}</span>
             </div>
             <div className="track"><i style={{ width: `${pct}%` }} /></div>
           </>

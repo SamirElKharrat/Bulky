@@ -9,7 +9,7 @@ import { matches, sortItems } from "../core/cardFilter";
 import { CardFace, FoilTag, domainColor, quickAdd } from "../ui/CardTile";
 import { notify, notifyUndo } from "../ui/Toast";
 import { FilterBox, useCardFilter } from "../ui/CardFilters";
-import { TYPE_ES, VARIANT_ES } from "../ui/icons";
+import { TYPE_ES, VARIANT_ES, GAP, Ic } from "../ui/icons";
 import { isBanned } from "../core/bans";
 import { t, q } from "../core/i18n";
 
@@ -133,14 +133,17 @@ function OneCard({ cat, qRef, collections, openCard, price }: {
                   <Thumb card={c} />
                   <span className="s-body">
                     <span className="s-nm">{c.name}{isBanned(c) && <span className="ban-tag inline">{t("Prohibida")}</span>}</span>
-                    <span className="s-sub mono">{c.key} · {setName(c)} · {TYPE_ES[c.type] ? t(TYPE_ES[c.type]) : c.type}{c.variant !== "normal" && c.variant !== "special" ? ` · ${t(VARIANT_ES[c.variant])}` : ""} · {eur(price(c))}</span>
+                    <span className="s-sub mono">{c.key}{GAP}{setName(c)}{GAP}{TYPE_ES[c.type] ? t(TYPE_ES[c.type]) : c.type}{c.variant !== "normal" && c.variant !== "special" ? `${GAP}${t(VARIANT_ES[c.variant])}` : ""}</span>
                     {tot ? <Where copies={owned.get(c.key)!} collections={collections} /> : <span className="muted s-none">{t("No la tienes.")}</span>}
                   </span>
                 </button>
+                <span className="s-side">
+                <span className="s-pr">{eur(price(c))}</span>
                 <span className="s-step">
                   <button onClick={() => quickAdd(c, -1)} disabled={!tot} aria-label={t("Quitar una copia de {name}", { name: c.name })}>−</button>
                   <b className={tot ? "" : "zero"} aria-label={tot === 1 ? t("{n} copia", { n: tot }) : t("{n} copias", { n: tot })}>{tot}</b>
                   <button onClick={() => quickAdd(c, 1)} aria-label={t("Añadir una copia de {name}", { name: c.name })}>+</button>
+                </span>
                 </span>
               </div>
             );
@@ -305,7 +308,7 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
             <div className="ok" title={t("Cartas de las que tienes todas las copias que pide")}><span className="lbl">{t("Completas")}</span><b>{count("ok")}</b></div>
             <div className="warn" title={t("Tienes alguna copia, pero no todas")}><span className="lbl">{t("A medias")}</span><b>{count("warn")}</b></div>
             <div className="bad" title={t("No tienes ninguna copia")}><span className="lbl">{t("No tienes")}</span><b>{count("bad") + count("unknown")}</b></div>
-            <div><span className="lbl">{t("Tienes")}</span><b>{haveCopies}</b><small className="mono">{t("copias · {value}", { value: eur(haveValue) })}</small></div>
+            <div><span className="lbl">{t("Tienes")}</span><b>{haveCopies}</b><small className="mono">{t("copias, {value}", { value: eur(haveValue) })}</small></div>
             <div><span className="lbl">{t("Faltan")}</span><b>{missingCopies}</b><small className="mono">{t("copias")}</small></div>
           </div>
           <div className="toolbar">
@@ -332,13 +335,13 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
                     {l.card ? (
                       l.options.length > 1 || l.guess ? (
                         <select className="s-pick" value={picks[l.index] ?? 0} onChange={(e) => setPicks({ ...picks, [l.index]: Number(e.target.value) })} aria-label={t("Elegir carta para {text}", { text: l.text })} title={l.guess ? t("{text} no es un nombre exacto: elige la carta", { text: q(l.text) }) : t("Hay varias versiones: elige la que buscas")}>
-                          {l.options.map((o, j) => <option key={o.key} value={j}>{o.key} · {o.name}{o.variant !== "normal" && o.variant !== "special" ? ` · ${t(VARIANT_ES[o.variant])}` : ""}</option>)}
+                          {l.options.map((o, j) => <option key={o.key} value={j}>{o.key}{GAP}{o.name}{o.variant !== "normal" && o.variant !== "special" ? `${GAP}${t(VARIANT_ES[o.variant])}` : ""}</option>)}
                         </select>
                       ) : <span className="s-nm">{l.card.name}</span>
                     ) : <span className="s-nm">{t("No encontrada")}</span>}
                     <span className="s-sub mono">
-                      {l.card ? `${l.card.key} · ${eur(price(l.card, l.foil))}` : l.text}
-                      {l.lang && <> · {t("solo {lang}", { lang: l.lang })}</>}{l.foil && <> · {t("solo foil")}</>}
+                      {l.card ? `${l.card.key}${GAP}${eur(price(l.card, l.foil))}` : l.text}
+                      {l.lang && <>{GAP}{t("solo {lang}", { lang: l.lang })}</>}{l.foil && <>{GAP}{t("solo foil")}</>}
                     </span>
                     {copies.length > 0 && !isOpen && <Where copies={copies} collections={collections} taking={alloc} />}
                     {isOpen && (
@@ -388,7 +391,7 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
 
           <div className="selbar s-dock" onKeyDown={(e) => { if (e.key === "Escape") { setMenu(null); setConfirmDelete(false); } }}>
             <div className="selbar-info">
-              {takeCopies ? <><b>{takeCopies === 1 ? t("Quitar {n} copia", { n: takeCopies }) : t("Quitar {n} copias", { n: takeCopies })}</b><span className="muted">{takeCards === 1 ? t("{n} carta", { n: takeCards }) : t("{n} cartas", { n: takeCards })}{takeValue > 0 ? ` · ${eur(takeValue)}` : ""}</span></>
+              {takeCopies ? <><b>{takeCopies === 1 ? t("Quitar {n} copia", { n: takeCopies }) : t("Quitar {n} copias", { n: takeCopies })}</b><span className="muted">{takeCards === 1 ? t("{n} carta", { n: takeCards }) : t("{n} cartas", { n: takeCards })}{takeValue > 0 ? `${GAP}${eur(takeValue)}` : ""}</span></>
                 : <span className="muted">{t("Nada marcado para quitar")}</span>}
             </div>
             <div className="selbar-actions">
@@ -401,7 +404,7 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
               ) : (
                 <>
                   <div className="selbar-menu">
-                    <button className="btn btn-sm" aria-expanded={menu === "copy"} onClick={() => setMenu(menu === "copy" ? null : "copy")}>{t("Copiar")} <span className="caret">▾</span></button>
+                    <button className="btn btn-sm" aria-expanded={menu === "copy"} onClick={() => setMenu(menu === "copy" ? null : "copy")}>{t("Copiar")} <Ic n="down" /></button>
                     {menu === "copy" && (
                       <div className="menu up">
                         <button onClick={() => copy("have")} disabled={!haveCopies}><span>{t("Lo que tengo")}</span><small>{copiesWord(haveCopies)}</small></button>
@@ -411,7 +414,7 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
                     )}
                   </div>
                   <div className="selbar-menu">
-                    <button className="btn btn-sm" disabled={!takeCopies} aria-expanded={menu === "move"} onClick={() => setMenu(menu === "move" ? null : "move")}>{t("Mover a")} <span className="caret">▾</span></button>
+                    <button className="btn btn-sm" disabled={!takeCopies} aria-expanded={menu === "move"} onClick={() => setMenu(menu === "move" ? null : "move")}>{t("Mover a")} <Ic n="down" /></button>
                     {menu === "move" && (
                       <div className="menu up">
                         {collections.map((c) => (
@@ -421,7 +424,7 @@ function ListSearch({ cat, listRef, owned, collections, openCard, scopeSelect, p
                     )}
                   </div>
                   <div className="selbar-menu">
-                    <button className="btn btn-sm" disabled={!takeCopies} aria-expanded={menu === "sell"} onClick={() => setMenu(menu === "sell" ? null : "sell")}>{t("Vender en")} <span className="caret">▾</span></button>
+                    <button className="btn btn-sm" disabled={!takeCopies} aria-expanded={menu === "sell"} onClick={() => setMenu(menu === "sell" ? null : "sell")}>{t("Vender en")} <Ic n="down" /></button>
                     {menu === "sell" && (
                       <div className="menu up">
                         {saleLists.map((sl) => <button key={sl.id} onClick={() => doSell(sl.id)}><span>{sl.name}</span><small>{copiesWord(sl.items.reduce((a, i) => a + i.qty, 0))}</small></button>)}

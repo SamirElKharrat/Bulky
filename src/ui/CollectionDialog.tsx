@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { resizeImage } from "../core/exporters";
 import { useStore, type Collection } from "../core/store";
 import { t } from "../core/i18n";
+import { GAP } from "./icons";
 
 export const COLL_COLORS = [
   "#C8324A", "#E5484D", "#F2725C", "#E8761C", "#F0A03C", "#C99A00", "#E3C01F", "#93B52E", "#4F8A3C", "#2D7A4B", "#1FA66A", "#127F78",
@@ -107,7 +108,7 @@ export function DestinationDialog({ copies, onPick, onClose, title, hint }: { co
             <button key={c.id} role="radio" aria-checked={c.id === sel} className={`dest-opt${c.id === sel ? " on" : ""}`} style={{ ["--c" as string]: c.color }}
               onClick={() => setSel(c.id)} onDoubleClick={() => onPick(c.id)}>
               <span className="dot" />
-              <span><b>{c.name}</b><small>{(counts.get(c.id) ?? 0) === 1 ? t("1 copia") : t("{n} copias", { n: counts.get(c.id) ?? 0 })}{c.id === last ? ` · ${t("usada la última vez")}` : ""}</small></span>
+              <span><b>{c.name}</b><small>{(counts.get(c.id) ?? 0) === 1 ? t("1 copia") : t("{n} copias", { n: counts.get(c.id) ?? 0 })}{c.id === last ? `${GAP}${t("usada la última vez")}` : ""}</small></span>
             </button>
           ))}
         </div>

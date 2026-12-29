@@ -11,7 +11,7 @@ import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
 import { domainColor, CardFace, FoilTag } from "../ui/CardTile";
 import { notifyUndo } from "../ui/Toast";
 import { DestinationDialog } from "../ui/CollectionDialog";
-import { Energy, Might, Power, Rarity, Runes, TYPE_ES, VARIANT_ES } from "../ui/icons";
+import { Energy, Might, Power, Rarity, Runes, TYPE_ES, VARIANT_ES, GAP, Ic } from "../ui/icons";
 import { t } from "../core/i18n";
 
 
@@ -118,12 +118,12 @@ export function AddView({ cat }: { cat: Catalog }) {
               <label className="lbl" htmlFor="paste">{t("Una carta por línea")}</label>
               <textarea id="paste" value={paste} spellCheck={false} onChange={(e) => { setPaste(e.target.value); setPicks({}); }}
                 placeholder={"3x Evelynn, Entrancing\nBrutal Hunter x2\n0704 x1\nVEN-070 2 KO\n1x T1S-003"} />
-              <span className="hint">{t("Formatos:")} <code>{t("3x Nombre completo")}</code> · <code>{t("Nombre x3")}</code> · <code>0704 x2</code> · <code>VEN-070 2</code>. {t("Idioma opcional al final ({code}). También acepta la lista del botón Copiar de Colecciones.", { code: "KO" })}</span>
+              <span className="hint">{t("Formatos:")} <code>{t("3x Nombre completo")}</code>, <code>{t("Nombre x3")}</code>, <code>0704 x2</code>, <code>VEN-070 2</code>. {t("Idioma opcional al final ({code}). También acepta la lista del botón Copiar de Colecciones.", { code: "KO" })}</span>
             </div>
             <div className="paste-res">
               <div className="qa-head">
                 <span className="lbl">{t("Resultado")}</span>
-                <span className="muted mono" style={{ fontSize: ".78rem" }}>{parsed.length ? t("{exact} exactas · {guess} por elegir · {missing} sin encontrar", { exact: ready.length - parsed.filter((p) => p.guess).length, guess: parsed.filter((p) => p.guess).length, missing: missing.length }) : ""}</span>
+                <span className="muted mono" style={{ fontSize: ".78rem" }}>{parsed.length ? t("{exact} exactas, {guess} por elegir, {missing} sin encontrar", { exact: ready.length - parsed.filter((p) => p.guess).length, guess: parsed.filter((p) => p.guess).length, missing: missing.length }) : ""}</span>
               </div>
               {!parsed.length && <div className="empty" style={{ padding: 12 }}>{t("Pega tu lista a la izquierda.")}</div>}
               <div className="paste-lines">
@@ -133,7 +133,7 @@ export function AddView({ cat }: { cat: Catalog }) {
                     {p.card ? (
                       p.options.length > 1 || p.guess ? (
                         <select value={picks[i] ?? 0} onChange={(e) => setPicks({ ...picks, [i]: Number(e.target.value) })} aria-label={t("Elegir carta para {line}", { line: p.line })}>
-                          {p.options.map((o, j) => <option key={o.key} value={j}>{o.key} · {o.name}</option>)}
+                          {p.options.map((o, j) => <option key={o.key} value={j}>{o.key}{GAP}{o.name}</option>)}
                         </select>
                       ) : (
                         <span className="nm"><span className="mono">{p.card.key}</span> {p.card.name}</span>
@@ -153,7 +153,7 @@ export function AddView({ cat }: { cat: Catalog }) {
         )}
         {mode === "one" && (<>
         <div className="qa-top">
-          <input ref={input} className="quick" type="text" value={text} placeholder="0704" autoComplete="off" spellCheck={false}
+          <input ref={input} className="quick" title={t("Intro añade. {x3} al final añade 3 copias. ↑ ↓ elige entre variantes. Alt + 1–4 cambia el idioma. Esc borra.", { x3: "x3" })} type="text" value={text} placeholder="0704" autoComplete="off" spellCheck={false}
             aria-label={t("Código o nombre de la carta")} onChange={(e) => { setText(e.target.value); setSel(0); }} onKeyDown={onKey} />
           <div className="toggle" role="group" aria-label={t("Idioma")}>
             {LANGS.map((l) => <button key={l} aria-pressed={lastLang === l} onClick={() => { setLastLang(l); refocus(); }}>{l}</button>)}
@@ -181,13 +181,13 @@ export function AddView({ cat }: { cat: Catalog }) {
                   </span>
                   <span className="meta"><span className="lang">{lastLang}</span>{foil && <FoilTag />}{qty > 1 && <span className="mono">×{qty}</span>}</span>
                 </div>
-                <span className="enter">{t("Intro")} ↵</span>
+                <span className="enter">{t("Intro")}</span>
               </div>
               {hits.length > 1 && (
                 <div className="alts">
                   {hits.map((h, i) => (
                     <button key={h.key} aria-pressed={h === card} onClick={() => { setSel(i); refocus(); }}>
-                      {h.key} · {h.name}{h.variant !== "normal" && h.variant !== "special" ? ` · ${t(VARIANT_ES[h.variant])}` : ""}
+                      {h.key}{GAP}{h.name}{h.variant !== "normal" && h.variant !== "special" ? `${GAP}${t(VARIANT_ES[h.variant])}` : ""}
                     </button>
                   ))}
                 </div>
@@ -198,7 +198,7 @@ export function AddView({ cat }: { cat: Catalog }) {
         </>)}
         <div className="qa-list">
           <div className="qa-head qa-head-actions">
-            <span className="row" style={{ gap: 10 }}><span className="lbl">{t("Lista para añadir")}</span><span className="muted mono" style={{ fontSize: ".78rem" }}>{list.length ? t("{n} cartas · {total} copias", { n: list.length, total }) : ""}</span></span>
+            <span className="row" style={{ gap: 10 }}><span className="lbl">{t("Lista para añadir")}</span><span className="muted mono" style={{ fontSize: ".78rem" }}>{list.length ? t("{n} cartas, {total} copias", { n: list.length, total }) : ""}</span></span>
             <div className="row">
               <button className="btn btn-sm" onClick={() => setList([])} disabled={!list.length}>{t("Vaciar")}</button>
               <button className="btn btn-primary" onClick={commit} disabled={!list.length}>{list.length ? (total === 1 ? t("Añadir {n} copia…", { n: total }) : t("Añadir {n} copias…", { n: total })) : t("Añadir…")}</button>
@@ -215,7 +215,7 @@ export function AddView({ cat }: { cat: Catalog }) {
               <span className="nm">{it.card.name}</span>
               <span className="row" style={{ gap: 4, flexWrap: "nowrap" }}><span className="lang">{it.lang}</span>{it.foil && <FoilTag />}</span>
               <span className="stepper"><button onClick={() => bump(i, -1)} aria-label={t("Quitar una copia")}>−</button><span>{it.qty}</span><button onClick={() => bump(i, 1)} aria-label={t("Añadir una copia")}>+</button></span>
-              <button className="btn btn-quiet btn-sm" onClick={() => bump(i, -it.qty)} aria-label={t("Quitar de la lista")}>✕</button>
+              <button className="btn btn-quiet btn-sm" onClick={() => bump(i, -it.qty)} aria-label={t("Quitar de la lista")}><Ic n="x" /></button>
             </div>
             {it.options && (
               <div className="qa-opts">
@@ -223,7 +223,7 @@ export function AddView({ cat }: { cat: Catalog }) {
                 {it.options.map((c) => (
                   <button key={c.key} className="btn btn-sm" onClick={() => confirmItem(i, c)}>
                     {cardImage(c, 80) && <img src={cardImage(c, 80)!} alt="" />}
-                    {c.key} · {t(VARIANT_ES[c.variant] ?? c.variant)} · {eur(priceOf(prices.get(c.key), profile, it.foil))}
+                    {c.key}{GAP}{t(VARIANT_ES[c.variant] ?? c.variant)}{GAP}{eur(priceOf(prices.get(c.key), profile, it.foil))}
                   </button>
                 ))}
               </div>
@@ -232,7 +232,6 @@ export function AddView({ cat }: { cat: Catalog }) {
           ))}
         </div>
       </div>
-      <p className="hint kbd-only">{t("Intro añade · {x3} al final añade 3 copias · ↑ ↓ elige entre variantes · Alt + 1–4 cambia el idioma · Esc borra", { x3: "x3" })}</p>
     </div>
   );
 }

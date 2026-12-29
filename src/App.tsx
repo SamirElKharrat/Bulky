@@ -27,6 +27,8 @@ import { useUpdates } from "./core/updates";
 import { startSync } from "./core/sync/engine";
 import { SyncPrompt } from "./ui/SyncPrompt";
 import { SyncBadge } from "./ui/SyncBadge";
+import { Welcome } from "./ui/Welcome";
+import { endWelcome, isFirstRun } from "./core/welcome";
 import { isAndroid } from "./core/platform";
 import { backHandler, EXIT_WINDOW_MS } from "./core/back";
 import { ensureCardsPack } from "./core/cardsPack";
@@ -78,6 +80,9 @@ export default function App() {
   useEffect(() => startSync(), []);
   const [hydrated, setHydrated] = useState(() => useStore.persist.hasHydrated());
   useEffect(() => useStore.persist.onFinishHydration(() => setHydrated(true)), []);
+  // Primer inicio: solo si en este aparato aún no hay nada
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => { if (hydrated) setWelcome(isFirstRun(useStore.getState())); }, [hydrated]);
   // Brillo de las cartas foil
   useEffect(followPointer, []);
   // Una copia automática al día en este aparato (al abrir o al volver a la app)
@@ -186,6 +191,7 @@ export default function App() {
   return (
     <div className="shell" key={uiLang}>
       <SyncPrompt />
+      {welcome && cat && <Welcome cat={cat} onClose={(to) => { endWelcome(); setWelcome(false); if (to) go({ name: to === "add" && isAndroid() ? "scan" : to }); }} />}
       <CardsPackBanner onInstalled={reloadCatalog} />
       {exitHint && <div className="toast" role="status">{t("Pulsa atrás otra vez para salir")}</div>}
       <aside className="side">

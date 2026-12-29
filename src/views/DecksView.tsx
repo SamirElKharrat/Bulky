@@ -11,14 +11,15 @@ import { DOMAINS } from "../core/types";
 import { useStore } from "../core/store";
 import { download } from "../core/exporters";
 import {
-  RULES, ZONES, type Deck, type ExportFormat, type ImportResult, type Zone,
+  RULES, ZONES, type Deck, type DiffRow, type ExportFormat, type ImportResult, type Zone,
+  compareDecks, deckOverlap, mergeDeck, printsOf, swapPrint,
   deckLegend, deckLines, deckStats, deckSummary, defaultZone, exportDeck, importDeck, newDeck, ownedByName,
   riftAtlasLink, suggestRunes, tcgArenaLink, validateDeck, zoneCount,
 } from "../core/decks";
 import { CardFace, HoverName, domainColor, useCardSrc } from "../ui/CardTile";
 import { notify } from "../ui/Toast";
 import { Foil, looksFoil } from "../ui/Foil";
-import { DOMAIN_ES, Energy, Might, Runes, TYPE_ES } from "../ui/icons";
+import { DOMAIN_ES, Energy, Might, Runes, TYPE_ES, VARIANT_ES, GAP, Ic } from "../ui/icons";
 import { eur, priceOf, usePriceProfile, usePrices } from "../core/prices";
 import { t, N } from "../core/i18n";
 
@@ -72,12 +73,13 @@ export function DecksView({ cat, openCard }: { cat: Catalog; openCard: (c: Card,
   const entries = useStore((s) => s.entries);
   const [openId, setOpenId] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  const [comparing, setComparing] = useState(false);
   const owned = useMemo(() => ownedByName(cat, entries), [cat, entries]);
   const deck = decks.find((d) => d.id === openId) ?? null;
 
   if (deck) {
     return (
-      <DeckBuilder key={deck.id} cat={cat} deck={deck} owned={owned} onSave={saveDeck} openCard={openCard}
+      <DeckBuilder key={deck.id} cat={cat} deck={deck} decks={decks} owned={owned} onSave={saveDeck} openCard={openCard}
         onBack={() => setOpenId(null)} onDuplicate={() => duplicateDeck(deck.id)} onDelete={() => { deleteDeck(deck.id); setOpenId(null); }} />
     );
   }
@@ -90,11 +92,13 @@ export function DecksView({ cat, openCard }: { cat: Catalog; openCard: (c: Card,
           <h1>{t("Mazos")}</h1>
         </div>
         <div className="row">
+          {decks.length > 1 && <button className="btn" onClick={() => setComparing(true)}>{t("Comparar")}</button>}
           <button className="btn" onClick={() => setImporting(!importing)}>{importing ? t("Cerrar importación") : t("Importar mazo")}</button>
           <button className="btn btn-primary hide-phone" onClick={create}>{t("Nuevo mazo")}</button>
         </div>
       </div>
       <button className="fab show-phone" onClick={create} aria-label={t("Nuevo mazo")}>+</button>
+      {comparing && <CompareDecks cat={cat} decks={decks} firstId={decks[0].id} onClose={() => setComparing(false)} openCard={openCard} />}
       {importing && <ImportDeck cat={cat} onDone={(d) => { saveDeck(d); setImporting(false); setOpenId(d.id); }} />}
       {!decks.length && !importing && <div className="empty">{t("Aún no tienes mazos. Crea uno o importa uno de Piltover Archive, RiftAtlas o TCG Arena.")}</div>}
       <div className="deck-rows">
@@ -132,14 +136,14 @@ function DeckTile({ cat, deck, owned, onOpen, onDuplicate, onDelete }: {
         <div className="dr-top">
           <div>
             <div className="dr-name">{deck.name}</div>
-            <div className="dr-sub">{legend ? legend.name : t("Sin leyenda")} · {ago(deck.updatedAt)}</div>
+            <div className="dr-sub">{legend ? legend.name : t("Sin leyenda")}{GAP}{ago(deck.updatedAt)}</div>
           </div>
           <DeckMenu onDuplicate={onDuplicate} onDelete={onDelete} />
         </div>
         <div className="dr-mid">
           {legend && <span className="dr-doms">{legend.domains.map((d) => <img key={d} src={`/assets/icons/glyph-rune_${d}.svg`} alt={t(DOMAIN_ES[d])} title={t(DOMAIN_ES[d])} />)}</span>}
           {sets.map((s) => <span key={s} className="set-chip">{s}</span>)}
-          <span className={`set-chip legal-chip ${errors ? "no" : "ok"}`}>{errors ? `✕ ${errors === 1 ? t("{n} problema", { n: errors }) : t("{n} problemas", { n: errors })}` : `✓ ${t("Legal")}`}</span>
+          <span className={`set-chip legal-chip ${errors ? "no" : "ok"}`}><LegalText errors={errors} /></span>
         </div>
         <div className="dr-foot">
           <span className="dr-own" title={t("Copias que tienes / copias que necesita el mazo")}><b>{sum.have}</b>/{sum.total}</span>
@@ -199,7 +203,7 @@ function ImportDeck({ cat, onDone }: { cat: Catalog; onDone: (d: Deck) => void }
         <div className="import-preview">
           <span className="muted">{t("Formato detectado: {source}", { source: res.source })}</span>
           <div className="zone-counts">{ZONES.map((z) => <span key={z.id} className="zc">{t(z.label)} <b>{zoneCount(res.deck, z.id)}</b></span>)}</div>
-          {res.notFound.length > 0 && <div className="notice bad">{t("No se encontraron {n}: {list}", { n: res.notFound.length, list: res.notFound.slice(0, 8).join(" · ") + (res.notFound.length > 8 ? "…" : "") })}</div>}
+          {res.notFound.length > 0 && <div className="notice bad">{t("No se encontraron {n}: {list}", { n: res.notFound.length, list: res.notFound.slice(0, 8).join(", ") + (res.notFound.length > 8 ? "…" : "") })}</div>}
         </div>
       )}
       <div className="row">
@@ -224,7 +228,7 @@ const MAIN_GROUPS: { id: string; label: string; test: (c: Card) => boolean }[] =
 
 const EXPORTS: { f: ExportFormat | "ra-link" | "ta-link"; label: string; hint: string }[] = [
   { f: "pa", label: N("Texto (Piltover Archive / RiftAtlas)"), hint: "Legend:, Champion:, MainDeck:…" },
-  { f: "codes", label: N("Texto con códigos"), hint: "3 Cleave [OGN-123] · RiftAtlas" },
+  { f: "codes", label: N("Texto con códigos"), hint: "3 Cleave [OGN-123], RiftAtlas" },
   { f: "tcgarena", label: N("Texto para TCG Arena"), hint: N("Lista + Sideboard:") },
   { f: "code", label: N("Código de mazo"), hint: N("Piltover Archive y RiftAtlas") },
   { f: "tts", label: "Tabletop Simulator", hint: "OGN-001-1 OGN-002-1…" },
@@ -243,8 +247,8 @@ const startDrag = (e: React.DragEvent, d: Drag) => {
 const readDrag = (e: React.DragEvent): Drag | null => { try { return JSON.parse(e.dataTransfer.getData(DND)); } catch { return null; } };
 const isCardDrag = (e: React.DragEvent) => e.dataTransfer.types.includes(DND);
 
-function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, openCard }: {
-  cat: Catalog; deck: Deck; owned: Map<string, number>; onSave: (d: Deck) => void; onDelete: () => void; onDuplicate: () => void; onBack: () => void; openCard: (c: Card, list?: Card[], coll?: string) => void;
+function DeckBuilder({ cat, deck, decks, owned, onSave, onDelete, onDuplicate, onBack, openCard }: {
+  cat: Catalog; deck: Deck; decks: Deck[]; owned: Map<string, number>; onSave: (d: Deck) => void; onDelete: () => void; onDuplicate: () => void; onBack: () => void; openCard: (c: Card, list?: Card[], coll?: string) => void;
 }) {
   const [tab, setTab] = useState<"deck" | "stats">("deck");
   const [view, setView] = useState<"grid" | "list">(() => pref("deck-view", "grid"));
@@ -257,6 +261,10 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
   const phone = usePhone();
   const [mTab, setMTab] = useState<"deck" | "stats" | "info">("deck");
   const [adding, setAdding] = useState(false);
+  const [designOf, setDesignOf] = useState<Line | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [comparing, setComparing] = useState(false);
 
   useEffect(() => savePref("deck-view", view), [view]);
   useEffect(() => savePref("deck-card-size", size), [size]);
@@ -294,6 +302,26 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
   };
   const removeDrag = (d: Drag) => { if (d.from !== "browser") setQty(d.from, d.key, (deck.zones[d.from][d.key] ?? 1) - 1); };
   const calcRunes = () => { const r = suggestRunes(cat, deck); if (r) update((z) => { z.runes = r; }); };
+  const alts = useMemo(() => { const m = new Map<string, number>(); return (c: Card) => { if (!m.has(c.key)) m.set(c.key, printsOf(cat, c).length); return m.get(c.key)!; }; }, [cat]);
+  const design: DesignFns = { alts, open: setDesignOf };
+  const others = decks.filter((d) => d.id !== deck.id);
+  const moreMenu = [
+    { label: t("Importar en este mazo"), hint: t("Suma cartas o reemplaza el mazo"), run: () => setImporting(true) },
+    ...(others.length ? [{ label: t("Comparar con otro mazo"), hint: t("Qué cartas cambian entre los dos"), run: () => setComparing(true) }] : []),
+  ];
+  const dialogs = (
+    <>
+      {designOf && <DesignPicker cat={cat} line={designOf} onClose={() => setDesignOf(null)}
+        onPick={(c) => { update((z) => swapPrint(z, designOf.zone, designOf.card.key, c.key)); setDesignOf(null); }} />}
+      {importing && <ImportInto cat={cat} deck={deck} onClose={() => setImporting(false)}
+        onDone={(d, mode) => { onSave(d); setImporting(false); notify(mode === "add" ? t("Cartas sumadas al mazo.") : t("Mazo reemplazado.")); }} />}
+      {comparing && <CompareDecks cat={cat} decks={decks} firstId={deck.id} onClose={() => setComparing(false)} openCard={openCard} />}
+      {exporting && <ExportSheet onClose={() => setExporting(false)} items={[
+        ...EXPORTS.map((e) => ({ label: t(e.label), hint: t(e.hint), run: () => doExport(e.f) })),
+        { label: t("Descargar .txt"), hint: t("Formato Piltover Archive"), run: () => download(`${deck.name}.txt`, exportDeck(cat, deck, "pa"), "text/plain") },
+      ]} />}
+    </>
+  );
   const toggleZone = (z: Zone) => setCollapsed((c) => (c.includes(z) ? c.filter((x) => x !== z) : [...c, z]));
 
   const doExport = async (f: (typeof EXPORTS)[number]["f"]) => {
@@ -316,13 +344,11 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
   };
 
   const art = legend ? cardImage(legend, 700) : null;
-  const zoneProps = { deck, lines, view, size, setQty, openCard, collapsed, toggleZone, onDropZone };
-  const legalText = errors.length
-    ? `✕ ${errors.length === 1 ? t("{n} problema", { n: errors.length }) : t("{n} problemas", { n: errors.length })}`
-    : issues.length ? `✓ ${t("Legal")} · ${issues.length === 1 ? t("{n} aviso", { n: issues.length }) : t("{n} avisos", { n: issues.length })}` : `✓ ${t("Legal")}`;
+  const zoneProps = { deck, lines, view, size, setQty, openCard, collapsed, toggleZone, onDropZone, design };
+  const legalText = <LegalText errors={errors.length} notices={issues.length} />;
   const exportMenu = (
     <div className="menu-wrap">
-      <button className="btn btn-sm" onClick={() => setMenu(!menu)} aria-expanded={menu}>{t("Exportar")} ▾</button>
+      <button className="btn btn-sm" onClick={() => setMenu(!menu)} aria-expanded={menu}>{t("Exportar")} <Ic n="down" /></button>
       {menu && (
         <div className="menu" role="menu">
           {EXPORTS.map((e) => <button key={e.f} role="menuitem" onClick={() => doExport(e.f)}><span>{t(e.label)}</span><small>{t(e.hint)}</small></button>)}
@@ -333,7 +359,7 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
   );
   const zonesEl = (
     <>
-      {sum.missing.length > 0 && <Missing missing={sum.missing} onCopy={notify} />}
+      {sum.missing.length > 0 && <Missing missing={sum.missing} onCopy={notify} openCard={openCard} />}
       <div className="zones-top">
         <ZoneBlock title={t("Leyenda")} zone="legend" {...zoneProps} empty={t("Arrastra aquí una leyenda.")} />
         <ZoneBlock title={t("Campeón elegido")} zone="champion" {...zoneProps}
@@ -370,12 +396,12 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
           <span className="m-dh-sub">
             {mainN === 1 ? t("1 carta") : t("{n} cartas", { n: mainN })}
             {legend && <Runes ds={legend.domains} />}
-            <button className={`m-legal ${errors.length ? "no" : "ok"}`} onClick={() => setMTab("info")}>{errors.length ? `✕ ${errors.length}` : "✓"}</button>
+            <button className={`m-legal ${errors.length ? "no" : "ok"}`} onClick={() => setMTab("info")}>{errors.length ? <><Ic n="x" />{errors.length}</> : <Ic n="check" />}</button>
           </span>
         </div>
         <DeckMenu onDuplicate={() => { onDuplicate(); notify(t("Mazo duplicado: lo tienes en Mis mazos.")); }} onDelete={onDelete} extra={[
-          ...EXPORTS.map((e) => ({ label: t(e.label), hint: t(e.hint), run: () => doExport(e.f) })),
-          { label: t("Descargar .txt"), hint: t("Formato Piltover Archive"), run: () => download(`${deck.name}.txt`, exportDeck(cat, deck, "pa"), "text/plain") },
+          { label: t("Exportar"), hint: t("Texto, código, enlaces o archivo"), run: () => setExporting(true) },
+          ...moreMenu,
         ]} />
       </div>
       <div className="m-icon-tabs" role="tablist">
@@ -389,13 +415,14 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></svg>
         </button>
       </div>
+      {dialogs}
       {mTab === "deck" && (
         <>
           <button className="m-addbar" onClick={() => setAdding(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
             {t("Añade cartas")}
           </button>
-          <PhoneDeckList lines={lines} setQty={setQty} openCard={openCard} legend={legend} onAdd={() => setAdding(true)} />
+          <PhoneDeckList lines={lines} setQty={setQty} openCard={openCard} legend={legend} onAdd={() => setAdding(true)} design={design} />
         </>
       )}
       {mTab === "stats" && (
@@ -409,10 +436,10 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
           <div className="m-deck-sum" style={{ ["--art" as string]: art ? `url("${art}")` : "none" }}>
             <span className="row" style={{ gap: 6 }}>{legend ? <><Runes ds={legend.domains} /><b>{legend.name}</b></> : <span className="muted">{t("Elige una leyenda para empezar")}</span>}</span>
             <span className="m-ds-nums"><b>{sum.pct}%</b> <span className="muted">{t("tienes {have} de {total}", { have: sum.have, total: sum.total })}</span></span>
-            {cost.has && <span className="muted">{t("mazo {full} · te falta {missing}", { full: eur(cost.full), missing: eur(cost.missing) })}</span>}
+            {cost.has && <span className="muted">{t("vale {full}", { full: eur(cost.full) })}</span>}
             <span className={`legal ${errors.length ? "no" : "ok"}`}>{legalText}</span>
           </div>
-          {issues.length > 0 && <div className="issues">{issues.map((i) => <div key={i.text} className={i.level}>{i.level === "error" ? "✕" : "!"} {i.text}</div>)}</div>}
+          {issues.length > 0 && <div className="issues">{issues.map((i) => <div key={i.text} className={i.level}>{i.level === "error" ? <Ic n="x" /> : "!"} {i.text}</div>)}</div>}
           <div className="zone-counts">
             <ZoneChip label={t("Leyenda")} n={zoneCount(deck, "legend")} t={1} />
             <ZoneChip label={t("Mazo")} n={mainN} t={RULES.mainWithChampion} />
@@ -420,7 +447,7 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
             <ZoneChip label={t("Runas")} n={zoneCount(deck, "runes")} t={RULES.runes} />
             <ZoneChip label={t("Banquillo")} n={zoneCount(deck, "side")} t={RULES.sideMax} max />
           </div>
-          {sum.missing.length > 0 && <Missing missing={sum.missing} onCopy={notify} />}
+          {sum.missing.length > 0 && <Missing missing={sum.missing} onCopy={notify} openCard={openCard} />}
         </div>
       )}
     </div>
@@ -430,26 +457,25 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
     <div className="page builder" style={{ ["--acc" as string]: legend ? domainColor(legend) : undefined }}>
       <div className="deck-head" style={{ ["--art" as string]: art ? `url("${art}")` : "none" }}>
         <div className="dh-left">
-          <button className="btn btn-sm btn-quiet" onClick={onBack}>← {t("Mis mazos")}</button>
+          <button className="btn btn-sm btn-quiet" onClick={onBack}><Ic n="left" /> {t("Mis mazos")}</button>
           <div className="row" style={{ width: "100%", flexWrap: "nowrap" }}>
             <input className="deck-name" type="text" value={deck.name} onChange={(e) => onSave({ ...deck, name: e.target.value })} aria-label={t("Nombre del mazo")} />
-            <DeckMenu onDuplicate={() => { onDuplicate(); notify(t("Mazo duplicado: lo tienes en Mis mazos.")); }} onDelete={onDelete} />
+            <DeckMenu onDuplicate={() => { onDuplicate(); notify(t("Mazo duplicado: lo tienes en Mis mazos.")); }} onDelete={onDelete} extra={moreMenu.slice(1)} />
           </div>
           <span className="row" style={{ gap: 6 }}>{legend ? <><Runes ds={legend.domains} /><span className="muted">{legend.name}</span></> : <span className="muted">{t("Elige una leyenda para empezar")}</span>}</span>
         </div>
         <div className="dh-right">
           <button className={`legal big ${errors.length ? "no" : "ok"}`} onClick={() => setShowIssues(!showIssues)}>
-            {errors.length
-              ? `✕ ${errors.length === 1 ? t("{n} problema", { n: errors.length }) : t("{n} problemas", { n: errors.length })}`
-              : issues.length ? `✓ ${t("Legal")} · ${issues.length === 1 ? t("{n} aviso", { n: issues.length }) : t("{n} avisos", { n: issues.length })}` : `✓ ${t("Legal")}`}
+            {legalText}
           </button>
-          <div className="deck-score"><span className="pct">{sum.pct}<small>%</small></span><span className="muted mono" style={{ fontSize: ".75rem" }}>{t("tienes {have} de {total}", { have: sum.have, total: sum.total })}</span>{cost.has && <span className="mono" style={{ fontSize: ".75rem" }}>{t("mazo {full} · te falta {missing}", { full: eur(cost.full), missing: eur(cost.missing) })}</span>}</div>
+          <div className="deck-score"><span className="pct">{sum.pct}<small>%</small></span><span className="muted mono" style={{ fontSize: ".75rem" }}>{t("tienes {have} de {total}", { have: sum.have, total: sum.total })}</span>{cost.has && <span className="mono" style={{ fontSize: ".75rem" }}>{t("vale {full}", { full: eur(cost.full) })}</span>}</div>
         </div>
       </div>
 
       {showIssues && issues.length > 0 && (
-        <div className="issues">{issues.map((i) => <div key={i.text} className={i.level}>{i.level === "error" ? "✕" : "!"} {i.text}</div>)}</div>
+        <div className="issues">{issues.map((i) => <div key={i.text} className={i.level}>{i.level === "error" ? <Ic n="x" /> : "!"} {i.text}</div>)}</div>
       )}
+      {dialogs}
 
       <div className="builder-layout" style={{ ["--bw" as string]: `${width}px` }}>
         <CardBrowser cat={cat} deck={deck} legend={legend} owned={owned} onAdd={add} onDropRemove={removeDrag} />
@@ -473,13 +499,14 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
                   <ViewToggle view={view} onView={setView} />
                   {view === "grid" && (
                     <label className="size-ctl" title={t("Tamaño de las cartas")}>
-                      <span aria-hidden="true">▫</span>
+                      <Ic n="card" size={12} />
                       <input type="range" min={80} max={220} value={size} onChange={(e) => setSize(Number(e.target.value))} aria-label={t("Tamaño de las cartas")} />
-                      <span aria-hidden="true">▣</span>
+                      <Ic n="card" size={20} />
                     </label>
                   )}
                 </>
               )}
+              <button className="btn btn-sm" onClick={() => setImporting(true)}>{t("Importar")}</button>
               {exportMenu}
             </div>
           </div>
@@ -487,7 +514,6 @@ function DeckBuilder({ cat, deck, owned, onSave, onDelete, onDuplicate, onBack, 
           {tab === "stats" ? <Stats cat={cat} deck={deck} /> : (
             <>
               {zonesEl}
-              <p className="hint kbd-only">{t("Arrastra cartas entre zonas para moverlas, o fuera del mazo (al buscador) para quitar una copia. Pulsa el título de una zona para plegarla, y su esquina inferior derecha para cambiar su alto.")}</p>
             </>
           )}
         </div>
@@ -501,26 +527,46 @@ function ZoneChip({ label, n, t, max }: { label: string; n: number; t: number; m
   return <span className={`zc${ok ? " good" : n ? " off" : ""}`}>{label} <b>{n}/{t}</b></span>;
 }
 
-function Missing({ missing, onCopy }: { missing: { card: Card; qty: number }[]; onCopy: (t: string, bad?: boolean) => void }) {
+function Missing({ missing, onCopy, openCard }: { missing: { card: Card; qty: number }[]; onCopy: (t: string, bad?: boolean) => void; openCard: (c: Card, list?: Card[], coll?: string) => void }) {
   const [open, setOpen] = useState(false);
+  const map = usePrices((s) => s.map);
+  const profile = usePriceProfile();
+  const price = (c: Card) => priceOf(map.get(c.key), profile);
   const copies = missing.reduce((a, m) => a + m.qty, 0);
+  const total = missing.reduce((a, m) => a + (price(m.card) ?? 0) * m.qty, 0);
   const copy = async () => {
     try { await navigator.clipboard.writeText(missing.map((m) => `${m.qty} ${m.card.name}`).join("\n")); onCopy(missing.length === 1 ? t("Copiada la carta que te falta.") : t("Copiadas las {n} cartas que te faltan.", { n: missing.length })); }
     catch { onCopy(t("No se pudo copiar."), true); }
   };
   return (
-    <div className="missing-box">
-      <button className="btn btn-sm btn-quiet" onClick={() => setOpen(!open)}>{open ? "▾" : "▸"} {t("Te faltan {copies} copias de {n} cartas", { copies, n: missing.length })}</button>
-      <button className="btn btn-sm" onClick={copy}>{t("Copiar lo que falta")}</button>
-      {open && <div className="missing-list">{missing.map((m) => <span key={m.card.key}>{m.qty}× <HoverName card={m.card} /></span>)}</div>}
+    <div className={`missing-box${open ? " open" : ""}`}>
+      <div className="mb-head">
+        <button className="mb-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <Ic n={open ? "down" : "right"} />
+          <b>{t("Te faltan {copies} copias de {n} cartas", { copies, n: missing.length })}</b>
+          {total > 0 && <span className="mb-cost mono">{eur(total)}</span>}
+        </button>
+        <button className="btn btn-sm" onClick={copy}>{t("Copiar lo que falta")}</button>
+      </div>
+      {open && (
+        <div className="mb-grid">
+          {missing.map((m) => (
+            <button key={m.card.key} className="mb-card" onClick={() => openCard(m.card, missing.map((x) => x.card))} title={m.card.name}>
+              <span className="mb-img"><CardFace card={m.card} w={200} /><span className="mb-qty">×{m.qty}</span></span>
+              <span className="mb-name">{m.card.name}</span>
+              {price(m.card) != null && <span className="mb-price mono">{eur(price(m.card)!)}</span>}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-function ZoneBlock({ title, zone, lines, view, setQty, openCard, empty, count, grouped, extra, collapsed, toggleZone, onDropZone }: {
+function ZoneBlock({ title, zone, lines, view, setQty, openCard, empty, count, grouped, extra, collapsed, toggleZone, onDropZone, design }: {
   title: string; zone: Zone; deck: Deck; lines: ReturnType<typeof deckLines>; view: "grid" | "list"; size: number;
   setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void; empty: string; count?: string; grouped?: boolean; extra?: React.ReactNode;
-  collapsed: Zone[]; toggleZone: (z: Zone) => void; onDropZone: (z: Zone, d: Drag) => void;
+  collapsed: Zone[]; toggleZone: (z: Zone) => void; onDropZone: (z: Zone, d: Drag) => void; design: DesignFns;
 }) {
   const [over, setOver] = useState(false);
   const rows = lines.filter((l) => l.zone === zone).sort((a, b) => (a.card.energy ?? 99) - (b.card.energy ?? 99) || a.card.name.localeCompare(b.card.name));
@@ -536,7 +582,7 @@ function ZoneBlock({ title, zone, lines, view, setQty, openCard, empty, count, g
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(false); }}
       onDrop={(e) => { e.preventDefault(); setOver(false); const d = readDrag(e); if (d) onDropZone(zone, d); }}>
       <button className="zone-title" onClick={() => toggleZone(zone)} aria-expanded={!isCollapsed}>
-        <span className="lbl">{isCollapsed ? "▸" : "▾"} {title}</span>
+        <span className="lbl"><Ic n={isCollapsed ? "right" : "down"} /> {title}</span>
         <span className="row" style={{ gap: 8 }}>{extra}<span className="mono muted">{count ?? n}</span></span>
       </button>
       {!isCollapsed && (
@@ -546,8 +592,8 @@ function ZoneBlock({ title, zone, lines, view, setQty, openCard, empty, count, g
             <div key={g?.id ?? "all"}>
               {g && <div className="group-title">{t(g.label)} <span className="mono">{gr.reduce((a, r) => a + r.qty, 0)}</span></div>}
               {view === "grid" ? (
-                <div className="vis-grid">{gr.map((l) => <DeckCard key={l.card.key} l={l} zone={zone} setQty={setQty} openCard={open} />)}</div>
-              ) : gr.map((l) => <DeckRow key={l.card.key} l={l} zone={zone} setQty={setQty} openCard={open} />)}
+                <div className="vis-grid">{gr.map((l) => <DeckCard key={l.card.key} l={l} zone={zone} setQty={setQty} openCard={open} design={design} />)}</div>
+              ) : gr.map((l) => <DeckRow key={l.card.key} l={l} zone={zone} setQty={setQty} openCard={open} design={design} />)}
             </div>
           ))}
         </div>
@@ -559,29 +605,44 @@ function ZoneBlock({ title, zone, lines, view, setQty, openCard, empty, count, g
 type Line = ReturnType<typeof deckLines>[number];
 const ownStatus = (l: Line) => (l.owned >= l.qty ? "ok" : l.owned > 0 ? "part" : "no");
 
-function DeckCard({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void }) {
+/** Si el mazo se puede jugar o cuántos problemas tiene. */
+const LegalText = ({ errors, notices = 0 }: { errors: number; notices?: number }) => errors
+  ? <><Ic n="x" />{errors === 1 ? t("{n} problema", { n: errors }) : t("{n} problemas", { n: errors })}</>
+  : <><Ic n="check" />{t("Legal")}{notices > 0 && <span className="muted">{notices === 1 ? t("{n} aviso", { n: notices }) : t("{n} avisos", { n: notices })}</span>}</>;
+
+const ArtIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="11" height="15" rx="2" /><path d="M9 6V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3" /></svg>;
+const ArtButton = ({ l, design, className }: { l: Line; design: DesignFns; className?: string }) =>
+  design.alts(l.card) > 1 ? <button className={className ?? "art-btn"} onClick={() => design.open(l)} aria-label={t("Cambiar el diseño de {name}", { name: l.card.name })} title={t("Cambiar diseño")}><ArtIcon /></button> : null;
+
+function DeckCard({ l, zone, setQty, openCard, design }: { l: Line; zone: Zone; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void; design: DesignFns }) {
+  const st = ownStatus(l), have = Math.min(l.owned, l.qty);
   return (
-    <div className={`vis-card own-b-${ownStatus(l)}${l.card.landscape ? " land" : ""}`} draggable onDragStart={(e) => startDrag(e, { key: l.card.key, from: zone })}
-      title={t("{name} · tienes {n}", { name: l.card.name, n: l.owned })}>
+    <div className={`vis-card${l.card.landscape ? " land" : ""}`} draggable onDragStart={(e) => startDrag(e, { key: l.card.key, from: zone })}
+      title={t("{name}, tienes {n}", { name: l.card.name, n: l.owned })}>
       <button className="vis-img" onClick={() => openCard(l.card)}><CardFace card={l.card} w={260} />{looksFoil(l.card) && <Foil />}</button>
-      <span className="vis-qty">×{l.qty}</span>
-      <span className={`vis-own own-${ownStatus(l)}`}>{Math.min(l.owned, l.qty)}/{l.qty}</span>
+      {l.qty > 1 && <span className="vis-qty">×{l.qty}</span>}
+      <span className={`vis-have own-${st}`} title={t("Tienes {n}", { n: l.owned })}>
+        <span className="vis-bar"><i style={{ width: `${(have / l.qty) * 100}%` }} /></span>
+        <span className="vis-n">{have}/{l.qty}</span>
+      </span>
       <span className="vis-ctl">
         <button onClick={() => setQty(zone, l.card.key, l.qty - 1)} aria-label={t("Quitar una")}>−</button>
+        <ArtButton l={l} design={design} className="vis-art" />
         <button onClick={() => setQty(zone, l.card.key, l.qty + 1)} aria-label={t("Añadir una")}>+</button>
       </span>
     </div>
   );
 }
 
-function DeckRow({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void }) {
+function DeckRow({ l, zone, setQty, openCard, design }: { l: Line; zone: Zone; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void; design: DesignFns }) {
   const src = useCardSrc(l.card, 160);
   return (
     <div className="dline img-line" draggable onDragStart={(e) => startDrag(e, { key: l.card.key, from: zone })} style={{ ["--c" as string]: domainColor(l.card) }}>
       <span className="thumb-strip" style={{ backgroundImage: src ? `url("${src}")` : undefined }} />
       <span className={`own own-${ownStatus(l)}`} title={t("Tienes {n}", { n: l.owned })}>{Math.min(l.owned, l.qty)}/{l.qty}</span>
       <span><Energy value={l.card.energy} /></span>
-      <span className="nm" onClick={() => openCard(l.card)}><HoverName card={l.card} /></span>
+      <button className="nm" onClick={() => openCard(l.card)}><HoverName card={l.card} /></button>
+      <span><ArtButton l={l} design={design} /></span>
       <Runes ds={l.card.domains} />
       <span className="stepper">
         <button onClick={() => setQty(zone, l.card.key, l.qty - 1)} aria-label={t("Quitar una")}>−</button>
@@ -592,9 +653,169 @@ function DeckRow({ l, zone, setQty, openCard }: { l: Line; zone: Zone; setQty: (
   );
 }
 
+type DesignFns = { alts: (c: Card) => number; open: (l: Line) => void };
+
+/** Elige otra impresión (alt art, firmada…) de una carta del mazo. */
+function DesignPicker({ cat, line, onPick, onClose }: { cat: Catalog; line: Line; onPick: (c: Card) => void; onClose: () => void }) {
+  const prints = printsOf(cat, line.card);
+  return (
+    <div className="overlay" onClick={onClose} role="presentation">
+      <div className="confirm design-pick" role="dialog" aria-modal="true" aria-labelledby="dp-t" onClick={(e) => e.stopPropagation()}>
+        <h3 id="dp-t">{t("Diseño de {name}", { name: line.card.name })}</h3>
+        <div className="dp-grid">
+          {prints.map((c) => (
+            <button key={c.key} className={`dp-opt${c.key === line.card.key ? " on" : ""}`} onClick={() => onPick(c)} aria-pressed={c.key === line.card.key}>
+              <CardFace card={c} w={200} />
+              <span className="mono">{c.key}</span>
+              <small>{t(VARIANT_ES[c.variant] ?? c.variant)}</small>
+            </button>
+          ))}
+        </div>
+        <div className="row" style={{ justifyContent: "flex-end" }}><button className="btn" onClick={onClose}>{t("Cerrar")}</button></div>
+      </div>
+    </div>
+  );
+}
+
+/** Importa un mazo sobre el que está abierto: sumando cartas o reemplazándolo. */
+function ImportInto({ cat, deck, onDone, onClose }: { cat: Catalog; deck: Deck; onDone: (d: Deck, mode: "add" | "replace") => void; onClose: () => void }) {
+  const [text, setText] = useState("");
+  const [mode, setMode] = useState<"add" | "replace">("add");
+  const [res, setRes] = useState<ImportResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    setError(null);
+    if (!text.trim() || /^https?:\/\/[^ ]*piltoverarchive/i.test(text.trim())) { setRes(null); return; }
+    const timer = setTimeout(() => { importDeck(cat, text, deck.name).then(setRes).catch((e) => { setRes(null); setError(e.message); }); }, 200);
+    return () => clearTimeout(timer);
+  }, [cat, text, deck.name]);
+  const go = async () => {
+    setBusy(true);
+    try { onDone(mergeDeck(deck, (res ?? await importDeck(cat, text, deck.name)).deck, mode), mode); }
+    catch (e) { setError((e as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <div className="overlay" onClick={onClose} role="presentation">
+      <div className="confirm" role="dialog" aria-modal="true" aria-labelledby="ii-t" onClick={(e) => e.stopPropagation()}>
+        <h3 id="ii-t">{t("Importar en {name}", { name: deck.name })}</h3>
+        <textarea className="mono-area" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} aria-label={t("Pega el mazo")}
+          placeholder={t("Pega el texto, el código o el enlace del mazo")} />
+        <div className="toggle" role="group" aria-label={t("Qué hacer con las cartas")}>
+          <button aria-pressed={mode === "add"} onClick={() => setMode("add")}>{t("Sumar a lo que hay")}</button>
+          <button aria-pressed={mode === "replace"} onClick={() => setMode("replace")}>{t("Reemplazar el mazo")}</button>
+        </div>
+        <span className="hint">{mode === "add"
+          ? t("Se suman las copias. La leyenda y el campeón importados solo entran si el mazo no tiene.")
+          : t("Las cartas actuales se cambian por las importadas. El nombre del mazo se queda.")}</span>
+        {error && <div className="notice bad">{error}</div>}
+        {res && (
+          <div className="import-preview">
+            <div className="zone-counts">{ZONES.map((z) => <span key={z.id} className="zc">{t(z.label)} <b>{zoneCount(res.deck, z.id)}</b></span>)}</div>
+            {res.notFound.length > 0 && <div className="notice bad">{t("No se encontraron {n}: {list}", { n: res.notFound.length, list: res.notFound.slice(0, 8).join(", ") + (res.notFound.length > 8 ? "…" : "") })}</div>}
+          </div>
+        )}
+        <div className="row" style={{ justifyContent: "flex-end" }}>
+          <button className="btn" onClick={onClose}>{t("Cancelar")}</button>
+          <button className={`btn ${mode === "replace" ? "btn-danger" : "btn-primary"}`} disabled={busy || !text.trim() || !!error} onClick={go}>
+            {busy ? t("Importando…") : mode === "add" ? t("Sumar") : t("Reemplazar")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Móvil: las opciones de exportar en una ventana propia, no en el menú. */
+function ExportSheet({ items, onClose }: { items: { label: string; hint: string; run: () => void }[]; onClose: () => void }) {
+  return (
+    <div className="overlay" onClick={onClose} role="presentation">
+      <div className="confirm export-sheet" role="dialog" aria-modal="true" aria-labelledby="ex-t" onClick={(e) => e.stopPropagation()}>
+        <h3 id="ex-t">{t("Exportar")}</h3>
+        <div className="ex-list">
+          {items.map((x) => <button key={x.label} onClick={() => { x.run(); onClose(); }}><span>{x.label}</span><small>{x.hint}</small></button>)}
+        </div>
+        <div className="row" style={{ justifyContent: "flex-end" }}><button className="btn" onClick={onClose}>{t("Cerrar")}</button></div>
+      </div>
+    </div>
+  );
+}
+
+const DIFF_ZONE: Record<string, string> = { legend: N("Leyenda"), main: N("Mazo principal"), battlefields: N("Campos de batalla"), runes: N("Runas"), side: N("Banquillo") };
+
+/** Compara dos mazos: cuánto se parecen, por zona, curva de coste y qué cartas cambian. */
+function CompareDecks({ cat, decks, firstId, onClose, openCard }: { cat: Catalog; decks: Deck[]; firstId: string; onClose: () => void; openCard: (c: Card, list?: Card[], coll?: string) => void }) {
+  const [aId, setAId] = useState(firstId);
+  const deck = decks.find((d) => d.id === aId) ?? decks[0];
+  const others = decks.filter((d) => d.id !== deck.id);
+  const [otherId, setOtherId] = useState(others[0].id);
+  const other = others.find((d) => d.id === otherId) ?? others[0];
+  const rows = useMemo(() => compareDecks(cat, deck, other), [cat, deck, other]);
+  const ov = useMemo(() => deckOverlap(cat, deck, other), [cat, deck, other]);
+  const peak = Math.max(1, ...ov.curve.a, ...ov.curve.b);
+  const order = ["legend", "main", "battlefields", "runes", "side"];
+  const changes = [...rows].sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group) || x.card.name.localeCompare(y.card.name));
+  return (
+    <div className="overlay" onClick={onClose} role="presentation">
+      <div className="confirm compare" role="dialog" aria-modal="true" aria-labelledby="cmp-t" onClick={(e) => e.stopPropagation()}>
+        <h3 id="cmp-t">{t("Comparar mazos")}</h3>
+        <div className="cmp-vs">
+          <select className="cmp-deck a" value={deck.id} onChange={(e) => setAId(e.target.value)} aria-label={t("Primer mazo")}>{decks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+          <select className="cmp-deck b" value={other.id} onChange={(e) => setOtherId(e.target.value)} aria-label={t("Mazo con el que comparar")}>{others.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
+        </div>
+        <div className="cmp-body">
+          <div className="cmp-hero">
+            <span className="cmp-pct">{ov.pct}<small>%</small></span>
+            <span>{t("{same} de {total} cartas iguales", { same: ov.same, total: ov.total })}</span>
+          </div>
+          <section className="cmp-sec">
+            <h4>{t("Por zona")}</h4>
+            {ov.zones.map((z) => (
+              <div key={z.zone} className="cmp-zone">
+                <span>{t(ZONES.find((x) => x.id === z.zone)!.label)}</span>
+                <span className="cmp-bar"><i style={{ width: `${(z.same / z.total) * 100}%` }} /></span>
+                <span className="mono">{z.same}/{z.total}</span>
+              </div>
+            ))}
+          </section>
+          <section className="cmp-sec">
+            <h4>{t("Curva de coste")}</h4>
+            <div className="cmp-curve" role="img" aria-label={t("Curva de coste de los dos mazos")}>
+              {ov.curve.a.map((n, e) => (
+                <div key={e} className="cmp-cv" title={`${deck.name}: ${n}, ${other.name}: ${ov.curve.b[e]}`}>
+                  <div><i className="a" style={{ height: `${(n / peak) * 100}%` }} /><i className="b" style={{ height: `${(ov.curve.b[e] / peak) * 100}%` }} /></div>
+                  <span>{e === 7 ? "7+" : e}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="cmp-sec">
+            <h4>{t("Qué cambia")}</h4>
+            {!changes.length ? <p className="muted">{t("Los dos mazos tienen las mismas cartas.")}</p>
+              : changes.map((r) => <CmpRow key={r.group + r.card.key} r={r} onOpen={() => openCard(r.card, changes.map((x) => x.card))} />)}
+          </section>
+        </div>
+        <div className="row" style={{ justifyContent: "flex-end" }}><button className="btn" onClick={onClose}>{t("Cerrar")}</button></div>
+      </div>
+    </div>
+  );
+}
+
+function CmpRow({ r, onOpen }: { r: DiffRow; onOpen: () => void }) {
+  const src = useCardSrc(r.card, 160);
+  return (
+    <button className="cmp-row" onClick={onOpen}>
+      <span className="cmp-th" style={{ backgroundImage: src ? `url("${src}")` : undefined }} />
+      <span className="cmp-nm">{r.card.name}<small>{t(DIFF_ZONE[r.group] ?? r.group)}{r.design && r.a === r.b ? `${GAP}${t("otro diseño")}` : ""}</small></span>
+      <span className="cmp-n mono"><b className={r.a > r.b ? "a" : ""}>{r.a}</b> → <b className={r.b > r.a ? "b" : ""}>{r.b}</b></span>
+    </button>
+  );
+}
+
 /** Móvil: el mazo como lista por secciones, con foto, precio y − +. */
-function PhoneDeckList({ lines, setQty, openCard, legend, onAdd }: {
-  lines: Line[]; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void; legend?: Card; onAdd: () => void;
+function PhoneDeckList({ lines, setQty, openCard, legend, onAdd, design }: {
+  lines: Line[]; setQty: (z: Zone, k: string, n: number) => void; openCard: (c: Card, list?: Card[], coll?: string) => void; legend?: Card; onAdd: () => void; design: DesignFns;
 }) {
   const map = usePrices((s) => s.map);
   const profile = usePriceProfile();
@@ -622,7 +843,7 @@ function PhoneDeckList({ lines, setQty, openCard, legend, onAdd }: {
               <b>{s.label}</b>
               <span>{n === 1 ? t("1 carta") : t("{n} cartas", { n })}{total > 0 && <><br />{eur(total)}</>}</span>
             </div>
-            {s.rows.map((l) => <PhoneDeckRow key={l.zone + l.card.key} l={l} price={price(l.card)} setQty={setQty} onOpen={() => openCard(l.card, all)} />)}
+            {s.rows.map((l) => <PhoneDeckRow key={l.zone + l.card.key} l={l} price={price(l.card)} setQty={setQty} onOpen={() => openCard(l.card, all)} design={design} />)}
           </section>
         );
       })}
@@ -630,7 +851,7 @@ function PhoneDeckList({ lines, setQty, openCard, legend, onAdd }: {
   );
 }
 
-function PhoneDeckRow({ l, price, setQty, onOpen }: { l: Line; price: number | null | undefined; setQty: (z: Zone, k: string, n: number) => void; onOpen: () => void }) {
+function PhoneDeckRow({ l, price, setQty, onOpen, design }: { l: Line; price: number | null | undefined; setQty: (z: Zone, k: string, n: number) => void; onOpen: () => void; design: DesignFns }) {
   const src = useCardSrc(l.card, 220);
   const st = ownStatus(l);
   return (
@@ -646,6 +867,7 @@ function PhoneDeckRow({ l, price, setQty, onOpen }: { l: Line; price: number | n
           <span className={`m-down own-${st}`} title={t("Tienes {n}", { n: l.owned })}>{Math.min(l.owned, l.qty)}/{l.qty}</span>
         </span>
       </button>
+      <ArtButton l={l} design={design} className="m-art" />
       <span className="m-dstep">
         <button onClick={() => setQty(l.zone, l.card.key, l.qty - 1)} aria-label={t("Quitar una")}>−</button>
         <b>{l.qty}</b>
@@ -712,7 +934,7 @@ function CardBrowser({ cat, deck, legend, owned, onAdd, onDropRemove }: {
           </div>
         </div>
       </FilterBox>
-      <span className="hint">{t("{n} cartas · clic o arrastra para añadir · B al banquillo", { n: results.length })}</span>
+      <span className="hint">{t("{n} cartas", { n: results.length })}</span>
       <div className="browser-grid">
         {results.slice(0, limit).map((c) => <BrowserCard key={c.key} c={c} n={inDeck.get(c.key) ?? 0} owned={owned.get(norm(c.name)) ?? 0} onAdd={onAdd} />)}
       </div>
@@ -725,7 +947,7 @@ function BrowserCard({ c, n, owned, onAdd }: { c: Card; n: number; owned: number
   const src = useCardSrc(c, 220);
   return (
     <div className={`bcard${c.landscape ? " land" : ""}`} style={{ ["--c" as string]: domainColor(c) }} draggable onDragStart={(e) => startDrag(e, { key: c.key, from: "browser" })}>
-      <button className="bimg" onClick={() => onAdd(c)} title={`${c.name} · ${c.key}\n${t("Tienes {n}", { n: owned })}`}>
+      <button className="bimg" onClick={() => onAdd(c)} title={`${c.name}, ${c.key}\n${t("Tienes {n}", { n: owned })}`}>
         {src ? <img src={src} alt={c.name} loading="lazy" draggable={false} /> : <span className="placeholder-face">{c.name}</span>}
         {n > 0 && <span className="in-deck">{n}</span>}
       </button>
@@ -774,7 +996,7 @@ function Stats({ cat, deck }: { cat: Catalog; deck: Deck }) {
           <div className="hbar"><span>{t("Fuerza media")}</span><span /><b><Might value={null} />{avgMight}</b></div>
         </div>
         <div className="zone">
-          <div className="zone-title"><span className="lbl">{t("Dominios: cartas · poder · runas")}</span></div>
+          <div className="zone-title"><span className="lbl">{t("Dominios")}</span></div>
           {doms.map((d) => (
             <div key={d} className="dom-row" style={{ ["--c" as string]: `var(--${d})` }}>
               <img className="rune sm" src={`/assets/icons/glyph-rune_${d}.svg`} alt="" />
